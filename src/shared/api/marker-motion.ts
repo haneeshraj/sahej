@@ -1,6 +1,6 @@
 /**
  * Marker Motion: repeat selected keyframes at markers (Copier) or repeat them while carrying
- * the value change forward (Grow). See docs/features/marker-motion.md.
+ * the value change forward (Grow). Decisions and the reference comparison: docs/SPEC-NOTES.md.
  */
 import type { OpResult } from '../protocol.ts';
 

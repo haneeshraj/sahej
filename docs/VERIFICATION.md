@@ -1,0 +1,73 @@
+# Verification
+
+What is checked, how to run it, and the latest results.
+
+## Latest results (2026-12-06)
+
+| Check | Command | Result |
+|---|---|---|
+| Types: panel, and host against ES3 + After Effects types | `npm run check` | Pass |
+| Unit tests of the shared planning code | `npm test` | 35 / 35 pass |
+| Build, with the ES3 parse and the scan for APIs ExtendScript lacks | `npm run build` | Pass |
+| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 84 / 84 pass, 346 s |
+| Panel screenshots in headless Chrome with the simulated host | development script | Every page reviewed, no page errors |
+
+## Unit tests (`tests/unit`)
+
+Pure code from `src/core` and the expression rewriting in `src/host/ae/expressions.ts`, with
+Node's test runner:
+
+- **rename**: tags, index modifiers (padding, start, reverse, timeline order) and find and replace.
+- **expressions**: reference rewriting after a rename: scope (`thisComp` only inside the renamed
+  composition), whole names only, one pass (A→B and B→C never makes A into C), quote escaping,
+  names such as `constructor`.
+- **focus**: focus and unfocus plans and their exact restore.
+- **color**: hex, HSB and OKLCH round trips, adjustments, perceptual distance, nearest and
+  dedupe, harmonies, seeded randomness, readable text color, ASE files round trip.
+- **animate**: stagger order, groups, shuffles, interval and graph timing; ease conversion both
+  ways and influence limits; marker motion plans, grown values and live expression detection.
+- **layout**: layer matrices against After Effects' transform order, bounds (including bezier
+  extremes), align, distribute, and every guide grid staying inside the frame.
+
+## Integration tests in After Effects (`tests/ae`)
+
+`npm run test:ae` builds the host script and runs every case in `tests/ae/cases/*.jsx` inside a
+**separate** After Effects instance (started with `-m`, so an After Effects you have open is never
+touched). Each case builds its own project, calls the host exactly as the panel does, and returns
+what After Effects ended up with; `tests/ae/expect.mjs` holds the expected results.
+
+| Area | Cases | What they establish |
+|---|---|---|
+| Layout | 20 | Layer matrices against After Effects; align (to the composition, as a group, to the selection, with keyframes, parented, 3D); distribute; arrange, also live; anchor (center, rotation lock, animated, to first, masks); flip (3D, as a group, keyframed) |
+| Color | 15 | Applying to shapes, text and solids; link and unlink; finding color properties; extract, replace, adjust, swap, randomize, cycle, switch palette, select linked |
+| Project & Compositions | 16 | Sort, rename with expression updates, reverse, grab, trash, composition settings, crop, decompose, copy, work area, trim comp (to the work area and to layers, with time remapping), trim layers, step, focus groups |
+| Stagger | 12 | Layers by interval, from the bottom in groups, chained, from the playhead backwards, by graph, over the work area, in picked order, at random; keyframes across layers, per layer, and colliding |
+| Marker Motion | 10 | Copier at layer markers and with eases, Grow at composition markers and cut at the next marker, clearing a copy's range, live Copier, Grow, Integrate and replacing a live expression |
+| Easing | 7 | Cubic curves on 1D, overshooting and spatial properties, influence, easing every key, linear and hold, stepping through keyframe sets |
+| Key Clean | 3 | Straight lines, a sine wave and hold keyframes |
+| Grids | 1 | Drawing and removing the guide layer |
+
+Layout, Color, Project, Stagger and Marker Motion each include an `errors` case (counted above):
+the error each tool reports for a missing selection, invalid settings or an item that is gone
+(Color also checks that a failed call leaves no palette composition behind).
+
+Options: `--only prj,col` (cases whose names start with these), `--timeout 900`, `--keep`
+(leave the test instance open). Needs After Effects 2025 (or `SAHAJ_AE_EXE` pointing at
+`AfterFX.exe`) and `PlayerDebugMode` set for CSXS.12. How the harness works:
+[tests/harness/README.md](../tests/harness/README.md).
+
+## Panel
+
+`npm run preview` serves both panels in a browser with the simulated host in
+`src/panel/host/mock.ts`, so every page can be tried without After Effects. During development the
+pages were captured in headless Chrome (320 px wide, the narrow end of a docked panel) and
+reviewed; that review found and fixed segmented controls stretching to fill the page, the color
+palette and easing library sharing styles (which cut off swatch names), and two tool names too long
+for their tiles.
+
+## Not covered
+
+- macOS: the code has the macOS paths but has not been run on a Mac.
+- After Effects versions other than 2025 (the manifest allows 23.0 and later).
+- Panel interactions are checked by hand and by screenshots, not by automated assertions.
+- Very large projects: the tools were not timed on projects with thousands of items or layers.
