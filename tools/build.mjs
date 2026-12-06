@@ -62,7 +62,7 @@ export async function buildHost() {
   const lowered = ts.transpileModule(modern, {
     fileName: 'sahaj-host.ts',
     reportDiagnostics: true,
-    transformers: { after: [parenthesizeConditionals] },
+    transformers: { after: [parenthesizeConditionals, parenthesizeMixedOperators] },
     compilerOptions: {
       target: ts.ScriptTarget.ES3,
       // The bundle has no imports or exports, so CommonJS emits no module code at all; "None"
@@ -111,6 +111,31 @@ function parenthesizeConditionals(context) {
   return (sourceFile) => ts.visitNode(sourceFile, visit);
 }
 
+/**
+ * ExtendScript also gives && no more precedence than ||: `true || false && false` is false
+ * there, and `a === 'x' || b && c` runs as `(a === 'x' || b) && c` (found by tests/ae: a
+ * stroke target found no strokes on a shape that also had a fill). The bitwise operators get the
+ * same treatment to be safe. Wrap every such operand whose operator differs from its parent's in
+ * parentheses, so the host source can use ordinary JavaScript precedence.
+ */
+const MIXED = new Set([ts.SyntaxKind.BarBarToken, ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.QuestionQuestionToken, ts.SyntaxKind.BarToken, ts.SyntaxKind.CaretToken, ts.SyntaxKind.AmpersandToken]);
+function parenthesizeMixedOperators(context) {
+  const f = context.factory;
+  const op = (n) => n.operatorToken.kind;
+  const wrap = (child, parent) => (ts.isBinaryExpression(child) && MIXED.has(op(child)) && op(child) !== op(parent) ? f.createParenthesizedExpression(child) : child);
+  const visit = (node) => {
+    node = ts.visitEachChild(node, visit, context);
+    if (ts.isBinaryExpression(node) && MIXED.has(op(node))) {
+      return f.updateBinaryExpression(node, wrap(node.left, node), node.operatorToken, wrap(node.right, node));
+    }
+    return node;
+  };
+  return (sourceFile) => ts.visitNode(sourceFile, visit);
+}
+
+const MIXED_ACORN = { LogicalExpression: ['||', '&&', '??'], BinaryExpression: ['|', '^', '&'] };
+const mixedOp = (n) => n && MIXED_ACORN[n.type] && MIXED_ACORN[n.type].includes(n.operator);
+
 function checkEs3(code) {
   let ast;
   try {
@@ -127,6 +152,12 @@ function checkEs3(code) {
     if (node.type === 'ConditionalExpression') {
       for (const part of [node.test, node.consequent, node.alternate]) {
         if (part && part.type === 'ConditionalExpression') throw new Error('host: unparenthesized nested conditional at line ' + part.loc.start.line);
+      }
+    }
+    // Safety net for parenthesizeMixedOperators.
+    if (mixedOp(node)) {
+      for (const part of [node.left, node.right]) {
+        if (mixedOp(part) && part.operator !== node.operator) throw new Error('host: unparenthesized ' + part.operator + ' inside ' + node.operator + ' at line ' + part.loc.start.line);
       }
     }
     for (const key of Object.keys(node)) {
