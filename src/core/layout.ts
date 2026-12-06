@@ -11,7 +11,7 @@ export type DepthEdge = Edge | 'zero';
 export interface AlignPlan {
   x: Edge | null;
   y: Edge | null;
-  /** 3D only: front ('min', nearest the viewer), centre, back ('max') or onto z = 0. */
+  /** 3D only: front ('min', nearest the viewer), center, back ('max') or onto z = 0. */
   z: DepthEdge | null;
   /** Move all boxes as one block (their union is aligned). */
   group: boolean;
@@ -44,11 +44,11 @@ export function planAlign(boxes: Box[], target: Box, p: AlignPlan, fixed: number
   return out;
 }
 
-/** Indices of boxes sorted along an axis by centre (stable). */
+/** Indices of boxes sorted along an axis by center (stable). */
 export function orderAlong(boxes: Box[], axis: number): number[] {
   const idx: number[] = [];
   for (let i = 0; i < boxes.length; i++) idx.push(i);
-  // Insertion sort keeps equal centres in their original order.
+  // Insertion sort keeps equal centers in their original order.
   for (let i = 1; i < idx.length; i++) {
     const v = idx[i];
     const cv = (boxes[v].min[axis] + boxes[v].max[axis]) / 2;
@@ -66,9 +66,9 @@ export interface DistributePlan {
   axis: number;
   /** auto: the outermost two stay and the rest spread evenly; manual: a fixed spacing. */
   mode: 'auto' | 'manual';
-  /** gaps: equal space between edges; centers: equal distance between centres. */
+  /** gaps: equal space between edges; centers: equal distance between centers. */
   measure: 'gaps' | 'centers';
-  /** Manual spacing in pixels (edge to edge, or centre to centre). */
+  /** Manual spacing in pixels (edge to edge, or center to center). */
   spacing: number;
 }
 
@@ -117,7 +117,7 @@ export interface ArrangePlan {
   /** Gap between items along a line, and between lines. */
   gap: number;
   lineGap: number;
-  /** uniform: every cell is the size of the largest box (boxes centred in it); own: each box its size. */
+  /** uniform: every cell is the size of the largest box (boxes centered in it); own: each box its size. */
   cells: 'uniform' | 'own';
   /** Top-left of the grid (composition space). */
   origin: Vec3;

@@ -37,4 +37,6 @@ export interface CoreApi {
   /** Native After Effects dialogs, for panels too small to show their own (Sahaj Mini). */
   'core.confirm': { args: { title: string; message: string }; result: { ok: boolean } };
   'core.prompt': { args: { title: string; message: string; value: string }; result: { value: string | null } };
+  /** After Effects' color picker; null when cancelled. Colors are #rrggbb. */
+  'core.pickColor': { args: { color: string }; result: { color: string | null } };
 }

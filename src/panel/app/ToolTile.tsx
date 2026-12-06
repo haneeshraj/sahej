@@ -9,7 +9,8 @@ import { running } from './actions.ts';
 
 /** Run a tool the way a click does: actions run, page-only tools open their page. */
 export function activate(t: ToolDef, e?: MouseEvent | KeyboardEvent): void {
-  if (t.run) t.run(e ? modsFrom(e) : { alt: false, shift: false, ctrl: false });
+  if (t.toggle) t.toggle.set(!t.toggle.on());
+  else if (t.run) t.run(e ? modsFrom(e) : { alt: false, shift: false, ctrl: false });
   else if (t.page) openPage(t.id);
 }
 
@@ -29,13 +30,14 @@ export function ToolTile({ tool: t, compact }: Props) {
     { id: 'fav', label: fav ? 'Remove from Favorites' : 'Add to Favorites', icon: fav ? 'star-filled' : 'star' },
     { id: 'hide', label: hidden ? 'Show in this category' : 'Hide from this category', icon: hidden ? 'eye' : 'eye-off' },
   ];
-  const tip = t.description;
+  const on = t.toggle ? t.toggle.on() : undefined;
+  const tip = t.description + (on === undefined ? '' : on ? ' (On)' : ' (Off)');
   const keys = t.hints && t.hints.length ? t.hints.join('|') : undefined;
 
   return (
     <div
       ref={anchor}
-      class={'tile' + (compact ? ' tile-compact' : '') + (t.page && !t.run ? ' tile-page' : '') + (busy ? ' is-busy' : '')}
+      class={'tile' + (compact ? ' tile-compact' : '') + (t.page && !t.run ? ' tile-page' : '') + (busy ? ' is-busy' : '') + (on ? ' is-on' : '') + (t.toggle ? ' tile-toggle' : '')}
       onContextMenu={(e) => {
         e.preventDefault();
         setMenu(true);
@@ -47,6 +49,7 @@ export function ToolTile({ tool: t, compact }: Props) {
         data-tip={tip}
         data-tip-keys={keys}
         aria-label={t.title}
+        aria-pressed={on}
         onClick={(e) => activate(t, e as unknown as MouseEvent)}
       >
         <span class="tile-icon">
@@ -54,6 +57,7 @@ export function ToolTile({ tool: t, compact }: Props) {
         </span>
         {compact ? null : <span class="tile-title">{t.title}</span>}
         {t.page && !t.run && !compact ? <Icon name="chevron-right" size={12} class="tile-chevron" /> : null}
+        {t.toggle && !compact ? <span class={'tile-switch' + (on ? ' is-on' : '')} aria-hidden="true" /> : null}
       </button>
       {compact ? null : (
       <button

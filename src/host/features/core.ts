@@ -59,4 +59,12 @@ export function registerCore(): void {
     const v = prompt(a.message, a.value || '', a.title);
     return { value: v === null || v === undefined ? null : String(v) };
   });
+  handle('core.pickColor', (a) => {
+    const start = /^#[0-9a-fA-F]{6}$/.test(a.color || '') ? parseInt(a.color.substring(1), 16) : 0xffffff;
+    const n = $.colorPicker(start);
+    if (n < 0) return { color: null };
+    let hex = n.toString(16);
+    while (hex.length < 6) hex = '0' + hex;
+    return { color: '#' + hex };
+  });
 }

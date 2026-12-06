@@ -36,6 +36,8 @@ export interface ToolDef {
   hints?: string[];
   /** Extra words for search. */
   keywords?: string;
+  /** An on/off option shown as a tile: clicking flips it, and the tile shows its state. */
+  toggle?: { on: () => boolean; set: (on: boolean) => void };
 }
 
 export function modsFrom(e: MouseEvent | KeyboardEvent): Modifiers {

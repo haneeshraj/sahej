@@ -33,7 +33,8 @@ function useVertical(): boolean {
 
 function tipOf(t: ToolDef): string {
   const lines = [t.title, t.description];
-  if (t.page && !t.run) lines.push('Opens in the Sahaj panel.');
+  if (t.toggle) lines.push(t.toggle.on() ? 'On: click to turn off.' : 'Off: click to turn on.');
+  else if (t.page && !t.run) lines.push('Opens in the Sahaj panel.');
   if (t.hints) lines.push(...t.hints);
   return lines.join('\n');
 }
@@ -59,7 +60,8 @@ function Mini() {
   const busy = running.value;
 
   const activate = (t: ToolDef, e: MouseEvent) => {
-    if (t.run && !(e.ctrlKey && t.page)) t.run(modsFrom(e));
+    if (t.toggle) t.toggle.set(!t.toggle.on());
+    else if (t.run && !(e.ctrlKey && t.page)) t.run(modsFrom(e));
     else if (t.page) navigateMain({ tool: t.id });
   };
 
@@ -75,7 +77,8 @@ function Mini() {
             <button
               key={t.id}
               type="button"
-              class={'mini-tool' + (busy === t.id || busy === t.id.split('.')[0] ? ' is-busy' : '')}
+              class={'mini-tool' + (busy === t.id || busy === t.id.split('.')[0] ? ' is-busy' : '') + (t.toggle && t.toggle.on() ? ' is-on' : '')}
+              aria-pressed={t.toggle ? t.toggle.on() : undefined}
               title={tipOf(t)}
               aria-label={t.title}
               onClick={(e) => activate(t, e as unknown as MouseEvent)}

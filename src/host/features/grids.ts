@@ -1,7 +1,7 @@
 /**
  * Composition guide grids: one locked guide shape layer ("Sahaj Grids") drawn from core/grids.ts.
  * Guide layers show in the viewer but never render. Re-applying rebuilds the layer in place, so
- * changing a grid's colour, width or kind updates it live.
+ * changing a grid's color, width or kind updates it live.
  */
 import type { GridsArgs } from '../../shared/api/layout.ts';
 import type { OpResult } from '../../shared/protocol.ts';

@@ -105,9 +105,9 @@ function layerWord(n: number): string {
 // ---- align ---------------------------------------------------------------------------------------
 
 const EDGE_WORD: { [k: string]: string[] } = {
-  x: ['left', 'horizontal centre', 'right'],
-  y: ['top', 'vertical centre', 'bottom'],
-  z: ['front', 'depth centre', 'back'],
+  x: ['left', 'horizontal center', 'right'],
+  y: ['top', 'vertical center', 'bottom'],
+  z: ['front', 'depth center', 'back'],
 };
 
 function edgeName(axis: string, e: string): string {
@@ -117,7 +117,7 @@ function edgeName(axis: string, e: string): string {
 
 function align(a: AlignArgs): LayoutResult {
   const comp = requireComp();
-  if (!a.x && !a.y && !a.z) fail('INVALID_ARGS', 'Choose an edge or centre to align to.');
+  if (!a.x && !a.y && !a.z) fail('INVALID_ARGS', 'Choose an edge or center to align to.');
   const single = a.to === 'comp';
   const items = gather(comp, a, single ? 1 : 2, single ? 'Select the layers to align.' : 'Select two or more layers to align them to each other.');
   const bx = boxes(items);
@@ -173,7 +173,7 @@ function distribute(a: DistributeArgs): LayoutResult {
     moved = moveAll(items, deltas, a.keys, comp.time).moved;
   });
   const dir = a.axis === 'x' ? 'horizontally' : 'vertically';
-  const how = a.mode === 'manual' ? (a.measure === 'centers' ? ', ' + a.spacing + ' px between centres' : ', ' + a.spacing + ' px apart') : a.measure === 'centers' ? ' by their centres' : ' with equal gaps';
+  const how = a.mode === 'manual' ? (a.measure === 'centers' ? ', ' + a.spacing + ' px between centers' : ', ' + a.spacing + ' px apart') : a.measure === 'centers' ? ' by their centers' : ' with equal gaps';
   return {
     summary: 'Distributed ' + layerWord(items.length) + ' ' + dir + how + '.',
     count: moved,
@@ -354,7 +354,7 @@ function anchor(a: AnchorArgs): LayoutResult {
       if (setAnchor(l, local, t)) changed++;
     }
   });
-  const where = a.to === 'each' ? pointName(fx, fy) + ' of each layer' : a.to === 'selection' ? pointName(fx, fy) + ' of the selection' : a.to === 'average' ? 'their average centre' : 'the ' + a.to + ' selected layer\'s anchor point';
+  const where = a.to === 'each' ? pointName(fx, fy) + ' of each layer' : a.to === 'selection' ? pointName(fx, fy) + ' of the selection' : a.to === 'average' ? 'their average center' : 'the ' + a.to + ' selected layer\'s anchor point';
   return {
     summary: changed ? 'Moved the anchor point of ' + layerWord(changed) + ' to ' + where + '.' : 'The anchor points were already there.',
     count: changed,
@@ -365,7 +365,7 @@ function anchor(a: AnchorArgs): LayoutResult {
 function pointName(fx: number, fy: number): string {
   const h = fx < 0.25 ? 'left' : fx > 0.75 ? 'right' : '';
   const v = fy < 0.25 ? 'top' : fy > 0.75 ? 'bottom' : '';
-  if (!h && !v) return 'the centre';
+  if (!h && !v) return 'the center';
   return 'the ' + (v && h ? v + '-' + h + ' corner' : (v || h) + ' edge');
 }
 

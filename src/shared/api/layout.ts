@@ -62,7 +62,7 @@ export type AnchorTo = 'each' | 'selection' | 'average' | 'first' | 'last';
 
 export interface AnchorArgs extends BoundsOptions {
   to: AnchorTo;
-  /** Fractions of the bounds, [0.5, 0.5] = centre (each and selection modes). */
+  /** Fractions of the bounds, [0.5, 0.5] = center (each and selection modes). */
   point: number[];
   /** On: the point sits on the layer's own box, turning with it. Off: on its upright bounds. */
   rotationLock: boolean;
@@ -70,7 +70,7 @@ export interface AnchorArgs extends BoundsOptions {
 
 export interface FlipArgs extends BoundsOptions {
   axis: 'h' | 'v' | 'both';
-  /** Mirror the selection as one block around its centre (2 or more layers). */
+  /** Mirror the selection as one block around its center (2 or more layers). */
   group: boolean;
 }
 
