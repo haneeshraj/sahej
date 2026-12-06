@@ -26,6 +26,19 @@ const info: HostInfo = { version: __SAHAJ_VERSION__, appVersion: 'preview', os: 
 const custom: { [method: string]: (args: any) => unknown } = {
   'core.info': () => info,
   'core.context': () => context,
+  // A Position segment of 400 px over 1 s, eased in and out.
+  'easing.read': () => ({
+    ok: true,
+    message: '',
+    property: 'Shape Layer 1 › Position',
+    keys: 2,
+    totalKeys: 2,
+    segment: true,
+    units: 'px/s',
+    distance: 400,
+    duration: 1,
+    values: { curve: { x1: 0.333, y1: 0, x2: 0.667, y2: 1 }, influenceOut: 33.333, influenceIn: 33.333, speedOut: 0, speedIn: 0 },
+  }),
 };
 
 /** Register preview data for a method (features with rich results use this). */

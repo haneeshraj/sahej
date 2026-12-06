@@ -182,7 +182,7 @@ function apply(a: EaseApplyArgs): OpResult {
 const EMPTY = { curve: null, influenceIn: 33.333, influenceOut: 33.333, speedIn: 0, speedOut: 0 };
 
 function notOk(message: string, totalKeys: number): EaseRead {
-  return { ok: false, message: message, property: '', keys: 0, totalKeys: totalKeys, segment: false, values: EMPTY, units: '' };
+  return { ok: false, message: message, property: '', keys: 0, totalKeys: totalKeys, segment: false, values: EMPTY, units: '', distance: 0, duration: 0 };
 }
 
 function readSelection(): EaseRead {
@@ -212,6 +212,8 @@ function readSelection(): EaseRead {
       keys: base.keys,
       totalKeys: total,
       units: base.units,
+      distance: D[d],
+      duration: T,
       segment: true,
       values: {
         curve: hold ? null : easeToCubic(outE[d], inE[d], D[d], T),
@@ -230,6 +232,8 @@ function readSelection(): EaseRead {
     keys: base.keys,
     totalKeys: total,
     units: base.units,
+    distance: 0,
+    duration: 0,
     segment: false,
     values: { curve: null, influenceOut: outE[0].influence, influenceIn: inE[0].influence, speedOut: outE[0].speed, speedIn: inE[0].speed },
   };

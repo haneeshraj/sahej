@@ -51,6 +51,9 @@ export interface EaseRead {
   values: EaseValues;
   /** Speed units, e.g. "px/s". */
   units: string;
+  /** For a segment: its change in value (along the path for positions) and its duration in seconds; 0 otherwise. */
+  distance: number;
+  duration: number;
 }
 
 export type InterpType = 'linear' | 'hold' | 'bezier' | 'auto';

@@ -1859,6 +1859,145 @@ p {
   pointer-events: none;
 }
 
+/* Easing */
+
+.bz-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.bz-fields .num {
+  max-width: none;
+  padding: 0 5px;
+}
+
+.bz-fields .num-unit {
+  order: -1;
+  margin: 0 4px 0 0;
+}
+
+.ease-preview {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.ease-dot {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: ease-travel 1.6s infinite alternate;
+}
+
+@keyframes ease-travel {
+  0%,
+  8% {
+    left: 2px;
+  }
+  92%,
+  100% {
+    left: calc(100% - 10px);
+  }
+}
+
+.speed-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+}
+
+.speed-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+}
+
+.speed-zero {
+  stroke: var(--border-strong);
+}
+
+.speed-avg {
+  stroke: var(--border-strong);
+  stroke-dasharray: 2 3;
+}
+
+.mono-line {
+  color: var(--text-faint);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  user-select: text;
+}
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-head {
+  display: flex;
+  align-items: center;
+  min-height: 22px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.library-actions {
+  margin-left: auto;
+  display: flex;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 36px);
+  gap: 4px;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  transition: border-color 120ms var(--ease), color 120ms var(--ease);
+}
+
+.swatch:hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.swatch.is-user {
+  color: var(--text);
+}
+
+.swatch-add {
+  border-style: dashed;
+  color: var(--text-faint);
+}
+
+.curve-glyph path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
 /* Stagger preview */
 
 .sg-preview {
