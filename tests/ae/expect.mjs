@@ -163,4 +163,78 @@ export const EXPECT = {
     err(r.one, assert, 'NO_SELECTION');
     err(r.keys, assert, 'NO_SELECTION');
   },
+  // Easing and Key Clean ----------------------------------------------------------------------
+  'ez.cubic.1d'(r, assert) {
+    ok(r.res, assert);
+    assert.ok(near(r.k1.outI, 42) && near(r.k1.outS, 0), 'k1 out ' + JSON.stringify(r.k1));
+    assert.ok(near(r.k2.inI, 42) && near(r.k2.inS, 0), 'k2 in ' + JSON.stringify(r.k2));
+    assert.ok(near(r.mid, 50, 0.01), 'mid ' + r.mid);
+    const rd = ok(r.read, assert);
+    assert.equal(rd.segment, true);
+    const c = rd.values.curve;
+    assert.ok(c && near(c.x1, 0.42) && near(c.y1, 0) && near(c.x2, 0.58) && near(c.y2, 1), 'read curve ' + JSON.stringify(c));
+  },
+  'ez.cubic.back'(r, assert) {
+    ok(r.res, assert);
+    assert.ok(near(r.k1.outS, (1.56 / 0.34) * 100, 0.01) && near(r.k1.outI, 34), 'k1 ' + JSON.stringify(r.k1));
+    assert.ok(near(r.k2.inS, 0) && near(r.k2.inI, 36), 'k2 ' + JSON.stringify(r.k2));
+    assert.ok(r.peak > 105, 'overshoots: peak ' + r.peak);
+  },
+  'ez.cubic.spatial'(r, assert) {
+    ok(r.res, assert);
+    assert.equal(r.k1.n, 1);
+    assert.ok(near(r.k1.outS, 200, 0.05) && near(r.k1.outI, 50), 'k1 ' + JSON.stringify(r.k1));
+    assert.ok(near(r.k2.inS, 200, 0.05) && near(r.k2.inI, 50), 'k2 ' + JSON.stringify(r.k2));
+  },
+  'ez.influence'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.count, 3);
+    assert.ok(near(r.k1.outI, 60) && near(r.k1.outS, 0), 'k1 ' + JSON.stringify(r.k1));
+    assert.ok(near(r.k2.inI, 75) && near(r.k2.outI, 60) && near(r.k2.inS, 0), 'k2 ' + JSON.stringify(r.k2));
+    assert.ok(near(r.k3.inI, 75), 'k3 ' + JSON.stringify(r.k3));
+  },
+  'ez.in.everykey'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.count, 2);
+    assert.equal(r.k1.outType, 6612, 'k1 untouched');
+    assert.equal(r.k2.inType, 6613);
+    assert.equal(r.k2.outType, 6612, 'k2 out side untouched');
+    assert.ok(near(r.k2.inI, 33.333, 0.01) && near(r.k3.inI, 33.333, 0.01));
+  },
+  'ez.interp'(r, assert) {
+    ok(r.res, assert);
+    assert.equal(r.hold.outType, 6614, 'hold out');
+    assert.equal(r.hold.inType, 6613, 'hold leaves the in side');
+    assert.equal(r.lin.inType, 6612);
+    assert.equal(r.lin.outType, 6612);
+  },
+  'ez.step'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.deepEqual(r.after, [2, 3]);
+    assert.equal(d.read.segment, true);
+    ok(r.back, assert);
+    assert.deepEqual(r.afterBack, [1, 2]);
+    err(r.end, assert, 'NOT_FOUND');
+  },
+  'kc.line'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.count, 29);
+    assert.equal(r.n, 2);
+    assert.ok(near(r.mid, 150, 0.01));
+  },
+  'kc.sine'(r, assert) {
+    const e = ok(r.exact, assert);
+    // Only the key at the zero crossing lies exactly on the line between its neighbours.
+    assert.equal(e.count, 1, 'exact removes only the inflection key');
+    assert.equal(r.n0, 60);
+    const d = ok(r.res, assert);
+    assert.ok(d.count > 10 && r.n < 50, 'removed ' + d.count + ', left ' + r.n);
+    assert.ok(r.worst <= 2.0001, 'worst deviation ' + r.worst);
+  },
+  'kc.hold'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.count, 1);
+    assert.equal(r.n, 3);
+    assert.ok(near(r.t2, 1), 'hold key kept');
+  },
 };

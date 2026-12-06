@@ -10,11 +10,15 @@ import { registerCore } from './features/core.ts';
 import { registerMarkerMotion } from './features/marker-motion.ts';
 import { registerScripts } from './features/scripts.ts';
 import { registerStagger } from './features/stagger.ts';
+import { registerEasing } from './features/easing.ts';
+import { registerKeyClean } from './features/key-clean.ts';
 
 registerCore();
 registerMarkerMotion();
 registerScripts();
 registerStagger();
+registerEasing();
+registerKeyClean();
 
 $.global.SahajHost = {
   version: __SAHAJ_VERSION__,
