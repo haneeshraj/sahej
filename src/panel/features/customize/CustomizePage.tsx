@@ -157,7 +157,7 @@ function WorkspaceTab() {
           checked={s.confirmDestructive}
           onChange={(v) => updateSettings({ confirmDestructive: v })}
           label="Ask before deleting things"
-          hint="Tools that remove items or layers (such as Trash and Decompose) ask first."
+          hint="Trash, and Sort or Decompose when they are set to delete project items, ask first."
         />
       </Section>
       <Section title="Backup">

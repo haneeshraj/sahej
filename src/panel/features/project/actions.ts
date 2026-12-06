@@ -1,17 +1,30 @@
 /** Project & Compositions commands shared by the pages, the tool tiles and Sahaj Mini. */
 import type { CompInfo } from '../../../shared/api/project.ts';
-import { run } from '../../app/actions.ts';
+import { confirmRemoval, run } from '../../app/actions.ts';
 import { call, HostCallError } from '../../host/client.ts';
 import { notify } from '../../state/toasts.ts';
-import { confirm } from '../../ui/Dialog.tsx';
 import { compConfig, copyConfig, cropConfig, decomposeConfig, renameConfig, sortConfig, timelineConfig, trashConfig, type StepTarget } from './config.ts';
 
 const plural = (n: number, one: string, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 
 // ---- Organize -------------------------------------------------------------------------------------
 
-export function runSort(dryRun = false) {
-  return run('project.sort', { ...sortConfig.value, dryRun }, { label: dryRun ? 'project.sort.preview' : 'project.sort' });
+/** Sort; when it is set to delete things (unused footage, emptied folders) it asks first. */
+export async function runSort(dryRun = false) {
+  const c = sortConfig.value;
+  // Without an Old folder, emptied folders have nowhere to go and are deleted too.
+  const dropsFolders = c.removeEmpty || !c.folders.old.trim();
+  if (!dryRun && (c.removeUnused || dropsFolders)) {
+    const doomed: string[] = [];
+    if (c.removeUnused) {
+      const pre = await run('project.sort', { ...c, dryRun: true }, { label: 'project.sort', quiet: true });
+      if (!pre) return null;
+      if (pre.removed) doomed.push(`${plural(pre.removed, 'unused footage item')} will be deleted.`);
+    }
+    if (dropsFolders) doomed.push('Folders the sort leaves empty will be deleted.');
+    if (doomed.length && !(await confirmRemoval({ title: 'Sort Project', message: `${doomed.join(' ')} You can undo this.`, confirmLabel: 'Sort' }))) return null;
+  }
+  return run('project.sort', { ...c, dryRun }, { label: dryRun ? 'project.sort.preview' : 'project.sort' });
 }
 
 export function runRename() {
@@ -36,7 +49,7 @@ export function runGrab(layerIds: number[] | null = null) {
   return run('project.grab', { layerIds }, { label: 'project.grab' });
 }
 
-/** Trash counts first (a dry run) and asks before removing anything. */
+/** Trash counts first (a dry run) and asks before removing anything (unless asking is off). */
 export async function runTrash() {
   const c = trashConfig.value;
   if (c.effects === 'none' && c.expressions === 'none') {
@@ -52,11 +65,10 @@ export async function runTrash() {
   const parts: string[] = [];
   if (pre.effects) parts.push(plural(pre.effects, 'effect'));
   if (pre.expressions) parts.push(plural(pre.expressions, 'expression'));
-  const ok = await confirm({
+  const ok = await confirmRemoval({
     title: 'Trash',
     message: `Remove ${parts.join(' and ')} from the selected layers?${pre.expressions && c.bake ? ' Each property keeps the value it shows now.' : ''} You can undo this.`,
     confirmLabel: 'Remove',
-    danger: true,
   });
   if (!ok) return null;
   return run('project.trash', { ...c, dryRun: false }, { label: 'project.trash' });
@@ -97,8 +109,11 @@ export function runCrop() {
   return run('comp.crop', cropConfig.value, { label: 'comp.crop' });
 }
 
-export function runDecompose(scope?: 'layer' | 'all') {
+/** Decompose; when it is set to delete precomps that end up unused, it asks first. */
+export async function runDecompose(scope?: 'layer' | 'all') {
   const c = decomposeConfig.value;
+  const message = 'Precomps that nothing uses any more will be deleted from the project. You can undo this.';
+  if (c.removeComp && !(await confirmRemoval({ title: 'Decompose', message, confirmLabel: 'Decompose' }))) return null;
   return run('comp.decompose', { ...c, scope: scope || c.scope }, { label: 'comp.decompose' });
 }
 

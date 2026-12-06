@@ -7,6 +7,8 @@ import type { ArgsOf, Method, ResultOf } from '../../shared/api/index.ts';
 import { call, HostCallError } from '../host/client.ts';
 import { notify } from '../state/toasts.ts';
 import { refreshContext } from '../state/context.ts';
+import { settings } from '../state/settings.ts';
+import { confirm } from '../ui/Dialog.tsx';
 
 /** Id of the command currently running (buttons show a busy state). */
 export const running = signal<string>('');
@@ -38,4 +40,13 @@ export async function run<M extends Method>(method: M, args: ArgsOf<M>, opts: Ru
     running.value = '';
     refreshContext();
   }
+}
+
+/**
+ * Ask before a tool deletes something from the project, unless the user turned that off
+ * (Customize > Ask before deleting things). Resolves true to go ahead.
+ */
+export function confirmRemoval(opts: { title: string; message: string; confirmLabel?: string }): Promise<boolean> {
+  if (!settings.value.confirmDestructive) return Promise.resolve(true);
+  return confirm({ ...opts, danger: true });
 }
