@@ -31,6 +31,15 @@ function keysAre(keys, expected, assert) {
   }
 }
 
+/** Layer in-points by name. */
+function startsAre(layers, expected, assert) {
+  for (const name of Object.keys(expected)) {
+    const l = layers.find((x) => x.name === name);
+    assert.ok(l, 'no layer ' + name);
+    assert.ok(near(l.t, expected[name]), `${name} starts at ${l.t}, expected ${expected[name]}; all: ${JSON.stringify(layers)}`);
+  }
+}
+
 function samplesAre(got, expected, assert, label) {
   assert.equal(got.length, expected.length);
   for (let i = 0; i < expected.length; i++) assert.ok(near(got[i], expected[i], 2e-3), `${label} sample ${i}: ${JSON.stringify(got)} != ${JSON.stringify(expected)}`);
@@ -94,5 +103,64 @@ export const EXPECT = {
     err(r.noMarkers, assert, 'NOT_FOUND');
     err(r.noCompMarkers, assert, 'NOT_FOUND');
     err(r.noSel, assert, 'NO_SELECTION');
+  },
+  // Stagger ------------------------------------------------------------------------------------
+  'sg.layers.interval'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.items, 4);
+    assert.equal(d.count, 3);
+    startsAre(r.layers, { L1: 0, L2: 3 * FD, L3: 6 * FD, L4: 9 * FD }, assert);
+  },
+  'sg.layers.bottom.groups'(r, assert) {
+    ok(r.res, assert);
+    startsAre(r.layers, { L1: 5 * FD, L2: 5 * FD, L3: 0, L4: 0 }, assert);
+  },
+  'sg.layers.chain'(r, assert) {
+    ok(r.res, assert);
+    startsAre(r.layers, { L1: 0, L2: 0.8, L3: 1.6, L4: 2.4 }, assert);
+  },
+  'sg.layers.cti.backward'(r, assert) {
+    ok(r.res, assert);
+    startsAre(r.layers, { L1: 2, L2: 2 - 10 * FD, L3: 2 - 20 * FD }, assert);
+  },
+  'sg.layers.graph'(r, assert) {
+    ok(r.res, assert);
+    startsAre(r.layers, { L1: 0, L2: 10 * FD, L3: 20 * FD, L4: 30 * FD, L5: 40 * FD }, assert);
+  },
+  'sg.layers.workarea'(r, assert) {
+    ok(r.res, assert);
+    startsAre(r.layers, { L1: 1, L2: 2, L3: 3, L4: 4 }, assert);
+  },
+  'sg.layers.picked'(r, assert) {
+    ok(r.res, assert);
+    startsAre(r.layers, { L3: 0, L1: 4 * FD, L2: 8 * FD }, assert);
+  },
+  'sg.layers.random'(r, assert) {
+    ok(r.res, assert);
+    assert.deepEqual(r.second, r.first, 'same seed, same order');
+    const frames = r.first.map((l) => Math.round(l.t / FD)).sort((a, b) => a - b);
+    assert.deepEqual(frames, [0, 2, 4, 6, 8, 10]);
+  },
+  'sg.keys.layers'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.items, 3);
+    keysAre(r.k1, [[0, 0], [10 * FD, 100]], assert);
+    keysAre(r.k2, [[4 * FD, 0], [14 * FD, 100]], assert);
+    keysAre(r.k3, [[8 * FD, 0], [18 * FD, 100]], assert);
+    assert.ok(near(r.k2[1].inEase[0][1], 80), 'ease kept: ' + JSON.stringify(r.k2[1]));
+    assert.deepEqual(r.sel, [2, 2, 2], 'moved keys stay selected');
+    startsAre(r.layers, { K1: 0, K2: 0, K3: 0 }, assert);
+  },
+  'sg.keys.each'(r, assert) {
+    ok(r.res, assert);
+    keysAre(r.keys, [[0, 0], [3 * FD, 10], [6 * FD, 20], [9 * FD, 30]], assert);
+  },
+  'sg.keys.collision'(r, assert) {
+    err(r.res, assert, 'INVALID_SELECTION');
+    keysAre(r.keys, [[0, 0], [FD, 10], [5 * FD, 50]], assert);
+  },
+  'sg.errors'(r, assert) {
+    err(r.one, assert, 'NO_SELECTION');
+    err(r.keys, assert, 'NO_SELECTION');
   },
 };

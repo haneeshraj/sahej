@@ -1513,6 +1513,10 @@ p {
   user-select: text;
 }
 
+.search-field input:focus-visible {
+  box-shadow: none;
+}
+
 .search-field input::placeholder {
   color: var(--text-faint);
 }
@@ -1763,6 +1767,136 @@ p {
   stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+/* ------------------------------------------------------------------------------------------ */
+/* Curve editor */
+
+.bz {
+  position: relative;
+}
+
+.bz-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  touch-action: none;
+}
+
+.bz-area {
+  fill: none;
+}
+
+.bz-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.bz-diag {
+  stroke: var(--border-strong);
+  stroke-dasharray: 3 3;
+}
+
+.bz-arm {
+  stroke: var(--text-faint);
+  stroke-width: 1;
+}
+
+.bz-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.bz-end {
+  fill: var(--text-muted);
+}
+
+.bz-point {
+  fill: var(--bg-sunken);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.bz-handle {
+  fill: var(--text);
+  stroke: var(--bg-sunken);
+  stroke-width: 2;
+  cursor: grab;
+}
+
+.bz-handle:hover,
+.bz-handle:focus {
+  fill: var(--accent);
+}
+
+.bz-handle:focus-visible {
+  box-shadow: none;
+  stroke: var(--accent-line);
+  stroke-width: 4;
+}
+
+.bz-svg.is-dragging .bz-handle {
+  cursor: grabbing;
+}
+
+.bz-label {
+  fill: var(--text-faint);
+  font-size: 8px;
+}
+
+.bz-values {
+  position: absolute;
+  right: 7px;
+  top: 5px;
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  font-family: var(--mono);
+  pointer-events: none;
+}
+
+/* Stagger preview */
+
+.sg-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+}
+
+.sg-bar {
+  fill: var(--surface-active);
+}
+
+rect.sg-bar.is-alt,
+.sg-bar.is-alt path {
+  fill: var(--text-faint);
+}
+
+rect.sg-bar.is-first,
+.sg-bar.is-first path {
+  fill: var(--accent);
+}
+
+g.sg-bar path {
+  fill: var(--text-muted);
+}
+
+.sg-keyline {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.sg-anchor {
+  stroke: var(--accent-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
 }
 
 /* ------------------------------------------------------------------------------------------ */

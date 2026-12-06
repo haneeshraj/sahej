@@ -9,10 +9,12 @@ import { call } from './runtime/router.ts';
 import { registerCore } from './features/core.ts';
 import { registerMarkerMotion } from './features/marker-motion.ts';
 import { registerScripts } from './features/scripts.ts';
+import { registerStagger } from './features/stagger.ts';
 
 registerCore();
 registerMarkerMotion();
 registerScripts();
+registerStagger();
 
 $.global.SahajHost = {
   version: __SAHAJ_VERSION__,

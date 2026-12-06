@@ -7,8 +7,9 @@
 import type { CoreApi } from './core.ts';
 import type { MarkerMotionApi } from './marker-motion.ts';
 import type { ScriptsApi } from './scripts.ts';
+import type { StaggerApi } from './stagger.ts';
 
-export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi;
+export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi & StaggerApi;
 
 export type Method = keyof HostApi;
 export type ArgsOf<M extends Method> = HostApi[M]['args'];
