@@ -51,7 +51,7 @@ function Swatch({ p, onPick }: { p: Preset<Bezier>; onPick: (p: Preset<Bezier>) 
       <button
         ref={ref}
         type="button"
-        class={'swatch' + (p.builtIn ? '' : ' is-user')}
+        class={'curve-swatch' + (p.builtIn ? '' : ' is-user')}
         data-tip={p.name}
         data-tip-keys="Click: apply · Right-click: more"
         aria-label={p.name}
@@ -105,11 +105,11 @@ export function EaseLibrary({ compact }: { compact?: boolean }) {
             <IconButton size="sm" icon="export" label="Export my curves (.json)" disabled={!mine.length} onClick={() => easeLibrary.exportTo() && notify('success', 'Curves exported.')} />
           </span>
         </div>
-        <div class="swatches">
+        <div class="curve-swatches">
           {mine.map((p) => (
             <Swatch key={p.id} p={p} onPick={pick} />
           ))}
-          <button type="button" class="swatch swatch-add" aria-label="Save the current curve" data-tip="Save the current curve" onClick={save}>
+          <button type="button" class="curve-swatch curve-swatch-add" aria-label="Save the current curve" data-tip="Save the current curve" onClick={save}>
             <Icon name="plus" size={14} />
           </button>
         </div>
@@ -119,7 +119,7 @@ export function EaseLibrary({ compact }: { compact?: boolean }) {
           <div class="library-head">
             <span>{g.name}</span>
           </div>
-          <div class="swatches">
+          <div class="curve-swatches">
             {g.items.map((p) => (
               <Swatch key={p.id} p={p} onPick={pick} />
             ))}

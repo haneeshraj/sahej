@@ -882,6 +882,13 @@ p {
   flex: none;
 }
 
+/* Its flex-grow is for rows. Directly in a page or section, which are columns (and a page body
+   fills the panel), it keeps its own height. */
+.page-body > .segmented,
+.section-body > .segmented {
+  flex: none;
+}
+
 .segmented-icons .segment {
   flex: none;
   width: 26px;
@@ -1959,13 +1966,13 @@ p {
   display: flex;
 }
 
-.swatches {
+.curve-swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, 36px);
   gap: 4px;
 }
 
-.swatch {
+.curve-swatch {
   display: grid;
   place-items: center;
   width: 36px;
@@ -1977,16 +1984,16 @@ p {
   transition: border-color 120ms var(--ease), color 120ms var(--ease);
 }
 
-.swatch:hover {
+.curve-swatch:hover {
   border-color: var(--accent-line);
   color: var(--accent);
 }
 
-.swatch.is-user {
+.curve-swatch.is-user {
   color: var(--text);
 }
 
-.swatch-add {
+.curve-swatch-add {
   border-style: dashed;
   color: var(--text-faint);
 }

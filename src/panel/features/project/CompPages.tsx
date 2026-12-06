@@ -107,7 +107,7 @@ export function CropPage() {
   const set = (patch: Partial<typeof c>) => (cropConfig.value = { ...c, ...patch });
   return (
     <Page
-      title="Crop to Selection"
+      title="Crop to Layers"
       icon="crop"
       footer={
         <Button variant="primary" icon="crop" block busy={running.value === 'comp.crop'} disabled={!ctx.selectedLayers} onClick={() => runCrop()}>
