@@ -36,3 +36,13 @@ export function undoable<T>(name: string, fn: () => T): T {
   }
 }
 
+/** Run `fn` with the layer unlocked, locking it again afterwards. */
+export function withUnlocked<T>(layer: Layer, fn: () => T): T {
+  const was = layer.locked;
+  if (was) layer.locked = false;
+  try {
+    return fn();
+  } finally {
+    if (was) layer.locked = true;
+  }
+}

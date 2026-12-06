@@ -3,6 +3,7 @@
  * ships behaviour: every command just reports what it would have done.
  */
 import type { CompContext, HostInfo } from '../../shared/api/core.ts';
+import { applyPattern, findReplace } from '../../core/rename.ts';
 
 const context: CompContext = {
   hasComp: true,
@@ -39,6 +40,37 @@ const custom: { [method: string]: (args: any) => unknown } = {
     ],
   }),
   'color.projectPalettes': () => ({ palettes: [] }),
+  // Rename previews three sample layers with the real pattern code.
+  'project.rename': (a: { mode: string; pattern: string; find: string; replace: string; matchCase: boolean; regex: boolean; dryRun: boolean }) => {
+    const items = ['Title', 'Logo', 'Background'].map((name, i) => ({ name, text: name === 'Title' ? 'Make it effortless' : '', source: name + ' Solid', comp: 'Main Comp', parent: '', order: 3 - i }));
+    let names: string[];
+    try {
+      names = a.mode === 'pattern' ? applyPattern(items, a.pattern) : findReplace(items.map((x) => x.name), a.find, a.replace, a.matchCase, a.regex);
+    } catch {
+      names = items.map((x) => x.name);
+    }
+    return { summary: a.dryRun ? '' : 'Preview only: renaming runs inside After Effects.', count: 3, preview: items.map((x, i) => ({ from: x.name, to: names[i] })) };
+  },
+  'project.trash': (a: { dryRun: boolean }) => ({ summary: a.dryRun ? 'Will remove 2 effects and 1 expression.' : 'Preview only: Trash runs inside After Effects.', count: 3, effects: 2, expressions: 1 }),
+  'comp.read': () => ({ name: 'Main Comp', width: 1920, height: 1080, pixelAspect: 1, frameRate: 30, duration: 10 }),
+  'focus.load': () => ({
+    data: JSON.stringify({
+      version: 1,
+      groups: [
+        { id: 'g1', name: 'Title', label: 9, comp: 1, layers: [11, 12] },
+        { id: 'g2', name: 'Background', label: 10, comp: 1, layers: [14] },
+      ],
+      sessions: [],
+    }),
+    comp: { id: 1, name: 'Main Comp', hideShy: false },
+    layers: [
+      { id: 10, index: 1, name: 'Camera', label: 4, selected: false, enabled: true, shy: false, locked: false, kind: 'camera' },
+      { id: 11, index: 2, name: 'Title', label: 9, selected: true, enabled: true, shy: false, locked: false, kind: 'av' },
+      { id: 12, index: 3, name: 'Subtitle', label: 9, selected: false, enabled: true, shy: false, locked: false, kind: 'av' },
+      { id: 13, index: 4, name: 'Logo', label: 1, selected: false, enabled: true, shy: false, locked: false, kind: 'av' },
+      { id: 14, index: 5, name: 'Background', label: 10, selected: false, enabled: true, shy: false, locked: true, kind: 'av' },
+    ],
+  }),
   // A Position segment of 400 px over 1 s, eased in and out.
   'easing.read': () => ({
     ok: true,

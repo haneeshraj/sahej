@@ -9,6 +9,7 @@ import { staggerTools } from '../features/stagger/index.ts';
 import { easingTools } from '../features/easing/index.ts';
 import { layoutTools } from '../features/layout/index.ts';
 import { colorTools } from '../features/color/index.ts';
+import { projectTools } from '../features/project/index.ts';
 import { scriptTools } from '../features/customize/scripts.ts';
 
 export const CATEGORIES: Category[] = [
@@ -22,7 +23,7 @@ export const CATEGORIES: Category[] = [
 ];
 
 /** Built-in tools, in display order within each category. */
-export const TOOLS: ToolDef[] = [...markerMotionTools, ...staggerTools, ...easingTools, ...layoutTools, ...colorTools];
+export const TOOLS: ToolDef[] = [...markerMotionTools, ...staggerTools, ...easingTools, ...layoutTools, ...colorTools, ...projectTools];
 
 const byId: { [id: string]: ToolDef } = {};
 for (const t of TOOLS) byId[t.id] = t;

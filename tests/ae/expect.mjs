@@ -616,4 +616,202 @@ export const EXPECT = {
     err(r.e5, assert, 'NO_SELECTION');
     assert.equal(r.palettes, false, 'failed calls leave no palette comp');
   },
+  'prj.sort'(r, assert) {
+    const dry = ok(r.dry, assert);
+    assert.equal(dry.moved, 5, 'dry run counts: ' + r.dry);
+    assert.equal(dry.created, 0, 'a dry run makes no folders');
+    assert.equal(r.afterDry, 'Stuff', 'a dry run moves nothing');
+    const r1 = ok(r.r1, assert);
+    assert.equal(r1.moved, 5, r.r1);
+    assert.equal(r1.created, 5, 'Comps, Missing, Assets, Images, Old: ' + r.r1);
+    assert.deepEqual(r.where, { comp: 'Comps', c2: 'Comps', keep: 'Stuff', ph: 'Missing', solid: 'Solids', img: 'Assets/Images', spare: 'Assets/Images', empty: 'Old', stuff: '' });
+    assert.deepEqual(r.labels, { comp: 15, img: 5, ph: 1 });
+    const r2 = ok(r.r2, assert);
+    assert.equal(r2.moved + r2.created + r2.removed, 0, 'second run changes nothing: ' + r.r2);
+    assert.equal(ok(r.r3, assert).removed, 2, 'unused: the spare image and the placeholder: ' + r.r3);
+  },
+  'prj.rename'(r, assert) {
+    const dry = ok(r.dry, assert);
+    assert.deepEqual(dry.preview, [{ from: 'Alpha', to: 'Alpha-01' }, { from: 'Beta', to: 'Beta-02' }, { from: 'Gamma', to: 'Gamma-03' }], 'numbered in pick order');
+    assert.deepEqual(r.namesDry, ['Ref', 'Gamma', 'Beta', 'Alpha'], 'a dry run renames nothing');
+    assert.equal(ok(r.r1, assert).count, 3);
+    assert.deepEqual(r.names1, ['Ref', 'Gamma-03', 'Beta-02', 'Alpha-01']);
+    assert.ok(r.expr.indexOf('thisComp.layer("Beta-02")') >= 0, 'expression follows the rename: ' + r.expr);
+    assert.equal(r.exprError, '');
+    ok(r.r2, assert);
+    assert.deepEqual(r.names2, ['Ref', 'Gamma_3', 'Beta_2', 'Alpha_1'], 'regex with a group');
+    ok(r.r3, assert);
+    assert.deepEqual(r.names3, ['Ref', 'GAMMA_3 3', 'BETA_2 2', 'ALPHA_1 1'], '[upper] and [index#<]');
+    ok(r.r4, assert);
+    assert.equal(r.names4[3], '$1 cost_1 1', 'a literal replacement keeps "$1"');
+    assert.equal(ok(r.r5, assert).count, 1);
+    assert.equal(r.shot, 'Shot v2', 'project items, [index=2]');
+    assert.equal(r.exprItems, `comp('Shot v2').duration + comp("PRJ rename").layer("Ref").index`, 'a renamed composition is followed (quote style kept)');
+    assert.ok(ok(r.r6, assert).summary.indexOf('Updated 1 expression') >= 0, r.r6);
+    assert.equal(r.exprCross, `comp('Shot v2').duration + comp("PRJ rename").layer("Control").index`, 'a layer renamed in another composition is followed');
+    assert.equal(r.holderLocked, true, 'a locked layer is relocked');
+  },
+  'prj.reverse'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 4);
+    assert.deepEqual(r.names1, ['L1', 'L5', 'L2', 'L3', 'L4', 'L6'], 'selected layers swap places; L5 and L3 stay');
+    assert.deepEqual(r.sel1, ['L1', 'L2', 'L4', 'L6'], 'selection kept');
+    err(r.e1, assert, 'NO_SELECTION');
+  },
+  'prj.grab'(r, assert) {
+    assert.deepEqual(r.before, ['C', 'B', 'A'], 'all three layers selected before grabbing');
+    const d = JSON.parse(r.r1);
+    assert.equal(d.ok, true, r.r1);
+    assert.equal(d.data.count, 5, 'A: 2, B: 2, C: position only: ' + r.r1);
+    assert.ok(d.warnings && d.warnings.length === 1, 'missing effect on C: ' + r.r1);
+    assert.deepEqual(r.s1, { bPos: true, cPos: true, bFill: true, aPos: true });
+    assert.equal(ok(r.r2, assert).count, 1, r.r2);
+    assert.equal(r.s2.bScale, true);
+    assert.equal(r.s2.cScale, false);
+  },
+  'prj.trash'(r, assert) {
+    const dry = ok(r.dry, assert);
+    assert.equal(dry.effects, 1, 'the disabled blur: ' + r.dry);
+    assert.equal(dry.expressions, 1, 'the linked opacity: ' + r.dry);
+    assert.equal(r.fxDry, 2, 'a dry run removes nothing');
+    ok(r.r1, assert);
+    assert.equal(r.s1.fx, 1);
+    assert.equal(r.s1.fx1, 'ADBE Fill');
+    assert.equal(r.s1.opExpr, '');
+    assert.ok(near(r.s1.op, 50), 'baked opacity: ' + r.s1.op);
+    assert.equal(r.s1.rotExpr, 'time * 10', 'unlinked expression kept');
+    const r2 = ok(r.r2, assert);
+    assert.equal(r2.effects, 1);
+    assert.equal(r2.expressions, 2);
+    assert.equal(r.s2.fx, 0);
+    assert.ok(near(r.s2.rot, 20), 'rotation baked at 2 s: ' + r.s2.rot);
+    assert.equal(r.s2.rotExpr, '');
+    assert.ok(near(r.s2.scale[0], 50) && near(r.s2.scale[1], 50), 'scale baked: ' + r.s2.scale);
+    err(r.e1, assert, 'INVALID_ARGS');
+  },
+  'prj.settings'(r, assert) {
+    ok(r.r1, assert);
+    assert.deepEqual([r.s1.w, r.s1.h, r.s1.fps, r.s1.dur], [1080, 1080, 25, 5]);
+    assert.ok(near(r.s1.a[0], 540) && near(r.s1.a[1], 540), 'centered content moved by half the width change: ' + r.s1.a);
+    assert.ok(near(r.s1.bk[0][0], -320) && near(r.s1.bk[1][0], -220) && near(r.s1.bk[0][1], 100), 'keys moved too: ' + JSON.stringify(r.s1.bk));
+    assert.deepEqual(r.s1.child, r.s1.childBefore, 'parented layers follow their parent');
+    assert.ok(r.s1.wa[1] <= 5 + 1e-3, 'work area inside the new duration: ' + r.s1.wa);
+    ok(r.r2, assert);
+    assert.deepEqual(r.s2, { name: 'New One', w: 1280, h: 720, fps: 24, dur: 3 });
+    err(r.e1, assert, 'INVALID_ARGS');
+    assert.equal(ok(r.info, assert).name, 'New One');
+  },
+  'prj.crop'(r, assert) {
+    ok(r.r, assert);
+    assert.deepEqual([r.w, r.h], [520, 420], 'union of A and B plus 10 px');
+    assert.ok(near(r.a[0], 110) && near(r.a[1], 110), 'A: ' + r.a);
+    assert.ok(near(r.b[0], 410) && near(r.b[1], 310), 'B: ' + r.b);
+    assert.ok(near(r.c[0], 770) && near(r.c[1], 350), 'unselected layers move with the frame: ' + r.c);
+  },
+  'prj.decompose'(r, assert) {
+    assert.equal(ok(r.r, assert).count, 2, r.r);
+    assert.deepEqual(r.names, ['Inner (decomposed)', 'Y', 'X']);
+    assert.equal(r.innerLeft, 0, 'the unused composition was removed');
+    assert.ok(near(r.nul.pos[0], 500) && near(r.nul.pos[1], 400), 'null at the precomp position: ' + r.nul.pos);
+    assert.ok(near(r.nul.scale[0], 200), 'null scale: ' + r.nul.scale);
+    assert.ok(near(r.nul.anchor[0], 200) && near(r.nul.anchor[1], 150), 'null anchor = precomp anchor: ' + r.nul.anchor);
+    assert.equal(r.xParent, 'Inner (decomposed)');
+    assert.equal(r.yParent, 'X', 'parenting inside the precomp kept');
+    assert.deepEqual(r.times, { xStart: 2, xIn: 2, xOut: 7, yStart: 3, yIn: 3, yOut: 7 });
+    assert.ok(near(r.xWorld[0], 300, 0.05) && near(r.xWorld[1], 300, 0.05), 'X lands where the precomp showed it: ' + r.xWorld);
+    assert.ok(near(r.yWorld[0], 500, 0.05) && near(r.yWorld[1], 400, 0.05), 'Y too: ' + r.yWorld);
+    assert.ok(near(r.xOpacity, 50), 'precomp opacity carried by expression: ' + r.xOpacity);
+    assert.equal(r.xFx, 1);
+    assert.equal(r.yFx, 1);
+  },
+  'prj.copy'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 3, r.r1);
+    assert.deepEqual(r.s1.made, [true, true, true]);
+    assert.equal(r.s1.leafCopies, 1, 'a composition used twice is copied once');
+    assert.equal(r.s1.mcSrc, 'Mid_copy');
+    assert.deepEqual(r.s1.midcSrcs, ['Leaf_copy', 'Leaf_copy']);
+    assert.equal(r.s1.expr, 'comp("Leaf_copy").layer("Dot").transform.opacity');
+    assert.equal(r.s1.origExpr, 'comp("Leaf").layer("Dot").transform.opacity', 'the original is untouched');
+    assert.equal(r.s1.folder, 'Copies');
+    assert.equal(r.s1.origSrc, 'Mid');
+    assert.equal(ok(r.r2, assert).count, 2, r.r2);
+    assert.deepEqual(r.s2, { src: 'Mid v2', leaf: true });
+  },
+  'prj.workarea'(r, assert) {
+    ok(r.r1, assert);
+    assert.deepEqual(r.w1, [1, 6], 'layers');
+    ok(r.r2, assert);
+    assert.ok(near(r.w2[0], 2.5) && near(r.w2[1], 5 + FD), 'keys: ' + r.w2);
+    ok(r.r3, assert);
+    assert.ok(near(r.w3[0], 2.5) && near(r.w3[1], 2.5 + FD), 'selected keys: ' + r.w3);
+    ok(r.r4, assert);
+    assert.deepEqual(r.w4, [0, 10]);
+    err(r.e1, assert, 'NOT_FOUND');
+  },
+  'prj.trimcomp'(r, assert) {
+    ok(r.r, assert);
+    assert.ok(near(r.dur, 4), 'duration: ' + r.dur);
+    assert.deepEqual(r.wa, [0, 4]);
+    assert.deepEqual(r.keys, [1, 3], 'keys moved with the layer');
+    assert.equal(r.aStart, -2);
+    assert.equal(r.markers, 1, 'the marker before the cut is removed');
+    assert.ok(near(r.marker1, 1.5), 'marker moved: ' + r.marker1);
+    assert.deepEqual(r.plBefore, [1, 1, 11]);
+    assert.deepEqual(r.pl, [3, 3, 7], 'the precomp layer outside keeps showing the same frames');
+    // Remap 0 s -> 0, 10 s -> 10 over [2, 6] cut: the kept frames (now 0-4) still play from 2 s to 6 s.
+    assert.deepEqual(r.trBefore, [0, 10]);
+    assert.equal(r.trKeys, 2, 'keys where the remap crosses the cut');
+    assert.deepEqual(r.trTimes, [2, 6], 'time remap keys at the crossings: ' + r.trTimes);
+    assert.deepEqual(r.tr, [0, 4], 'time remap values: ' + r.tr);
+    const d = JSON.parse(r.r);
+    assert.ok(d.warnings && d.warnings.length === 1, 'only the marker warning: ' + r.r);
+  },
+  'prj.trimcomp.layers'(r, assert) {
+    ok(r.r, assert);
+    assert.ok(near(r.dur, 16), 'from -1 s to 15 s: ' + r.dur);
+    assert.equal(r.a, 0);
+    assert.equal(r.b, 6);
+    assert.ok(near(r.marker, 3), 'marker: ' + r.marker);
+  },
+  'prj.trimlayers'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 1, r.r1);
+    assert.ok(near(r.s1[0], 2) && near(r.s1[1], 6 + FD), 'A trimmed to its keys: ' + r.s1);
+    assert.deepEqual([r.s1[2], r.s1[3]], [0, 10], 'B (no keys) unchanged');
+    assert.equal(ok(r.r2, assert).count, 2, r.r2);
+    assert.ok(near(r.s2[0], 2) && near(r.s2[1], 4), 'out point only: ' + r.s2);
+    assert.ok(near(r.s2[2], 0) && near(r.s2[3], 4), 'B: ' + r.s2);
+    err(r.e1, assert, 'INVALID_ARGS');
+  },
+  'prj.step'(r, assert) {
+    ok(r.r1, assert);
+    assert.ok(near(r.t1, 1 + 5 * FD), 'playhead: ' + r.t1);
+    assert.equal(r.t2, 0, 'clamped at the start');
+    assert.ok(near(r.w3[0], 1.5) && near(r.w3[1], 3), 'start handle: ' + r.w3);
+    assert.ok(near(r.w4[0], 1.5) && near(r.w4[1], 4), 'end handle: ' + r.w4);
+    assert.ok(near(r.w5[0], 7.5) && near(r.w5[1], 10), 'whole work area, stopped at the end: ' + r.w5);
+    assert.ok(near(r.w6[0], 7.5) && near(r.w6[1], 7.5 + FD), 'at least one frame: ' + r.w6);
+  },
+  'prj.focus'(r, assert) {
+    const l1 = ok(r.l1, assert);
+    assert.equal(l1.data, '');
+    assert.equal(l1.comp.name, 'PRJ focus');
+    assert.equal(l1.comp.hideShy, false);
+    assert.deepEqual(l1.layers.map((l) => [l.name, l.kind, l.selected, l.locked]), [['Cam', 'camera', false, false], ['C', 'av', false, true], ['B', 'av', false, false], ['A', 'av', true, false]]);
+    assert.equal(ok(r.r1, assert).count, 3);
+    assert.deepEqual(r.s1, { b: [false, true], c: [false, true, true], cam: [true, true], a: [true, false], hide: true, sel: ['B', 'A'] });
+    assert.equal(ok(r.l2, assert).data, r.data, 'focus data saved in the project');
+    const d2 = JSON.parse(r.r2);
+    assert.equal(d2.ok, true, r.r2);
+    assert.equal(d2.data.count, 1);
+    assert.ok(d2.warnings && d2.warnings.length === 1, 'missing layer warning: ' + r.r2);
+    assert.deepEqual(r.s2, { aLabel: 3, aLocked: true });
+    ok(r.r3, assert);
+    assert.equal(ok(r.l3, assert).data, '', 'focus data cleared');
+    assert.equal(r.hide3, false);
+  },
+  'prj.errors'(r, assert) {
+    for (const k of ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e11']) err(r[k], assert, 'NO_SELECTION');
+    err(r.e8, assert, 'INVALID_ARGS');
+    err(r.e9, assert, 'INVALID_ARGS');
+    err(r.e10, assert, 'NOT_FOUND');
+  },
 };

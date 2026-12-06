@@ -15,6 +15,10 @@ import { registerKeyClean } from './features/key-clean.ts';
 import { registerLayout } from './features/layout.ts';
 import { registerGrids } from './features/grids.ts';
 import { registerColor } from './features/color.ts';
+import { registerProject } from './features/project.ts';
+import { registerComps } from './features/comps.ts';
+import { registerTimeline } from './features/timeline.ts';
+import { registerFocus } from './features/focus.ts';
 
 registerCore();
 registerMarkerMotion();
@@ -25,6 +29,10 @@ registerKeyClean();
 registerLayout();
 registerGrids();
 registerColor();
+registerProject();
+registerComps();
+registerTimeline();
+registerFocus();
 
 $.global.SahajHost = {
   version: __SAHAJ_VERSION__,
