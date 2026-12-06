@@ -1,0 +1,20 @@
+/**
+ * Sahaj host script for After Effects (ExtendScript, ES3).
+ *
+ * Built by tools/build.mjs into one file: esbuild bundles these modules, TypeScript lowers the
+ * result to ES3, and the build refuses output that is not valid ES3. The only global it defines
+ * is `SahajHost` (After Effects runs every extension's scripts in one shared engine).
+ */
+import { call } from './runtime/router.ts';
+import { registerCore } from './features/core.ts';
+import { registerMarkerMotion } from './features/marker-motion.ts';
+import { registerScripts } from './features/scripts.ts';
+
+registerCore();
+registerMarkerMotion();
+registerScripts();
+
+$.global.SahajHost = {
+  version: __SAHAJ_VERSION__,
+  call: call,
+};

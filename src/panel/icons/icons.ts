@@ -1,0 +1,157 @@
+/**
+ * Sahaj icon set. One visual language for every tool: a 16 x 16 grid, 1.5 px strokes with round
+ * caps and joins, filled shapes only for keyframes, markers and small accents (class "f").
+ * Each entry is the inner markup of an <svg viewBox="0 0 16 16">.
+ */
+
+const D = (cx: number, cy: number, r = 2.2) => `M${cx} ${cy - r}l${r} ${r}-${r} ${r}-${r}-${r}z`;
+const MARK = (x: number, y = 2.25) => `M${x - 1.6} ${y}h3.2v2.1l-1.6 1.3-1.6-1.3z`;
+
+export const ICONS = {
+  // ---- interface ----
+  back: '<path d="M10 3.5 5.5 8l4.5 4.5"/>',
+  'chevron-right': '<path d="M6 3.5 10.5 8 6 12.5"/>',
+  'chevron-down': '<path d="M3.75 6 8 10.25 12.25 6"/>',
+  'chevron-up': '<path d="M3.75 10 8 5.75 12.25 10"/>',
+  close: '<path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/>',
+  plus: '<path d="M8 3.25v9.5M3.25 8h9.5"/>',
+  minus: '<path d="M3.25 8h9.5"/>',
+  check: '<path d="M3.5 8.5 6.5 11.5l6-7"/>',
+  more: '<circle class="f" cx="3.5" cy="8" r="1.15"/><circle class="f" cx="8" cy="8" r="1.15"/><circle class="f" cx="12.5" cy="8" r="1.15"/>',
+  search: '<circle cx="7" cy="7" r="4.25"/><path d="M10.2 10.2l3.3 3.3"/>',
+  star: '<path d="M8 2.25l1.72 3.55 3.9.53-2.85 2.72.7 3.88L8 11.08l-3.47 1.85.7-3.88L2.38 6.33l3.9-.53z"/>',
+  'star-filled': '<path class="f" d="M8 2.25l1.72 3.55 3.9.53-2.85 2.72.7 3.88L8 11.08l-3.47 1.85.7-3.88L2.38 6.33l3.9-.53z"/>',
+  gear: '<circle cx="8" cy="8" r="2.1"/><path d="M8 1.75v1.6M8 12.65v1.6M1.75 8h1.6M12.65 8h1.6M3.58 3.58l1.13 1.13M11.29 11.29l1.13 1.13M3.58 12.42l1.13-1.13M11.29 4.71l1.13-1.13"/><circle cx="8" cy="8" r="4.4"/>',
+  refresh: '<path d="M13 8a5 5 0 1 1-1.47-3.54"/><path d="M13.25 2.75v2.9h-2.9"/>',
+  info: '<circle cx="8" cy="8" r="6"/><path d="M8 7.25v4"/><circle class="f" cx="8" cy="4.9" r=".9"/>',
+  warning: '<path d="M8 2.5 14 13H2z"/><path d="M8 6.5v3"/><circle class="f" cx="8" cy="11.25" r=".85"/>',
+  error: '<circle cx="8" cy="8" r="6"/><path d="M5.75 5.75l4.5 4.5M10.25 5.75l-4.5 4.5"/>',
+  success: '<circle cx="8" cy="8" r="6"/><path d="M5.25 8.25 7.25 10.25l3.5-4"/>',
+  save: '<path d="M3 2.75h7.75L13.25 5.25v8H3z"/><path d="M5.5 2.75v2.75h4.5V2.75M5 13.25V9.5h6v3.75"/>',
+  edit: '<path d="M10.4 2.9l2.7 2.7-7.35 7.35-3.2.5.5-3.2z"/><path d="M9 4.3l2.7 2.7"/>',
+  trash: '<path d="M2.75 4.25h10.5M6.25 4.25v-1.5h3.5v1.5M4.25 4.25l.65 9h6.2l.65-9"/><path d="M6.75 6.75v4M9.25 6.75v4"/>',
+  import: '<path d="M8 2.5v7.25M5 6.75l3 3 3-3"/><path d="M2.75 10.25v3h10.5v-3"/>',
+  export: '<path d="M8 9.75V2.5M5 5.5l3-3 3 3"/><path d="M2.75 10.25v3h10.5v-3"/>',
+  eye: '<path d="M1.75 8S4.1 3.75 8 3.75 14.25 8 14.25 8 11.9 12.25 8 12.25 1.75 8 1.75 8z"/><circle cx="8" cy="8" r="2"/>',
+  'eye-off': '<path d="M3.9 4.9C2.5 6.1 1.75 8 1.75 8S4.1 12.25 8 12.25c1.15 0 2.15-.35 3-.9M6.3 3.95A6 6 0 0 1 8 3.75c3.9 0 6.25 4.25 6.25 4.25s-.6 1.1-1.7 2.2"/><path d="M2.5 2.5l11 11"/>',
+  lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.25"/><path d="M5.5 7V5.25a2.5 2.5 0 0 1 5 0V7"/>',
+  unlock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.25"/><path d="M5.5 7V5.25a2.5 2.5 0 0 1 4.85-.85"/>',
+  link: '<path d="M6.75 9.25l2.5-2.5"/><path d="M8.6 4.4l.9-.9a2.48 2.48 0 0 1 3.5 3.5l-.9.9M7.4 11.6l-.9.9a2.48 2.48 0 0 1-3.5-3.5l.9-.9"/>',
+  unlink: '<path d="M8.6 4.4l.9-.9a2.48 2.48 0 0 1 3.5 3.5l-.9.9M7.4 11.6l-.9.9a2.48 2.48 0 0 1-3.5-3.5l.9-.9"/><path d="M2.5 2.5l1.5 1.5M13.5 13.5 12 12M5.75 2v1.5M10.25 14v-1.5"/>',
+  play: '<path class="f" d="M5 3.25v9.5L12.75 8z"/>',
+  grip: '<circle class="f" cx="6" cy="4" r="1"/><circle class="f" cx="10" cy="4" r="1"/><circle class="f" cx="6" cy="8" r="1"/><circle class="f" cx="10" cy="8" r="1"/><circle class="f" cx="6" cy="12" r="1"/><circle class="f" cx="10" cy="12" r="1"/>',
+  folder: '<path d="M2 4.25c0-.7.55-1.25 1.25-1.25H6.5L8 4.5h4.75c.7 0 1.25.55 1.25 1.25v6.5c0 .7-.55 1.25-1.25 1.25h-9.5C2.55 13.5 2 12.95 2 12.25z"/>',
+  script: '<path d="M4 2.25h5.5L12.5 5.25v8.5H4z"/><path d="M9.25 2.25v3.25h3.25"/><path d="M6.6 8.5 5.4 9.75 6.6 11M9.4 8.5l1.2 1.25L9.4 11"/>',
+  presets: '<path d="M2.75 4.5h5M11.25 4.5h2M2.75 11.5h2M8.25 11.5h5"/><circle cx="9.5" cy="4.5" r="1.75"/><circle cx="6.5" cy="11.5" r="1.75"/>',
+  keyframe: `<path class="f" d="${D(8, 8, 4)}"/>`,
+  'keyframe-outline': `<path d="${D(8, 8, 4)}"/>`,
+  marker: `<path class="f" d="${MARK(8, 3)}"/><path d="M8 7.5v6"/>`,
+  dice: '<rect x="2.5" y="2.5" width="11" height="11" rx="2.25"/><circle class="f" cx="5.5" cy="5.5" r=".95"/><circle class="f" cx="10.5" cy="10.5" r=".95"/><circle class="f" cx="8" cy="8" r=".95"/><circle class="f" cx="10.5" cy="5.5" r=".95"/><circle class="f" cx="5.5" cy="10.5" r=".95"/>',
+  'arrow-up': '<path d="M8 13V3M4 7l4-4 4 4"/>',
+  'arrow-down': '<path d="M8 3v10M4 9l4 4 4-4"/>',
+  swap: '<path d="M3 5.25h9.5M10 2.75l2.5 2.5-2.5 2.5M13 10.75H3.5M6 8.25l-2.5 2.5 2.5 2.5"/>',
+  help: '<circle cx="8" cy="8" r="6"/><path d="M6.25 6.25a1.85 1.85 0 0 1 3.6.55c0 1.25-1.85 1.5-1.85 2.75"/><circle class="f" cx="8" cy="11.4" r=".85"/>',
+  home: '<path d="M2.5 7.5 8 3l5.5 4.5"/><path d="M4 6.5v6.75h8V6.5"/>',
+
+  // ---- categories ----
+  animate: `<path d="${D(10, 8, 3.6)}"/><path d="M1.75 5.75h2.5M1.25 8h1.75M1.75 10.25h2.5"/>`,
+  easing: '<path d="M2.5 13.5C7.25 13.5 8.75 2.5 13.5 2.5"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/><circle class="f" cx="13.5" cy="2.5" r="1.25"/>',
+  layout: '<path d="M2.25 2v12"/><rect x="4.5" y="3.25" width="9.25" height="3.5" rx="1"/><rect x="4.5" y="9.25" width="5.75" height="3.5" rx="1"/>',
+  color: '<circle cx="5.9" cy="6.25" r="3.4"/><circle cx="10.1" cy="6.25" r="3.4"/><circle cx="8" cy="9.9" r="3.4"/>',
+  project: '<rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12M5.25 3v3M8.5 3v3M11.75 3v3"/>',
+  customize: '<path d="M2.75 4.5h5M11.25 4.5h2M2.75 11.5h2M8.25 11.5h5"/><circle cx="9.5" cy="4.5" r="1.75"/><circle cx="6.5" cy="11.5" r="1.75"/>',
+  favorites: '<path d="M8 2.25l1.72 3.55 3.9.53-2.85 2.72.7 3.88L8 11.08l-3.47 1.85.7-3.88L2.38 6.33l3.9-.53z"/>',
+  sahaj: '<path d="M2 10.5c2.2 0 2.9-4.5 6-4.5s3.8 4.5 6 4.5"/><circle class="f" cx="8" cy="6" r="1.4"/>',
+
+  // ---- animate ----
+  'marker-motion': `<path class="f" d="${MARK(3.5)}"/><path class="f" d="${MARK(11)}"/><path d="M3.5 5.75v7.5M11 5.75v7.5"/><path class="f" d="${D(6.25, 10.5, 1.9)}"/><path class="f" d="${D(13.6, 10.5, 1.9)}"/>`,
+  copier: `<path class="f" d="${MARK(3)}"/><path class="f" d="${MARK(10.5)}"/><path d="M3 5.75v7.5M10.5 5.75v7.5" opacity=".55"/><path class="f" d="${D(5.6, 9.5, 1.8)}"/><path class="f" d="${D(13.1, 9.5, 1.8)}"/><path d="M5.6 12.25v1M13.1 12.25v1" opacity=".55"/>`,
+  grow: `<path class="f" d="${D(3.25, 12, 1.75)}"/><path class="f" d="${D(8, 8.5, 1.75)}"/><path class="f" d="${D(12.75, 5, 1.75)}"/><path d="M3.25 12 8 8.5l4.75-3.5" opacity=".55"/><path d="M11 2.25h2.75V5"/>`,
+  stagger: '<rect x="1.75" y="2.5" width="6.5" height="2.75" rx="1"/><rect x="4.75" y="6.65" width="6.5" height="2.75" rx="1"/><rect x="7.75" y="10.75" width="6.5" height="2.75" rx="1"/>',
+  'stagger-graph': '<path d="M2.25 13.75V2.25M2.25 13.75h11.5"/><path d="M3.25 12.75C8.5 12.5 9 4 13.25 3.25"/><circle class="f" cx="5.5" cy="12.3" r="1"/><circle class="f" cx="8.4" cy="9.4" r="1"/><circle class="f" cx="10.6" cy="5.4" r="1"/>',
+  'key-clean': `<path class="f" d="${D(4.25, 8, 2.4)}"/><path d="${D(11.75, 8, 2.4)}" stroke-dasharray="1.6 1.4"/><path d="M8 3v1.5M8 11.5V13"/>`,
+  reverse: '<path d="M2.75 5.25H12M9.75 2.75l2.5 2.5-2.5 2.5M13.25 10.75H4M6.25 8.25l-2.5 2.5 2.5 2.5"/>',
+
+  // ---- easing ----
+  ease: '<path d="M2.5 13.5C7.25 13.5 8.75 2.5 13.5 2.5"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/><circle class="f" cx="13.5" cy="2.5" r="1.25"/>',
+  'ease-in': '<path d="M2.5 13.5C9.5 13.5 13.5 9 13.5 2.5"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/>',
+  'ease-out': '<path d="M2.5 13.5C2.5 7 6.5 2.5 13.5 2.5"/><circle class="f" cx="13.5" cy="2.5" r="1.25"/>',
+  'speed-graph': '<path d="M1.75 13.25c3 0 3.6-9.5 6.25-9.5s3.25 9.5 6.25 9.5"/><path d="M1.75 14h12.5" opacity=".55"/>',
+  'value-graph': '<path d="M2.5 13.5C8 13.5 8 2.5 13.5 2.5"/><path d="M2.5 13.5h4.25M13.5 2.5H9.25" opacity=".6"/><circle class="f" cx="6.75" cy="13.5" r="1.25"/><circle class="f" cx="9.25" cy="2.5" r="1.25"/>',
+  cubic: '<path d="M2.5 13.5C4.5 7.5 11.5 8.5 13.5 2.5"/><path d="M2.5 13.5 5 7M13.5 2.5 11 9" opacity=".6"/><circle class="f" cx="5" cy="7" r="1.25"/><circle class="f" cx="11" cy="9" r="1.25"/>',
+  'copy-ease': '<rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 10.75H3.25c-.55 0-1-.45-1-1v-6.5c0-.55.45-1 1-1h6.5c.55 0 1 .45 1 1v.25"/><path d="M7 12.25c2.25 0 2.25-5.25 5-5.25"/>',
+  'paste-ease': '<path d="M5.75 2.75h4.5v2h-4.5z"/><path d="M10.25 3.75h1.5c.55 0 1 .45 1 1v8.5c0 .55-.45 1-1 1h-7.5c-.55 0-1-.45-1-1v-8.5c0-.55.45-1 1-1h1.5"/><path d="M5 12.25c2.75 0 3-5.25 6-5.25"/>',
+  'next-ease': '<path d="M2 12.75C5.75 12.75 6.25 4 10 4"/><path d="M11 9.25h3.5M12.5 7.25l2 2-2 2"/>',
+  library: '<path d="M2.75 2.75v10.5M5.75 2.75v10.5"/><path d="M8.6 3.45l2.45-.65 2.65 9.85-2.45.65z"/>',
+  'ease-linear': '<path d="M2.5 13.5l11-11"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/><circle class="f" cx="13.5" cy="2.5" r="1.25"/>',
+  'ease-hold': '<path d="M2.5 13.5h8.5v-11h2.5"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/>',
+  focus: '<path d="M2.25 5.25V3.5c0-.7.55-1.25 1.25-1.25h1.75M10.75 2.25h1.75c.7 0 1.25.55 1.25 1.25v1.75M13.75 10.75v1.75c0 .7-.55 1.25-1.25 1.25h-1.75M5.25 13.75H3.5c-.7 0-1.25-.55-1.25-1.25v-1.75"/><circle cx="8" cy="8" r="2.25"/>',
+
+  // ---- layout & transform ----
+  'align-left': '<path d="M2.25 2v12"/><rect x="4.5" y="3.25" width="9.25" height="3.5" rx="1"/><rect x="4.5" y="9.25" width="5.75" height="3.5" rx="1"/>',
+  'align-hcenter': '<path d="M8 2v12"/><rect x="2.5" y="3.25" width="11" height="3.5" rx="1"/><rect x="4.25" y="9.25" width="7.5" height="3.5" rx="1"/>',
+  'align-right': '<path d="M13.75 2v12"/><rect x="2.25" y="3.25" width="9.25" height="3.5" rx="1"/><rect x="5.75" y="9.25" width="5.75" height="3.5" rx="1"/>',
+  'align-top': '<path d="M2 2.25h12"/><rect x="3.25" y="4.5" width="3.5" height="9.25" rx="1"/><rect x="9.25" y="4.5" width="3.5" height="5.75" rx="1"/>',
+  'align-vcenter': '<path d="M2 8h12"/><rect x="3.25" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.25" y="4.25" width="3.5" height="7.5" rx="1"/>',
+  'align-bottom': '<path d="M2 13.75h12"/><rect x="3.25" y="2.25" width="3.5" height="9.25" rx="1"/><rect x="9.25" y="5.75" width="3.5" height="5.75" rx="1"/>',
+  'distribute-h': '<path d="M2 2.25v11.5M14 2.25v11.5"/><rect x="6" y="4.25" width="4" height="7.5" rx="1"/>',
+  'distribute-v': '<path d="M2.25 2h11.5M2.25 14h11.5"/><rect x="4.25" y="6" width="7.5" height="4" rx="1"/>',
+  'space-h': '<rect x="1.75" y="4" width="3.5" height="8" rx="1"/><rect x="10.75" y="4" width="3.5" height="8" rx="1"/><path d="M6.75 8h2.5"/>',
+  'space-v': '<rect x="4" y="1.75" width="8" height="3.5" rx="1"/><rect x="4" y="10.75" width="8" height="3.5" rx="1"/><path d="M8 6.75v2.5"/>',
+  arrange: '<rect x="2" y="2" width="3.25" height="3.25" rx=".75"/><rect x="6.4" y="2" width="3.25" height="3.25" rx=".75"/><rect x="10.75" y="2" width="3.25" height="3.25" rx=".75"/><rect x="2" y="6.4" width="3.25" height="3.25" rx=".75"/><rect x="6.4" y="6.4" width="3.25" height="3.25" rx=".75"/><rect x="10.75" y="6.4" width="3.25" height="3.25" rx=".75"/><rect x="2" y="10.75" width="3.25" height="3.25" rx=".75"/><rect x="6.4" y="10.75" width="3.25" height="3.25" rx=".75"/>',
+  grids: '<rect x="1.75" y="2.5" width="12.5" height="11" rx="1.25"/><path d="M5.9 2.5v11M10.1 2.5v11M1.75 6.15h12.5M1.75 9.85h12.5" opacity=".55"/>',
+  anchor: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.25" stroke-dasharray="2 1.75"/><circle cx="8" cy="8" r="2"/><path d="M8 4.5v1.25M8 10.25v1.25M4.5 8h1.25M10.25 8h1.25"/>',
+  'anchor-center': '<rect x="2.5" y="2.5" width="11" height="11" rx="1.25"/><circle cx="8" cy="8" r="1.9"/><path d="M8 4.25v1.5M8 10.25v1.5M4.25 8h1.5M10.25 8h1.5"/>',
+  'anchor-average': '<rect x="1.75" y="2.25" width="5.25" height="5.25" rx="1"/><rect x="9" y="8.5" width="5.25" height="5.25" rx="1"/><circle cx="8" cy="8" r="1.6"/>',
+  'anchor-first': '<rect x="1.75" y="1.75" width="6" height="6" rx="1"/><rect x="8.25" y="8.25" width="6" height="6" rx="1" opacity=".5"/><circle class="f" cx="4.75" cy="4.75" r="1.4"/>',
+  'anchor-last': '<rect x="1.75" y="1.75" width="6" height="6" rx="1" opacity=".5"/><rect x="8.25" y="8.25" width="6" height="6" rx="1"/><circle class="f" cx="11.25" cy="11.25" r="1.4"/>',
+  'flip-h': '<path d="M8 1.75v12.5" stroke-dasharray="1.5 1.75"/><path d="M5.75 4.25 2 11.75h3.75zM10.25 4.25 14 11.75h-3.75z"/>',
+  'flip-v': '<path d="M1.75 8h12.5" stroke-dasharray="1.5 1.75"/><path d="M4.25 5.75 11.75 2v3.75zM4.25 10.25 11.75 14v-3.75z"/>',
+  'flip-diag': '<path d="M2.25 13.75 13.75 2.25" stroke-dasharray="1.5 1.75"/><path d="M2.5 9.5V2.5h7zM13.5 6.5v7h-7z"/>',
+  move: '<path d="M8 1.75v12.5M1.75 8h12.5M6 3.75l2-2 2 2M6 12.25l2 2 2-2M3.75 6l-2 2 2 2M12.25 6l2 2-2 2"/>',
+  scale: '<rect x="2" y="7" width="7" height="7" rx="1"/><path d="M9 2h5v5M14 2l-5.5 5.5"/>',
+  bounds: '<rect x="3" y="3" width="10" height="10" rx="1" stroke-dasharray="2 1.75"/><rect class="f" x="1.75" y="1.75" width="2.5" height="2.5" rx=".5"/><rect class="f" x="11.75" y="1.75" width="2.5" height="2.5" rx=".5"/><rect class="f" x="1.75" y="11.75" width="2.5" height="2.5" rx=".5"/><rect class="f" x="11.75" y="11.75" width="2.5" height="2.5" rx=".5"/>',
+  'comp-frame': '<rect x="1.75" y="3" width="12.5" height="10" rx="1.25"/><path d="M4.5 8h7M8 5.25v5.5" opacity=".55"/>',
+  layers: '<path d="M8 2.25 14 5.5 8 8.75 2 5.5z"/><path d="M2 8.25l6 3.25 6-3.25" opacity=".7"/><path d="M2 11l6 3.25L14 11" opacity=".45"/>',
+
+  // ---- project & compositions ----
+  sort: '<path d="M2.5 3.5h6M2.5 6.5h4.5M2.5 9.5h3M2.5 12.5h1.5"/><path d="M12 3v10M9.75 10.75 12 13l2.25-2.25"/>',
+  rename: '<path d="M2 11.5 4.6 4.5h.3l2.6 7M2.9 9.25h3.7"/><path d="M11 3.5v9M9.75 3.5h2.5M9.75 12.5h2.5"/>',
+  grab: '<path d="M5.5 8.5V4.25a1 1 0 0 1 2 0V8M7.5 7.25V3.5a1 1 0 0 1 2 0v3.75M9.5 7.5V4.75a1 1 0 0 1 2 0v4.5c0 2.6-1.65 4.5-4.25 4.5S3.5 12.25 3 10.75L2.25 8.6a1 1 0 0 1 1.75-.85L5.5 9.5"/>',
+  composition: '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.25"/><path d="M1.75 5.5h12.5M1.75 10.5h12.5" opacity=".55"/><path class="f" d="M6.75 6.75v2.5L9 8z"/>',
+  crop: '<path d="M4.25 1.75v9.25c0 .55.45 1 1 1h9M1.75 4.25h9c.55 0 1 .45 1 1v9"/>',
+  decompose: '<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1" opacity=".6"/><rect x="2" y="9" width="5" height="5" rx="1" opacity=".6"/><rect x="9" y="9" width="5" height="5" rx="1"/>',
+  'copy-comp': '<rect x="5" y="5" width="9.25" height="8.25" rx="1.25"/><path d="M3.25 10.5h-.25c-.55 0-1-.45-1-1V3.25c0-.55.45-1 1-1h7c.55 0 1 .45 1 1v.5"/><path class="f" d="M8.5 7.25v3.75L11.25 9.1z"/>',
+  timeline: '<path d="M2 4.5h7M5 8h8.5M3.5 11.5h6"/><path d="M11.25 2v12"/><path class="f" d="M9.75 2h3v1.5l-1.5 1.25-1.5-1.25z"/>',
+  'trim-comp': '<path d="M1.75 8h12.5" opacity=".5"/><path d="M4.75 3.5v9M11.25 3.5v9"/><path d="M2.25 5.25 4.75 8l-2.5 2.75M13.75 5.25 11.25 8l2.5 2.75"/>',
+  'work-area': '<path d="M2 10.5h12" opacity=".5"/><rect x="4" y="3.5" width="8" height="4.5" rx="1"/><path d="M4 10.5v3M12 10.5v3"/>',
+  solo: '<circle cx="8" cy="8" r="6"/><circle class="f" cx="8" cy="8" r="2.75"/>',
+  shy: '<path d="M3 9.5c1.2 1.75 3 2.75 5 2.75s3.8-1 5-2.75"/><path d="M4.75 6.5h1.5M9.75 6.5h1.5"/>',
+  group: '<rect x="2" y="2" width="12" height="12" rx="2" stroke-dasharray="2.25 1.75"/><rect x="4.75" y="4.75" width="3.5" height="3.5" rx=".75"/><rect x="8.25" y="8.25" width="3" height="3" rx=".75"/>',
+  'group-add': '<rect x="2" y="2" width="9" height="9" rx="1.75" stroke-dasharray="2 1.6"/><path d="M12.25 9.5v5M9.75 12h5"/>',
+  'group-remove': '<rect x="2" y="2" width="9" height="9" rx="1.75" stroke-dasharray="2 1.6"/><path d="M9.75 12h5"/>',
+  select: '<path d="M3.25 2.5 12.25 7.25 8.5 8.5 6.75 12.5z"/><path d="M8.5 8.5l4.25 4.25"/>',
+  label: '<path d="M2.25 3.25h6.6l4.9 4.75-5.1 5.1-6.4-6.4z"/><circle class="f" cx="5.25" cy="6.25" r="1.1"/>',
+  precompose: '<rect x="2" y="4.5" width="12" height="9" rx="1.25"/><path d="M4.25 2.25h7.5" opacity=".7"/><rect x="5" y="7.25" width="6" height="3.5" rx=".75"/>',
+  duplicate: '<rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 10.75H3.25c-.55 0-1-.45-1-1v-6.5c0-.55.45-1 1-1h6.5c.55 0 1 .45 1 1v.25"/><path d="M9.5 7.5v4M7.5 9.5h4"/>',
+  clean: '<path d="M9.75 2.25l-4.5 6.5M3 9.5c1.6-.9 3.1-1.2 4.5-.5 1.1.55 1.4 1.75.85 3.25-.4 1.05-1.05 1.75-1.85 2H2.25c.15-1.75.25-3.5.75-4.75z"/>',
+  'select-same': '<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1" opacity=".4"/><path d="M9.5 11.5l1.5 1.5 3-3.25"/>',
+
+  // ---- colour ----
+  palette: '<path d="M8 2.25a5.75 5.75 0 1 0 0 11.5c.95 0 1.3-.7 1-1.45-.45-1.05.15-2.05 1.25-2.05h1.3c1.25 0 2.2-.95 2.2-2.2C13.75 4.85 11.15 2.25 8 2.25z"/><circle class="f" cx="5" cy="7.25" r="1"/><circle class="f" cx="7.25" cy="4.75" r="1"/><circle class="f" cx="10.5" cy="5.25" r="1"/>',
+  swatch: '<rect x="2.5" y="2.5" width="11" height="11" rx="2.25"/><path class="f" d="M2.5 9.25h11v2c0 1.25-1 2.25-2.25 2.25h-6.5c-1.25 0-2.25-1-2.25-2.25z"/>',
+  eyedropper: '<path d="M10.25 2.75a1.75 1.75 0 0 1 2.5 0l.5.5a1.75 1.75 0 0 1 0 2.5L11.5 7.5 8.5 4.5z"/><path d="M9.5 5.5 3.75 11.25 3 13l1.75-.75L10.5 6.5"/>',
+  harmony: '<circle cx="8" cy="8" r="5.75"/><circle class="f" cx="8" cy="3.75" r="1.3"/><circle class="f" cx="11.7" cy="10.15" r="1.3"/><circle class="f" cx="4.3" cy="10.15" r="1.3"/>',
+  gradient: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M5 3.5v9M8 3.5v9M11 3.5v9" opacity=".45"/>',
+  replace: '<rect x="1.75" y="1.75" width="5.5" height="5.5" rx="1.25"/><rect class="f" x="8.75" y="8.75" width="5.5" height="5.5" rx="1.25"/><path d="M9.25 3.5h2.25c.7 0 1.25.55 1.25 1.25V6.5M6.75 12.5H4.5c-.7 0-1.25-.55-1.25-1.25V9.5"/>',
+  shuffle: '<path d="M2 4.5h2.25c2.5 0 3.25 7 6 7H14M2 11.5h2.25c1.3 0 2-.9 2.6-2.1M9.15 6.6c.6-1.2 1.3-2.1 2.6-2.1H14"/><path d="M12.25 2.75 14 4.5l-1.75 1.75M12.25 9.75 14 11.5l-1.75 1.75"/>',
+  adjust: '<circle cx="8" cy="8" r="5.75"/><path class="f" d="M8 2.25a5.75 5.75 0 0 1 0 11.5z"/>',
+  'color-link': '<rect x="2" y="2" width="5.5" height="5.5" rx="1.25"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.25"/><path d="M7.5 6.25c1.5 0 2.25.75 2.25 2.25"/>',
+  extract: '<rect x="1.75" y="2.25" width="12.5" height="8.5" rx="1.25"/><path d="M1.75 8.25l3.5-3 3 2.5 2-1.75 4 3.25" opacity=".6"/><rect class="f" x="2.5" y="12.25" width="2.75" height="2" rx=".5"/><rect class="f" x="6.6" y="12.25" width="2.75" height="2" rx=".5"/><rect class="f" x="10.75" y="12.25" width="2.75" height="2" rx=".5"/>',
+} as const;
+
+export type IconName = keyof typeof ICONS;
+
+export function isIconName(name: string): name is IconName {
+  return Object.prototype.hasOwnProperty.call(ICONS, name);
+}

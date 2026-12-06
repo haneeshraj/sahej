@@ -1,0 +1,41 @@
+/**
+ * Stand-in host for running the panel in a plain browser (design work, screenshots). It never
+ * ships behaviour: every command just reports what it would have done.
+ */
+import type { CompContext, HostInfo } from '../../shared/api/core.ts';
+
+const context: CompContext = {
+  hasComp: true,
+  name: 'Main Comp',
+  frameRate: 30,
+  duration: 10,
+  time: 2.5,
+  workAreaStart: 0,
+  workAreaDuration: 10,
+  width: 1920,
+  height: 1080,
+  selectedLayers: 3,
+  selectedKeyProps: 1,
+  selectedKeys: 2,
+  layerMarkers: 6,
+  compMarkers: 4,
+};
+
+const info: HostInfo = { version: __SAHAJ_VERSION__, appVersion: 'preview', os: 'win', projectOpen: true };
+
+const custom: { [method: string]: (args: any) => unknown } = {
+  'core.info': () => info,
+  'core.context': () => context,
+};
+
+/** Register preview data for a method (features with rich results use this). */
+export function mockResult(method: string, fn: (args: any) => unknown): void {
+  custom[method] = fn;
+}
+
+export async function mockCall(method: string, args: unknown): Promise<string> {
+  await new Promise((r) => setTimeout(r, method === 'core.context' ? 10 : 220));
+  const fn = custom[method];
+  const data = fn ? fn(args) : { summary: 'Preview only: ' + method + ' runs inside After Effects.', count: 0 };
+  return JSON.stringify({ ok: true, data });
+}

@@ -1,0 +1,9 @@
+{
+  // Unit tests (node --test with type stripping) for the pure core.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["tests/unit", "src/core", "src/shared"]
+}

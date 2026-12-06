@@ -1,0 +1,15 @@
+/**
+ * The complete host API: method name -> { args, result }. Each feature declares its own slice
+ * in ./<feature>.ts; this file joins them. The panel's client and the host's router are both
+ * typed from it, so a method cannot be called with the wrong arguments or registered with the
+ * wrong handler.
+ */
+import type { CoreApi } from './core.ts';
+import type { MarkerMotionApi } from './marker-motion.ts';
+import type { ScriptsApi } from './scripts.ts';
+
+export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi;
+
+export type Method = keyof HostApi;
+export type ArgsOf<M extends Method> = HostApi[M]['args'];
+export type ResultOf<M extends Method> = HostApi[M]['result'];
