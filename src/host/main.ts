@@ -12,6 +12,8 @@ import { registerScripts } from './features/scripts.ts';
 import { registerStagger } from './features/stagger.ts';
 import { registerEasing } from './features/easing.ts';
 import { registerKeyClean } from './features/key-clean.ts';
+import { registerLayout } from './features/layout.ts';
+import { registerGrids } from './features/grids.ts';
 
 registerCore();
 registerMarkerMotion();
@@ -19,6 +21,8 @@ registerScripts();
 registerStagger();
 registerEasing();
 registerKeyClean();
+registerLayout();
+registerGrids();
 
 $.global.SahajHost = {
   version: __SAHAJ_VERSION__,

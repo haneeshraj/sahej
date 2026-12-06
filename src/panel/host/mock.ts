@@ -19,6 +19,7 @@ const context: CompContext = {
   selectedKeys: 2,
   layerMarkers: 6,
   compMarkers: 4,
+  threeD: 0,
 };
 
 const info: HostInfo = { version: __SAHAJ_VERSION__, appVersion: 'preview', os: 'win', projectOpen: true };

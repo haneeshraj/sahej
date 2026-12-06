@@ -40,6 +40,21 @@ function startsAre(layers, expected, assert) {
   }
 }
 
+const closeVec = (a, b, eps = 0.02) => b.every((v, i) => Math.abs((a[i] || 0) - v) <= eps);
+
+function cornersAre(got, want, assert, label, eps = 0.02) {
+  assert.equal(got.length, want.length, label + ' corner count');
+  for (let i = 0; i < want.length; i++) assert.ok(closeVec(got[i], want[i], eps), `${label} corner ${i}: ${JSON.stringify(got[i])} != ${JSON.stringify(want[i])}`);
+}
+
+const cx = (b) => (b.x0 + b.x1) / 2;
+const cy = (b) => (b.y0 + b.y1) / 2;
+const cornersBox = (c) => ({ x0: Math.min(...c.map((p) => p[0])), x1: Math.max(...c.map((p) => p[0])), y0: Math.min(...c.map((p) => p[1])), y1: Math.max(...c.map((p) => p[1])) });
+
+function sameY(a, b, assert, label) {
+  assert.ok(near(a.y0, b.y0, 0.02) && near(a.y1, b.y1, 0.02), label + ' moved vertically: ' + JSON.stringify([a, b]));
+}
+
 function samplesAre(got, expected, assert, label) {
   assert.equal(got.length, expected.length);
   for (let i = 0; i < expected.length; i++) assert.ok(near(got[i], expected[i], 2e-3), `${label} sample ${i}: ${JSON.stringify(got)} != ${JSON.stringify(expected)}`);
@@ -236,5 +251,188 @@ export const EXPECT = {
     assert.equal(d.count, 1);
     assert.equal(r.n, 3);
     assert.ok(near(r.t2, 1), 'hold key kept');
+  },
+  'lay.toworld'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.points.length, r.expr.length);
+    d.points.forEach((p, i) => assert.ok(closeVec(p, r.expr[i], 0.01), `point ${i}: Sahaj ${JSON.stringify(p)} vs After Effects ${JSON.stringify(r.expr[i])}`));
+  },
+  'lay.align.comp'(r, assert) {
+    ok(r.res, assert);
+    for (const n of ['A', 'B', 'C']) {
+      assert.ok(near(r.after[n].x0, 0, 0.02), n + ' left edge ' + r.after[n].x0);
+      assert.ok(near(r.after[n].x1 - r.after[n].x0, r.before[n].x1 - r.before[n].x0, 0.02), n + ' width changed');
+      sameY(r.after[n], r.before[n], assert, n);
+    }
+  },
+  'lay.align.group'(r, assert) {
+    ok(r.res, assert);
+    const right = Math.max(...['A', 'B', 'C'].map((n) => r.after[n].x1));
+    const top = Math.min(...['A', 'B', 'C'].map((n) => r.after[n].y0));
+    const bottom = Math.max(...['A', 'B', 'C'].map((n) => r.after[n].y1));
+    assert.ok(near(right, r.W, 0.02), 'group right edge ' + right);
+    assert.ok(near((top + bottom) / 2, r.H / 2, 0.02), 'group vertical centre');
+    const dx = r.after.A.x0 - r.before.A.x0;
+    const dy = r.after.A.y0 - r.before.A.y0;
+    for (const n of ['B', 'C']) {
+      assert.ok(near(r.after[n].x0 - r.before[n].x0, dx, 0.02) && near(r.after[n].y0 - r.before[n].y0, dy, 0.02), n + ' moved differently from A');
+    }
+  },
+  'lay.align.selection'(r, assert) {
+    ok(r.res, assert);
+    ok(r.res2, assert);
+    const names = ['A', 'B', 'C'];
+    const mid = (Math.min(...names.map((n) => r.before[n].y0)) + Math.max(...names.map((n) => r.before[n].y1))) / 2;
+    for (const n of names) {
+      assert.ok(near(cy(r.mid[n]), mid, 0.02), n + ' vertical centre ' + cy(r.mid[n]) + ' != ' + mid);
+      assert.ok(near(r.mid[n].x0, r.before[n].x0, 0.02), n + ' moved horizontally');
+    }
+    assert.deepEqual(r.after.B, r.mid.B, 'the key object (picked first) stays');
+    for (const n of ['A', 'C']) assert.ok(near(r.after[n].y0, r.mid.B.y0, 0.02), n + ' top ' + r.after[n].y0 + ' != ' + r.mid.B.y0);
+  },
+  'lay.align.keys'(r, assert) {
+    ok(r.r1, assert);
+    ok(r.r2, assert);
+    keysAre(r.ka, [[0, [200, 300]], [0.5, [100, 300]], [1, [600, 300]]], assert);
+    // Every key shifts by the same amount (After Effects' value at 0.5 s is 400 to within 0.01 px).
+    assert.equal(r.kb.length, 2);
+    assert.ok(near(r.kb[0].v[0], -100, 0.01) && near(r.kb[1].v[0] - r.kb[0].v[0], 400, 1e-6), 'shifted keys ' + JSON.stringify(r.kb.map((k) => k.v)));
+  },
+  'lay.align.parented'(r, assert) {
+    ok(r.r1, assert);
+    ok(r.r2, assert);
+    assert.ok(near(r.childOnly.K.x0, 0, 0.02), 'child left edge ' + r.childOnly.K.x0);
+    sameY(r.childOnly.K, r.before.K, assert, 'K');
+    assert.deepEqual(r.childOnly.P, r.before.P, 'the parent stays');
+    assert.ok(near(r.both.P.x1, r.W, 0.02), 'parent right edge ' + r.both.P.x1);
+    assert.ok(near(r.both.K.x1, r.W, 0.02), 'child right edge ' + r.both.K.x1 + ' (moved twice?)');
+  },
+  'lay.align.3d'(r, assert) {
+    ok(r.res, assert);
+    ok(r.res2, assert);
+    assert.ok(near(r.front[0][2], -300) && near(r.front[1][2], -300), 'front z ' + JSON.stringify(r.front));
+    assert.ok(near(r.front[2][0], 1300) && near(r.front[2][1], 500), '2D layer untouched');
+    assert.ok(near(r.zero[0][2], 0) && near(r.zero[1][2], 0), 'z = 0: ' + JSON.stringify(r.zero));
+  },
+  'lay.distribute'(r, assert) {
+    ok(r.res, assert);
+    ok(r.res2, assert);
+    ok(r.res3, assert);
+    const lefts = ['D1', 'D2', 'D3', 'D4'].map((n) => r.gaps[n].x0);
+    [50, 525, 1100, 1525].forEach((x, i) => assert.ok(near(lefts[i], x, 0.02), 'equal gaps: ' + JSON.stringify(lefts)));
+    const centres = ['D1', 'D2', 'D3', 'D4'].map((n) => cx(r.centers[n]));
+    [100, 400, 700, 1000].forEach((x, i) => assert.ok(near(centres[i], x, 0.02), 'centres 300 apart: ' + JSON.stringify(centres)));
+    const tops = ['D1', 'D2', 'D3', 'D4'].map((n) => r.vertical[n].y0);
+    [250, 360, 470, 580].forEach((y, i) => assert.ok(near(tops[i], y, 0.02), '10 px vertical gaps: ' + JSON.stringify(tops)));
+  },
+  'lay.arrange'(r, assert) {
+    ok(r.res, assert);
+    const names = ['G1', 'G2', 'G3', 'G4', 'G5'];
+    const ox = Math.min(...names.map((n) => r.before[n].x0));
+    const oy = Math.min(...names.map((n) => r.before[n].y0));
+    const want = [[80, 50], [250, 50], [420, 50], [80, 170], [250, 170]];
+    names.forEach((n, i) => {
+      const c = [cx(r.after[n]), cy(r.after[n])];
+      assert.ok(near(c[0], ox + want[i][0], 0.02) && near(c[1], oy + want[i][1], 0.02), n + ' centre ' + JSON.stringify(c) + ' != ' + JSON.stringify([ox + want[i][0], oy + want[i][1]]));
+    });
+  },
+  'lay.arrange.live'(r, assert) {
+    ok(r.r1, assert);
+    ok(r.r2, assert);
+    ok(r.r3, assert);
+    for (const n of ['G1', 'G2', 'G3', 'G4', 'G5']) {
+      for (const k of ['x0', 'y0', 'x1', 'y1']) assert.ok(near(r.live[n][k], r.once[n][k], 0.02), n + ' live ' + JSON.stringify(r.live[n]) + ' != once ' + JSON.stringify(r.once[n]));
+    }
+    const names = ['G1', 'G2', 'G3', 'G4', 'G5'];
+    const left = Math.min(...names.map((n) => r.once[n].x0));
+    const right = Math.max(...names.map((n) => r.once[n].x1));
+    assert.ok(near((left + right) / 2, r.W / 2, 0.02), 'grid centred in the comp');
+  },
+  'lay.anchor.center'(r, assert) {
+    ok(r.res, assert);
+    assert.ok(closeVec(r.anchor, [100, 50], 0.001), 'anchor ' + JSON.stringify(r.anchor));
+    cornersAre(r.after, r.before, assert, 'A');
+  },
+  'lay.anchor.rotlock'(r, assert) {
+    ok(r.r1, assert);
+    ok(r.r2, assert);
+    assert.ok(closeVec(r.a1, [0, 0], 0.001), 'rotation lock: the layer\'s own top-left ' + JSON.stringify(r.a1));
+    assert.ok(closeVec(r.a2world, [r.aabb.x0, r.aabb.y0], 0.02), 'upright bounds top-left ' + JSON.stringify(r.a2world) + ' vs ' + JSON.stringify(r.aabb));
+    cornersAre(r.after.R1, r.before.R1, assert, 'R1');
+    cornersAre(r.after.R2, r.before.R2, assert, 'R2');
+  },
+  'lay.anchor.animated'(r, assert) {
+    ok(r.res, assert);
+    assert.equal(r.keys, 2);
+    assert.ok(closeVec(r.anchor, [0, 0], 0.001), 'anchor ' + JSON.stringify(r.anchor));
+    cornersAre(r.after[0], r.before[0], assert, 't=0');
+    cornersAre(r.after[1], r.before[1], assert, 't=1');
+  },
+  'lay.anchor.first'(r, assert) {
+    ok(r.res, assert);
+    assert.deepEqual(r.qAnchor, r.qAnchorBefore, 'the first picked layer keeps its anchor');
+    assert.ok(closeVec(r.p, r.q, 0.02) && closeVec(r.r, r.q, 0.02), 'anchors meet: ' + JSON.stringify([r.p, r.q, r.r]));
+    cornersAre(r.after.P, r.before.P, assert, 'P');
+    cornersAre(r.after.R, r.before.R, assert, 'R');
+  },
+  'lay.anchor.masks'(r, assert) {
+    ok(r.r1, assert);
+    ok(r.r2, assert);
+    assert.ok(closeVec(r.m, [150, 100], 0.001), 'mask centre ' + JSON.stringify(r.m));
+    assert.ok(closeVec(r.n, [100, 100], 0.001), 'without masks ' + JSON.stringify(r.n));
+  },
+  'lay.flip'(r, assert) {
+    ok(r.res, assert);
+    const c = cx(cornersBox(r.before));
+    cornersAre(r.after, r.before.map((p) => [2 * c - p[0], p[1]]), assert, 'mirrored');
+    assert.ok(near(r.rot, -30), 'rotation ' + r.rot);
+    assert.ok(near(r.scale[0], -120) && near(r.scale[1], 90), 'scale ' + JSON.stringify(r.scale));
+  },
+  'lay.flip.3d'(r, assert) {
+    ok(r.r1, assert);
+    ok(r.r2, assert);
+    const fx = cx(cornersBox(r.before.F3));
+    cornersAre(r.after.F3, r.before.F3.map((p) => [2 * fx - p[0], p[1], p[2]]), assert, 'F3 mirrored');
+    const gy = cy(cornersBox(r.before.G3));
+    cornersAre(r.after.G3, r.before.G3.map((p) => [p[0], 2 * gy - p[1], p[2]]), assert, 'G3 mirrored');
+  },
+  'lay.flip.group'(r, assert) {
+    ok(r.res, assert);
+    const c = (Math.min(r.before.A.x0, r.before.B.x0) + Math.max(r.before.A.x1, r.before.B.x1)) / 2;
+    for (const n of ['A', 'B']) {
+      assert.ok(near(r.after[n].x0, 2 * c - r.before[n].x1, 0.02) && near(r.after[n].x1, 2 * c - r.before[n].x0, 0.02), n + ' mirrored about the group: ' + JSON.stringify([r.before[n], r.after[n]]));
+      sameY(r.after[n], r.before[n], assert, n);
+    }
+    assert.ok(near(r.sa[0], -100) && near(r.sb[0], -100) && near(r.rb, -10));
+  },
+  'lay.flip.keys'(r, assert) {
+    ok(r.res, assert);
+    keysAre(r.keys, [[0, 0], [1, -90], [2, -180]], assert);
+    assert.deepEqual(r.keys[0].outEase, [[-50, 40]], 'out speed mirrored');
+    assert.deepEqual(r.keys[1].inEase, [[-30, 60]], 'in speed mirrored');
+    assert.equal(r.keys[1].inType, 6613);
+    assert.equal(r.keys[1].outType, 6612, 'a linear side stays linear');
+    assert.equal(r.keys[2].inType, 6612);
+    assert.ok(near(r.scale[0], 100) && near(r.scale[1], -100), 'scale ' + JSON.stringify(r.scale));
+  },
+  grids(r, assert) {
+    assert.equal(ok(r.r0, assert).count, 0, 'live update without a grid adds nothing');
+    assert.deepEqual(r.none, []);
+    ok(r.r1, assert);
+    assert.equal(r.first.length, 1);
+    assert.deepEqual(r.first[0], { index: 1, guide: true, locked: true, groups: 3 });
+    assert.equal(r.sel, true, 'the user selection is kept');
+    ok(r.r2, assert);
+    assert.equal(r.second.length, 1);
+    assert.equal(r.second[0].groups, 1);
+    assert.equal(ok(r.r3, assert).count, 1);
+    assert.deepEqual(r.gone, []);
+    assert.equal(r.n, 1);
+  },
+  'lay.errors'(r, assert) {
+    err(r.e1, assert, 'NO_SELECTION');
+    err(r.e2, assert, 'NO_SELECTION');
+    err(r.e3, assert, 'INVALID_ARGS');
+    err(r.e4, assert, 'NO_SELECTION');
   },
 };

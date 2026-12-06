@@ -27,6 +27,8 @@ export interface CompContext {
   selectedKeys: number;
   layerMarkers: number;
   compMarkers: number;
+  /** Selected 3D layers. */
+  threeD: number;
 }
 
 export interface CoreApi {

@@ -18,17 +18,19 @@ function context(): CompContext {
   if (!comp) {
     return {
       hasComp: false, name: '', frameRate: 0, duration: 0, time: 0, workAreaStart: 0, workAreaDuration: 0,
-      width: 0, height: 0, selectedLayers: 0, selectedKeyProps: 0, selectedKeys: 0, layerMarkers: 0, compMarkers: 0,
+      width: 0, height: 0, selectedLayers: 0, selectedKeyProps: 0, selectedKeys: 0, layerMarkers: 0, compMarkers: 0, threeD: 0,
     };
   }
   const keySel = selectedKeyframes(comp);
   let keys = 0;
   for (let i = 0; i < keySel.length; i++) keys += keySel[i].keys.length;
   let lm = 0;
+  let threeD = 0;
   const layers = comp.selectedLayers;
   for (let i = 0; i < layers.length; i++) {
     const m = layerMarkers(layers[i]);
     if (m) lm += m.numKeys;
+    if ((layers[i] as AVLayer).threeDLayer) threeD++;
   }
   return {
     hasComp: true,
@@ -45,6 +47,7 @@ function context(): CompContext {
     selectedKeys: keys,
     layerMarkers: lm,
     compMarkers: comp.markerProperty ? comp.markerProperty.numKeys : 0,
+    threeD: threeD,
   };
 }
 

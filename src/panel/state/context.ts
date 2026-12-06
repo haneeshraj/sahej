@@ -9,7 +9,7 @@ import { call } from '../host/client.ts';
 
 export const EMPTY_CONTEXT: CompContext = {
   hasComp: false, name: '', frameRate: 30, duration: 0, time: 0, workAreaStart: 0, workAreaDuration: 0,
-  width: 0, height: 0, selectedLayers: 0, selectedKeyProps: 0, selectedKeys: 0, layerMarkers: 0, compMarkers: 0,
+  width: 0, height: 0, selectedLayers: 0, selectedKeyProps: 0, selectedKeys: 0, layerMarkers: 0, compMarkers: 0, threeD: 0,
 };
 
 export const context = signal<CompContext>(EMPTY_CONTEXT);
