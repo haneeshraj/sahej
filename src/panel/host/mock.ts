@@ -27,6 +27,18 @@ const info: HostInfo = { version: __SAHAJ_VERSION__, appVersion: 'preview', os: 
 const custom: { [method: string]: (args: any) => unknown } = {
   'core.info': () => info,
   'core.context': () => context,
+  'color.extract': () => ({
+    summary: 'Found 5 colors.',
+    count: 5,
+    colors: [
+      [0.08, 0.08, 0.12],
+      [0.96, 0.95, 0.92],
+      [1, 0.3, 0.24],
+      [0.24, 0.55, 1],
+      [1, 0.79, 0.24],
+    ],
+  }),
+  'color.projectPalettes': () => ({ palettes: [] }),
   // A Position segment of 400 px over 1 s, eased in and out.
   'easing.read': () => ({
     ok: true,

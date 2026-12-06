@@ -14,6 +14,7 @@ import { registerEasing } from './features/easing.ts';
 import { registerKeyClean } from './features/key-clean.ts';
 import { registerLayout } from './features/layout.ts';
 import { registerGrids } from './features/grids.ts';
+import { registerColor } from './features/color.ts';
 
 registerCore();
 registerMarkerMotion();
@@ -23,6 +24,7 @@ registerEasing();
 registerKeyClean();
 registerLayout();
 registerGrids();
+registerColor();
 
 $.global.SahajHost = {
   version: __SAHAJ_VERSION__,

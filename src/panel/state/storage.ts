@@ -81,6 +81,24 @@ export function writeExternal(path: string, text: string): boolean {
   return window.cep.fs.writeFile(path, text).err === 0;
 }
 
+/** Read a binary file the user picked (e.g. an .ase swatch file). */
+export function readExternalBytes(path: string): Uint8Array | null {
+  if (!window.cep) return null;
+  const r = window.cep.fs.readFile(path, window.cep.encoding.Base64);
+  if (r.err !== 0) return null;
+  const bin = window.atob(r.data);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export function writeExternalBytes(path: string, bytes: Uint8Array): boolean {
+  if (!window.cep) return false;
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return window.cep.fs.writeFile(path, window.btoa(bin), window.cep.encoding.Base64).err === 0;
+}
+
 export function pickOpenFile(title: string, types: string[]): string | null {
   if (!window.cep) return null;
   const r = window.cep.fs.showOpenDialogEx(false, false, title, '', types);

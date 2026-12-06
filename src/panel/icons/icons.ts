@@ -150,6 +150,8 @@ export const ICONS = {
   shuffle: '<path d="M2 4.5h2.25c2.5 0 3.25 7 6 7H14M2 11.5h2.25c1.3 0 2-.9 2.6-2.1M9.15 6.6c.6-1.2 1.3-2.1 2.6-2.1H14"/><path d="M12.25 2.75 14 4.5l-1.75 1.75M12.25 9.75 14 11.5l-1.75 1.75"/>',
   adjust: '<circle cx="8" cy="8" r="5.75"/><path class="f" d="M8 2.25a5.75 5.75 0 0 1 0 11.5z"/>',
   'color-link': '<rect x="2" y="2" width="5.5" height="5.5" rx="1.25"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.25"/><path d="M7.5 6.25c1.5 0 2.25.75 2.25 2.25"/>',
+  'color-cycle': '<rect x="5.75" y="5.75" width="4.5" height="4.5" rx="1"/><path d="M2.75 7.5a5.25 5.25 0 0 1 9.1-3.3"/><path d="M12.25 1.9v2.6H9.65"/><path d="M13.25 8.5a5.25 5.25 0 0 1-9.1 3.3"/><path d="M3.75 14.1v-2.6h2.6"/>',
+  'palette-switch': '<rect x="2" y="2.25" width="8" height="4" rx="1"/><rect x="6" y="9.75" width="8" height="4" rx="1"/><path d="M3.75 6.25v2.5c0 .7.55 1.25 1.25 1.25h1"/><path d="M12.25 9.75v-2.5c0-.7-.55-1.25-1.25-1.25h-1"/>',
   extract: '<rect x="1.75" y="2.25" width="12.5" height="8.5" rx="1.25"/><path d="M1.75 8.25l3.5-3 3 2.5 2-1.75 4 3.25" opacity=".6"/><rect class="f" x="2.5" y="12.25" width="2.75" height="2" rx=".5"/><rect class="f" x="6.6" y="12.25" width="2.75" height="2" rx=".5"/><rect class="f" x="10.75" y="12.25" width="2.75" height="2" rx=".5"/>',
 } as const;
 

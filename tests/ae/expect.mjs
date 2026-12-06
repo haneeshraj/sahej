@@ -60,6 +60,14 @@ function samplesAre(got, expected, assert, label) {
   for (let i = 0; i < expected.length; i++) assert.ok(near(got[i], expected[i], 2e-3), `${label} sample ${i}: ${JSON.stringify(got)} != ${JSON.stringify(expected)}`);
 }
 
+/** Colors match on their first three channels. */
+function rgbIs(got, exp, msg, assert, eps = 2e-3) {
+  assert.ok(Array.isArray(got), `${msg}: no color (${JSON.stringify(got)})`);
+  for (let i = 0; i < 3; i++) assert.ok(near(got[i], exp[i], eps), `${msg}: ${JSON.stringify(got)} != ${JSON.stringify(exp)}`);
+}
+
+const hasColor = (list, c) => list.some((x) => [0, 1, 2].every((i) => near(x[i], c[i], 2e-3)));
+
 export const EXPECT = {
   'mm.copier.layer'(r, assert) {
     const d = ok(r.res, assert);
@@ -434,5 +442,178 @@ export const EXPECT = {
     err(r.e2, assert, 'NO_SELECTION');
     err(r.e3, assert, 'INVALID_ARGS');
     err(r.e4, assert, 'NO_SELECTION');
+  },
+  'col.apply.shape'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 1);
+    rgbIs(r.a1.f, [1, 0, 0], 'auto colors the fill', assert);
+    rgbIs(r.a1.s, [0, 0, 0], 'auto leaves the stroke', assert);
+    rgbIs(r.a2.f, [1, 0, 0], 'stroke target leaves the fill', assert);
+    rgbIs(r.a2.s, [0, 1, 0], 'stroke target', assert);
+    assert.equal(ok(r.r3, assert).count, 2);
+    rgbIs(r.a3.f, [0, 0, 1], 'both: fill', assert);
+    rgbIs(r.a3.s, [0, 0, 1], 'both: stroke', assert);
+    ok(r.r4, assert);
+    rgbIs(r.o, [1, 1, 0], 'auto on a stroke-only shape colors the stroke', assert);
+    ok(r.r5, assert);
+    assert.equal(r.kKeys.length, 3, 'a key added at the playhead: ' + JSON.stringify(r.kKeys));
+    assert.ok(near(r.kKeys[1].t, 1));
+    rgbIs(r.kKeys[1].v, [1, 0, 0], 'new key', assert);
+  },
+  'col.apply.text'(r, assert) {
+    ok(r.r1, assert);
+    rgbIs(r.a1.fill, [1, 0, 0], 'text fill', assert);
+    assert.equal(r.a1.stroke, null, 'no stroke added by a fill');
+    ok(r.r2, assert);
+    rgbIs(r.a2.fill, [1, 0, 0], 'stroke leaves the fill', assert);
+    rgbIs(r.a2.stroke, [0, 0, 1], 'text stroke', assert);
+    ok(r.r3, assert);
+    rgbIs(r.keys[0], [0, 1, 0], 'Source Text key 1', assert);
+    rgbIs(r.keys[1], [0, 1, 0], 'Source Text key 2', assert);
+    assert.deepEqual(r.texts, ['Hello', 'Bye'], 'the words stay');
+    assert.equal(r.anim, null, 'a plain color adds no animator');
+  },
+  'col.apply.solid'(r, assert) {
+    const d = ok(r.r1, assert);
+    assert.equal(d.count, 2, 'the null is skipped');
+    rgbIs(r.a, [1, 0.5, 0], 'fill effect A', assert);
+    rgbIs(r.b, [1, 0.5, 0], 'fill effect B', assert);
+    rgbIs(r.src, [0.2, 0.5, 0.8], 'the solid itself is untouched', assert);
+    assert.equal(r.nfx, 0, 'no effect on the null');
+    assert.equal(r.selProps, 0, 'added effects are not left selected');
+    assert.deepEqual(r.sel, ['A', 'B', 'N'], 'the layer selection stays');
+  },
+  'col.link'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 3);
+    rgbIs(r.before.s, [0, 1, 0], 'shape follows the swatch', assert);
+    rgbIs(r.before.stroke, [0, 0, 0], 'stroke untouched', assert);
+    rgbIs(r.before.a, [0, 1, 0], 'solid follows the swatch', assert);
+    assert.ok(r.before.t && r.before.t.linked && r.before.t.selectors === 1, 'text animator: ' + JSON.stringify(r.before.t));
+    rgbIs(r.before.t.v, [0, 1, 0], 'text follows the swatch', assert);
+    assert.ok(/comp\("Sahaj Palettes"\)\.layer\("P:p1"\)\.effect\("S:s2"\)/.test(r.before.expr), r.before.expr);
+    assert.equal(r.before.err, '', 'expression runs');
+    assert.equal(ok(r.r2, assert).count, 1);
+    rgbIs(r.after.s, [1, 1, 0], 'shape updates with the palette', assert);
+    rgbIs(r.after.t.v, [1, 1, 0], 'text updates with the palette', assert);
+    rgbIs(r.after.a, [1, 1, 0], 'solid updates with the palette', assert);
+    assert.deepEqual([r.info.layers, r.info.name, r.info.fx, r.info.fx1, r.info.folder], [1, 'P:p1', 3, 'S:s1', 'Sahaj']);
+    rgbIs(r.info.textDoc.fill, [1, 1, 1], 'the text keeps its own fill under the animator', assert);
+    assert.equal(ok(r.r3, assert).count, 0, 'nothing to update');
+    assert.equal(ok(r.r4, assert).count, 0, 'palette not in the project');
+    assert.equal(ok(r.r5, assert).count, 1, 'new swatch');
+    assert.equal(r.fxAfter, 4);
+  },
+  'col.unlink'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 2);
+    assert.equal(ok(r.r2, assert).count, 0);
+    rgbIs(r.s, [0, 0, 1], 'shape keeps the color', assert);
+    assert.equal(r.sExpr, '');
+    assert.equal(r.t.linked, false);
+    rgbIs(r.t.v, [0, 0, 1], 'text keeps the color', assert);
+  },
+  'col.props'(r, assert) {
+    assert.ok(r.n1 >= 1);
+    assert.equal(ok(r.r1, assert).count, 1, 'only the selected fill');
+    rgbIs(r.a1.f2, [1, 0, 0], 'selected fill', assert);
+    rgbIs(r.a1.f1, [0.5, 0.5, 0.5], 'other fill', assert);
+    rgbIs(r.a1.s1, [0, 0, 0], 'stroke 1', assert);
+    rgbIs(r.a1.s2, [0, 0, 0], 'stroke 2', assert);
+    assert.equal(ok(r.r2, assert).count, 2, 'a selected group colors what is inside');
+    rgbIs(r.a2.f1, [0, 0, 1], 'group 1 fill', assert);
+    rgbIs(r.a2.s1, [0, 0, 1], 'group 1 stroke', assert);
+    rgbIs(r.a2.f2, [1, 0, 0], 'group 2 fill', assert);
+    rgbIs(r.a2.s2, [0, 0, 0], 'group 2 stroke', assert);
+  },
+  'col.extract'(r, assert) {
+    const all = ok(r.r1, assert).colors;
+    assert.equal(all.length, 4, 'four visible colors: ' + JSON.stringify(all));
+    for (const c of [[1, 0, 0], [0, 0, 1], [1, 1, 1], [0.2, 0.5, 0.8]]) assert.ok(hasColor(all, c), JSON.stringify(c) + ' in ' + JSON.stringify(all));
+    assert.ok(!hasColor(all, [0, 1, 0]), 'a hidden fill is not extracted');
+    const sel = ok(r.r2, assert).colors;
+    assert.equal(sel.length, 2, JSON.stringify(sel));
+  },
+  'col.replace'(r, assert) {
+    const d = JSON.parse(r.r1);
+    assert.equal(d.ok, true, r.r1);
+    assert.equal(d.data.count, 5, r.r1);
+    assert.ok(d.warnings && d.warnings.length === 1, 'linked color warning: ' + r.r1);
+    rgbIs(r.s, [0, 1, 0], 'fill', assert);
+    rgbIs(r.stroke, [0, 0, 0], 'stroke untouched', assert);
+    rgbIs(r.k[0], [0, 1, 0], 'matching key', assert);
+    rgbIs(r.k[1], [0, 0, 1], 'other key', assert);
+    rgbIs(r.t.fill, [0, 1, 0], 'text', assert);
+    rgbIs(r.a, [0, 1, 0], 'solid', assert);
+    assert.equal(r.lExpr, true, 'link kept');
+    rgbIs(r.l, [1, 0, 0], 'linked color still follows its palette', assert);
+    rgbIs(r.n, [0, 1, 0], 'within tolerance', assert);
+    rgbIs(r.f, [0.8, 0, 0], 'outside tolerance', assert);
+  },
+  'col.adjust'(r, assert) {
+    const d = JSON.parse(r.r1);
+    assert.equal(d.ok, true, r.r1);
+    assert.equal(d.data.count, 3, r.r1);
+    assert.ok(d.warnings && d.warnings.length === 1, 'linked color warning: ' + r.r1);
+    rgbIs(r.a1.s, [0, 1, 0], 'hue +120', assert);
+    rgbIs(r.a1.k[0], [0, 1, 0], 'key 1', assert);
+    rgbIs(r.a1.k[1], [1, 0, 0], 'key 2 (blue + 120)', assert);
+    rgbIs(r.a1.t.fill, [0, 1, 0], 'text', assert);
+    rgbIs(r.a1.l, [1, 0, 0], 'linked color untouched', assert);
+    ok(r.r2, assert);
+    rgbIs(r.s2, [0, 0.5, 0], 'brightness -50%', assert);
+  },
+  'col.swap'(r, assert) {
+    ok(r.r1, assert);
+    rgbIs(r.a1.a, [0, 0, 1], 'A', assert);
+    rgbIs(r.a1.b, [1, 0, 0], 'B', assert);
+    err(r.e1, assert, 'INVALID_SELECTION');
+    err(r.e2, assert, 'INVALID_SELECTION');
+    ok(r.r2, assert);
+    rgbIs(r.c, [0.5, 0.5, 0.5], 'C takes the plain color', assert);
+    assert.equal(r.cExpr, false);
+    rgbIs(r.d, [1, 0, 0], 'D takes the link', assert);
+    assert.equal(r.dExpr, true);
+  },
+  'col.randomize'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 8);
+    const pal = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    r.out.forEach((c, i) => assert.ok(hasColor(pal, c), `R${i} ${JSON.stringify(c)} is from the palette`));
+    for (let i = 1; i < r.out.length; i++) assert.ok(!hasColor([r.out[i - 1]], r.out[i]), 'neighbours differ: ' + JSON.stringify(r.out));
+    assert.ok(new Set(r.out.map((c) => c.slice(0, 3).join())).size > 1);
+    ok(r.r2, assert);
+    assert.equal(r.linked, 8);
+  },
+  'col.cycle'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 2);
+    rgbIs(r.a1[0], [0, 1, 0], 'A red -> green', assert);
+    rgbIs(r.a1[1], [1, 0, 0], 'B blue -> red (wraps)', assert);
+    ok(r.r2, assert);
+    rgbIs(r.a2[0], [1, 0, 0], 'A back', assert);
+    rgbIs(r.a2[1], [0, 0, 1], 'B back', assert);
+    err(r.e1, assert, 'NOT_FOUND');
+  },
+  'col.retarget'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 3);
+    rgbIs(r.a1[0], [1, 0x88 / 255, 0], 'by order: 1st', assert);
+    rgbIs(r.a1[1], [1, 0xee / 255, 0], 'by order: 2nd', assert);
+    rgbIs(r.a1[2], [0x66 / 255, 0x33 / 255, 0], 'by order: 3rd', assert);
+    assert.equal(ok(r.r2, assert).count, 3);
+    rgbIs(r.a2[0], [1, 0, 0], 'nearest: orange -> red', assert);
+    rgbIs(r.a2[1], [0, 1, 0], 'nearest: yellow -> green', assert);
+    rgbIs(r.a2[2], [1, 0, 0], 'nearest: brown -> red', assert);
+    assert.equal(ok(r.r3, assert).count, 0, 'already on that palette');
+  },
+  'col.select'(r, assert) {
+    assert.equal(ok(r.r1, assert).count, 2);
+    assert.deepEqual(r.sel1, ['A', 'B']);
+    assert.equal(ok(r.r2, assert).count, 3);
+    assert.deepEqual(r.sel2, ['A', 'B', 'C']);
+    assert.equal(ok(r.r3, assert).count, 0);
+  },
+  'col.errors'(r, assert) {
+    err(r.e1, assert, 'NO_SELECTION');
+    err(r.e2, assert, 'INVALID_ARGS');
+    err(r.e3, assert, 'NOT_FOUND');
+    err(r.e4, assert, 'INVALID_ARGS');
+    err(r.e5, assert, 'NO_SELECTION');
+    assert.equal(r.palettes, false, 'failed calls leave no palette comp');
   },
 };

@@ -10,8 +10,9 @@ import type { ScriptsApi } from './scripts.ts';
 import type { StaggerApi } from './stagger.ts';
 import type { EasingApi } from './easing.ts';
 import type { LayoutApi } from './layout.ts';
+import type { ColorApi } from './color.ts';
 
-export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi & StaggerApi & EasingApi & LayoutApi;
+export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi & StaggerApi & EasingApi & LayoutApi & ColorApi;
 
 export type Method = keyof HostApi;
 export type ArgsOf<M extends Method> = HostApi[M]['args'];
