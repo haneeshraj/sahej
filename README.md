@@ -1,73 +1,306 @@
+<p align="center">
+  <img src="docs/images/hero.png" alt="Four Sahaj panels: the easing speed graph with sliders, Marker Motion, a live color palette and the Layout tools" width="100%">
+</p>
+
 # Sahaj
 
-**Make it effortless.** A motion design toolkit for Adobe After Effects: 74 tools in one dockable
-panel, presets wherever a setting is worth keeping, a slim favourites bar (Sahaj Mini), and your
-own scripts as tools.
+**Make it effortless.** A motion design toolkit for Adobe After Effects: more than 80 tools in one
+dockable panel, presets wherever a setting is worth keeping, a slim favorites bar (Sahaj Mini),
+and your own scripts as tools.
 
-## What is inside
+[Install](#install) · [A tour](#a-tour) · [How it works](#how-it-works) ·
+[Troubleshooting](#troubleshooting) · [Development](#development) · [Changelog](CHANGELOG.md)
 
-| Category | Tools |
-|---|---|
-| **Animate** | Marker Motion (Copier, Grow) · Stagger · Stagger Graph |
-| **Easing** | Ease · Ease In · Ease Out · Linear · Hold · Cubic Graph · Influence · Speed Graph · Ease Library · Copy Ease · Paste Ease · Previous Keys · Next Keys · Key Clean |
-| **Layout** | Align · Distribute H / V · Arrange · Grids · Remove Grids · Anchor · Center Anchor · Average Anchor · Anchor to First / Last · Flip Horizontal / Vertical / Both |
-| **Color** | Palette · Extract · Harmonies · Live Link · Randomize · Cycle · Swap · Link · Unlink · Switch Palette · Select Linked · Replace · Adjust |
-| **Project** | Sort Project · Rename · Reverse Order · Grab · Trash · Composition · Crop to Layers · Decompose · Copy Comp · Work Area · Trim Comp · Trim Layers · Step Back / Forward · Focus Groups (Focus to Group, Unfocus, Create, Add, Drop, Focus Viewer / Timeline / Both, Select, Visibility, Lock, Shy, Grab, Label) |
-| **Customize** | Panel preferences · Favourites · tool order and visibility per category · backup to one file · your own `.jsx` / `.jsxbin` scripts |
+## Highlights
 
-How every tool behaves:
+- **Repeat animation at markers.** Marker Motion copies the selected keyframes to every marker,
+  or grows them, so each repetition carries on from the last.
+- **Stagger anything.** Layers or keyframes, by an interval, as a chain, or along a curve.
+- **Easing you can see.** A curve editor, exact influence, and a speed graph with sliders; one
+  curve fits any keyframes; copy, paste and keep your favorite curves.
+- **Layout.** Align, distribute, arrange in a grid, composition guide grids, anchor points, flip.
+- **Color.** Palettes linked to the colors they set: change a swatch and the project follows.
+- **Project.** Sort, rename with patterns (expressions follow the new names), trim, decompose,
+  copy compositions, and focus groups that isolate layers and put everything back.
+- **Calm by default.** Pages open with their main choices; the rest is one click away.
+- **Safe.** Every action is one undo step, says what it changed, and asks before deleting.
 
-- **Click** runs it with its current settings. Tools with settings show a chevron that opens their
-  page; tools that only make sense with settings open their page on click.
-- **Modifier keys** (Alt, Shift, Ctrl/Cmd) give variants, listed in each tool's tooltip.
+## Install
+
+**Needs:** After Effects 2023 (23.0) or later, on Windows 10 / 11 or macOS.
+
+### The download (recommended)
+
+1. Download `Sahaj-1.0.0.zip` from [Releases](../../releases) and unzip the whole folder.
+2. Close After Effects.
+3. Run the installer:
+   - **Windows:** double-click **Install Sahaj.bat**. If Windows says it protected your PC, click
+     **More info**, then **Run anyway**.
+   - **macOS:** right-click **Install Sahaj.command** and choose **Open** (macOS asks the first time
+     because the file came from the internet).
+4. Open After Effects, then **Window > Extensions > Sahaj**. **Sahaj Mini** is in the same menu.
+
+The installer copies Sahaj into your own Adobe extensions folder (no administrator rights) and
+lets After Effects load extensions that do not come from Adobe Exchange (`PlayerDebugMode`).
+
+<details>
+<summary><b>Other ways to install</b></summary>
+
+**With a ZXP installer.** Any ZXP installer can install `Sahaj-1.0.0.zxp`, for example the free
+ZXP Installer from aescripts + aeplugins, or Adobe's Unified Plugin Installer Agent, which comes
+with the Creative Cloud app:
+
+```bat
+"C:\Program Files\Common Files\Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe" /install Sahaj-1.0.0.zxp
+```
+
+```sh
+"/Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/UnifiedPluginInstallerAgent/UnifiedPluginInstallerAgent.app/Contents/MacOS/UnifiedPluginInstallerAgent" --install Sahaj-1.0.0.zxp
+```
+
+**By hand.** A `.zxp` is a zip file. Unzip it into a folder named `dev.sahaj.ae` in your
+extensions folder, then allow extensions from outside Adobe Exchange:
+
+| | Extensions folder | Allow |
+|---|---|---|
+| Windows | `%APPDATA%\Adobe\CEP\extensions\dev.sahaj.ae` | `reg add HKCU\Software\Adobe\CSXS.11 /v PlayerDebugMode /t REG_SZ /d 1 /f` and the same for `CSXS.12` |
+| macOS | `~/Library/Application Support/Adobe/CEP/extensions/dev.sahaj.ae` | `defaults write com.adobe.CSXS.11 PlayerDebugMode 1` and the same for `CSXS.12` |
+
+</details>
+
+**Update:** run the new version's installer; it replaces the old one. Your settings stay.
+**Uninstall:** double-click **Uninstall Sahaj.bat** on Windows, or run
+`bash "Install Sahaj.command" --uninstall` on macOS. Settings and presets are kept (see
+[Where things are kept](#where-things-are-kept)) until you delete them.
+
+## A tour
+
+The tabs along the top are the categories: **Favorites, Animate, Easing, Layout, Color, Project**
+and **Customize**. The bar under them shows what the tools will act on (the composition, how many
+layers and keyframes are selected).
+
+### Animate
+
+<p align="center"><img src="docs/images/animate.png" alt="The Animate board, Marker Motion set to Grow, and Stagger along a curve" width="100%"></p>
+
+**Marker Motion** takes the keyframes you selected and plays them again at every marker, on the
+layer or in the composition (Alt switches the source for one click).
+
+<p align="center"><img src="docs/images/marker-motion.svg" alt="Diagram: two keyframes going from 100 to 120; Copier repeats 100 to 120 at every marker; Grow goes 100 to 120, then 120 to 140, 140 to 160 and 160 to 180" width="100%"></p>
+
+- **Copier** repeats the same move. **Grow** starts each repetition where the last one ended
+  (**Step**), or adds up the animation as a running total (**Integrate**, live only).
+- The result is keyframes, or a live expression (Shift, or the page option) that follows the
+  markers when you move them. An offset, stopping at the next marker, replacing keys in each
+  copy's range and a bounce for live output are under **More options**.
+
+**Stagger** offsets the selected layers, or keyframes, in time.
+
+<p align="center"><img src="docs/images/stagger.svg" alt="Diagram: in-points start one interval apart; out-points chain with an overlap; the graph mode spreads start times along a curve" width="100%"></p>
+
+Order (top, bottom or the order you picked), direction, groups that move together, a random
+order you can repeat with a seed, and recipes you can save as presets.
+
+### Easing
+
+<p align="center"><img src="docs/images/easing.png" alt="The Easing board, the cubic curve editor, and the Speed tab with sliders" width="100%"></p>
+
+- **Ease, Ease In, Ease Out, Linear, Hold** with one click; a tile's tooltip lists its variants
+  (Alt, Shift).
+- **Curve:** drag the handles of a cubic curve. It is converted for each segment into After
+  Effects' speed and influence, so one curve fits keys of any distance and duration.
+- **Influence:** exact influence per side, the same on both sides with one switch.
+- **Speed:** a speed graph with sliders for speed and influence on each side. The speed sliders
+  scale to the selected segment; type any value in the box beside a slider.
+- **Copy / Paste Ease** (the curve, influence, speed or both), the **Ease Library** of built-in
+  and saved curves, **Previous / Next Keys** to walk a timeline, and **Key Clean** to remove
+  keyframes the animation does not need.
+
+### Layout
+
+<p align="center"><img src="docs/images/layout.png" alt="The Layout board with folded sections, Arrange, and Grids with a golden spiral" width="100%"></p>
+
+- **Align** to the composition, the selection or the first or last layer you picked, on any
+  edge, center, or in depth; **Distribute** evenly or by a set gap.
+- **Arrange** in rows or columns: a count per row, as many as fit, or as many as a size allows.
+- **Grids:** guides for thirds, the golden ratio and spiral, diagonals, columns, rows, safe
+  margins and more, drawn into one locked guide layer that never renders. Ctrl-click combines
+  them.
+- **Anchor** points on a 3 x 3 grid, for each layer or the whole selection; **Flip** that mirrors
+  the animation too. All of them measure what you see (strokes, masks and text animators as you
+  choose).
+
+### Color
+
+<p align="center"><img src="docs/images/color.png" alt="The Color board, a palette, and Harmonies" width="100%"></p>
+
+- **Palettes** apply colors as links: edit a swatch and every linked color in the project
+  follows. Links are ordinary expressions, so the project still works where Sahaj is not
+  installed.
+- **Extract** the colors of layers, build **Harmonies** in OKLCH, **Randomize**, **Cycle** or
+  **Swap** colors, **Switch Palette** to try a scene in another palette, **Replace** a color in the
+  selection, the composition or the project, and **Adjust** hue, saturation and brightness.
+- Palettes import and export Adobe `.ase` swatch files.
+
+### Project
+
+<p align="center"><img src="docs/images/project.png" alt="The Project board, Rename with a pattern and its preview, and Focus Groups" width="100%"></p>
+
+- **Sort Project** into folders by kind, **Rename** layers or project items with patterns
+  (`[name]-[index]`) or find and replace, with a preview; expressions that refer to the old names
+  are updated.
+- **Composition** settings, **Crop to Layers**, **Decompose** a precomp back into its parent,
+  **Copy Comp** with its precomps; work area, trims and frame-snap stepping.
+- **Focus Groups** isolate sets of layers in the viewer, the timeline or both, and **Unfocus**
+  puts back exactly what changed, even after the project is saved and reopened.
+
+### Search, Customize and Sahaj Mini
+
+<p align="center"><img src="docs/images/customize.png" alt="Search results for ease, the Customize preferences, and the Favorites list" width="100%"></p>
+
+- **Ctrl/Cmd+K** (or the magnifier) finds any tool by name or by what it does; Enter runs or
+  opens it.
+- **Customize:** what the panel opens on, tool names, density, the time unit (frames or seconds),
+  tooltips, asking before deleting; favorites; the order and visibility of tools per category;
+  your own `.jsx` / `.jsxbin` scripts as tools; and a backup of everything in one file.
+- **Sahaj Mini** shows your favorites as a slim bar to dock beside the timeline. It lays itself
+  out in a row or a column to fit.
+
+<p align="center"><img src="docs/images/mini.png" alt="Sahaj Mini as a slim horizontal bar of favorite tools" width="60%"></p>
+
+## How it works
+
+<p align="center"><img src="docs/images/calm.png" alt="A page with its More options folded and a 1 changed badge, the same page unfolded, and a board with N more tiles" width="100%"></p>
+
+- **Click** a tool to run it with its current settings. The small arrow on a tile opens its
+  settings page; tools that need settings open their page on click.
+- **Modifier keys** (Alt, Shift, Ctrl/Cmd) give a tool's variants; its tooltip lists them.
+- **Main choices first.** A page shows what most people change. **More options** holds the rest;
+  while it is closed it says how many of those settings you have changed, so nothing applies
+  unseen. An **(i)** mark explains the setting beside it.
+- **N more.** Each board shows its main tools first; the tile at the end of a section shows the
+  others. Search, Favorites and Customize always list every tool.
 - **One undo step** per action, named `Sahaj: <tool>`.
-- **Reports**: every action says what it changed, and warns about what it left alone and why.
-- **Search** with Ctrl/Cmd+K finds any tool by name or by what it does; Enter runs or opens it.
-- **Presets** (built-in and your own: load, save, rename, overwrite, delete, import, export) on
-  every page with reusable settings.
+- **Reports.** Every action says what it changed and warns about what it left alone and why.
+- **Presets** on every page with reusable settings: built-in ones, and your own to save, rename,
+  overwrite, import and export.
 
-## Requirements
+### Where things are kept
 
-- After Effects 2023 (23.0) or later. Tested on After Effects 2025 (25.5) on Windows.
-- Node.js 22.18 or later, to build.
+- **Settings, presets and palettes:** plain JSON files in `%APPDATA%\Sahaj` (Windows) or
+  `~/Library/Application Support/Sahaj` (macOS), shared by both panels.
+  **Customize > Panel > Backup** writes them all to one file you can move to another computer.
+- **In your project:** live palettes are a composition named `Sahaj Palettes`, guide grids are one
+  locked guide layer named `Sahaj Grids`, and focus groups are stored in the project's metadata.
 
-## Install for development
+## Troubleshooting
+
+<details>
+<summary><b>Sahaj is not in Window > Extensions</b></summary>
+
+- Check the After Effects version: Sahaj needs 2023 (23.0) or later.
+- Quit After Effects completely and start it again after installing.
+- Run the installer again: it also sets `PlayerDebugMode`, without which After Effects ignores
+  extensions that do not come from Adobe Exchange.
+- Check that the folder `dev.sahaj.ae` is in the extensions folder listed under
+  [Other ways to install](#install), with a `CSXS\manifest.xml` inside.
+
+</details>
+
+<details>
+<summary><b>The panel opens but stays empty</b></summary>
+
+Close the panel and open it again from **Window > Extensions**. If it stays empty, reinstall.
+Developers can open the panel's DevTools with a development build (see [Development](#development)).
+
+</details>
+
+<details>
+<summary><b>A tool is greyed out, or says "Open a composition"</b></summary>
+
+The line under the tabs says what Sahaj sees. Most tools need an open composition and a selection
+(layers, keyframes or properties); the tool's page says what it needs.
+
+</details>
+
+<details>
+<summary><b>Windows or macOS blocks the installer</b></summary>
+
+- Windows: "Windows protected your PC" > **More info** > **Run anyway**.
+- macOS: right-click **Install Sahaj.command** > **Open**. If macOS still refuses, open
+  **System Settings > Privacy & Security** and click **Open Anyway**.
+
+</details>
+
+<details>
+<summary><b>Settings look wrong, or a page misbehaves</b></summary>
+
+**Customize > Panel > Backup > Reset** puts favorites, hidden tools, tool order and display
+options back to their defaults; your scripts and presets are kept. To start completely fresh,
+quit After Effects and delete the settings folder (see
+[Where things are kept](#where-things-are-kept)); export a backup first to keep your presets.
+
+</details>
+
+## Development
+
+**Needs:** Node.js 22.18 or later; After Effects 2023 or later to run it.
 
 ```sh
 npm install
-npm run install:dev
+npm run install:dev   # build, copy into your CEP extensions folder, enable PlayerDebugMode
+npm run preview       # or: both panels in a browser with a simulated After Effects
 ```
 
-This builds the extension, copies it into your CEP extensions folder and turns on
-`PlayerDebugMode` (loading unsigned extensions) for CSXS 11 and 12. Restart After Effects, then
-open **Window > Extensions > Sahaj** (and **Sahaj Mini**, the favourites bar).
-
-The build is unsigned. To hand it to other people, package and sign it as a `.zxp` with Adobe's
-ZXPSignCmd.
-
-## Commands
+After `install:dev`, restart After Effects and open **Window > Extensions > Sahaj**.
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Builds the extension into `dist/dev.sahaj.ae` |
-| `npm run build:dev` | Same, with readable bundles, source maps and DevTools (`localhost:8095` for Sahaj, `8096` for Sahaj Mini) |
-| `npm run install:dev` | Development build, installed into After Effects (see above) |
-| `npm run preview` | The panels in a browser with a simulated After Effects, rebuilt and reloaded on every change (`-- --port N`, `-- --open`) |
-| `npm run check` | Type-checks the panel and the host (the host against ES3 and the After Effects types) |
-| `npm test` | Unit tests of the shared planning code |
-| `npm run test:ae` | Integration tests inside a separate After Effects instance (see [docs/VERIFICATION.md](docs/VERIFICATION.md)) |
+| `npm run build` | Release build into `dist/dev.sahaj.ae` |
+| `npm run build:dev` | Readable bundles, source maps and DevTools (`localhost:8095` for Sahaj, `8096` for Sahaj Mini) |
+| `npm run install:dev` | Development build, installed into After Effects |
+| `npm run preview` | The panels in a browser with a simulated host, rebuilt and reloaded on every change (`-- --port N`, `-- --open`) |
+| `npm run check` | Type checks: the panel, the host (against ES3 and the After Effects types) and the tests |
+| `npm test` | Unit tests of the shared planning code and the panel's pure helpers |
+| `npm run test:ae` | Integration tests inside a separate After Effects instance ([VERIFICATION.md](docs/VERIFICATION.md)) |
 | `npm run verify` | `check`, `test` and `build` in one go |
+| `npm run screenshots` | Regenerates the images in `docs/images` from the simulated host |
+| `npm run package` | Signed `.zxp` and the download with installers ([RELEASING.md](docs/RELEASING.md)) |
 
-## Where things are kept
+### Architecture
 
-- **Settings, presets and palettes**: plain JSON files in `%APPDATA%\Sahaj` (Windows) or
-  `~/Library/Application Support/Sahaj` (macOS), shared by both panels. Customize > Backup writes
-  them all to one file you can move to another computer.
-- **In your project**: live palettes are a composition named `Sahaj Palettes` (linked colors are
-  ordinary expressions, so the project still works where Sahaj is not installed); guide grids are
-  one locked guide layer, `Sahaj Grids`; focus groups are stored in the project's metadata.
+```mermaid
+flowchart LR
+  subgraph Panels["Sahaj and Sahaj Mini (Preact, in CEP's Chromium)"]
+    UI["Boards and pages"] --> Client["Typed client: call(method, args)"]
+  end
+  subgraph AE["After Effects (ExtendScript, ES3)"]
+    Router["SahajHost router: one undo step per call"] --> Handlers["Feature handlers"]
+    Handlers --> Project[("Project, compositions, layers, keyframes")]
+  end
+  Client -- "evalScript, JSON" --> Router
+  Router -- "ok, data, warnings / error" --> Client
+  Core["src/core: pure planning code"] -.-> Panels
+  Core -.-> AE
+  Core -.-> Tests["Unit tests"]
+```
 
-## Repository
+The host is TypeScript compiled to one ES3 script, and the build stops if anything ExtendScript
+cannot run slips into it:
+
+```mermaid
+flowchart LR
+  H["src/host (TypeScript)"] --> B["esbuild bundle"] --> L["TypeScript lowers to ES3"] --> C["ES3 parse and API scan"] --> J["host/sahaj.jsx"]
+  P["src/panel (Preact)"] --> E["esbuild, Chrome 88"] --> W["panel/*.js, *.css"]
+  J --> D["dist/dev.sahaj.ae"]
+  W --> D
+  D --> S["ZXPSignCmd: sign and verify"] --> Z["Sahaj-x.y.z.zxp and .zip"]
+```
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the typed API, the build, and how to add a
+tool.
+
+### Repository
 
 ```
 src/core      Pure, ES3-safe planning code shared by the host, the panel and the unit tests
@@ -75,18 +308,20 @@ src/host      The After Effects side (TypeScript compiled to one ES3 ExtendScrip
 src/shared    The typed host API both sides are checked against
 src/panel     The panels (Preact): shell, state, UI components and one folder per feature
 cep           Extension manifest template
-tools         Build and preview scripts
+tools         Build, preview, screenshot and packaging scripts; tools/share holds the installers
 tests         Unit tests, After Effects cases and the test harness
-docs          Architecture, spec notes, verification and research
+docs          Architecture, spec notes, verification, releasing, research and the README images
 ```
 
 ## Documentation
 
+- [CHANGELOG.md](CHANGELOG.md): what each version brings.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the panel and After Effects talk, the build,
   and how to add a tool.
 - [docs/SPEC-NOTES.md](docs/SPEC-NOTES.md): decisions taken where the specification left room,
   limits, and the After Effects behaviour the code works around.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md): what is tested and how to run it.
+- [docs/RELEASING.md](docs/RELEASING.md): signing, packaging and publishing a version.
 - [docs/research](docs/research): reference research per feature, separating confirmed behaviour
   from assumptions.
 

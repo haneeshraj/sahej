@@ -28,6 +28,14 @@ interface or text was copied.
 
 ### Across the extension
 
+- **Calm by default.** Every page opens with its main choices only. Secondary settings sit in a
+  "More options" fold at the end of the page; it remembers whether it was opened and, while
+  closed, says how many of its settings differ from the defaults ("2 changed"), so nothing
+  applies unseen. Explanations are info marks (i) beside a section or context line instead of
+  paragraphs; they answer to hover, click and keyboard focus, even with tooltips switched off.
+  On the boards, each section shows its main tools and folds the rest behind an "N more" tile,
+  only when that hides two or more tools. Search, Favorites and Customize list every tool, and
+  Customize can still hide or reorder them.
 - **Clicks and modifiers.** A click runs a tool with its current settings; a chevron opens its
   page; tools that need settings open their page. No reference documents modifier keys, so
   Sahaj's are its own; each tool's tooltip lists them.
@@ -150,8 +158,21 @@ tool order (drag) and visibility (hidden tools still come up in search); a backu
 favourites, scripts and presets in one file; and user scripts (`.jsx` / `.jsxbin`) that become
 tools, with a choice of icon and of wrapping the run in one undo step.
 
-Not built (ideas in research/customize.md, left for later): named custom toolbars, user image
-icons, in-panel keyboard shortcuts and a recent-tools row.
+Not built, by decision (ideas in research/customize.md): named custom toolbars, user image icons,
+in-panel keyboard shortcuts and a recent-tools row. Each would add another surface to a panel
+that 1.0 deliberately keeps quiet; Favorites, Sahaj Mini, per-category order and visibility, and
+search cover the same needs.
+
+## Decisions confirmed at the 1.0 review
+
+- **Grow** keeps **Step** (the spec's table) as the default; **Integrate** (the reference's
+  running total) stays available as a live expression.
+- **Previous / Next Keys** keep the reference's behaviour: they select the previous or next set of
+  keyframes of the same size, rather than cycling through ease presets.
+- **Customize** gets no further surfaces (see above).
+- **The interface was decluttered** (see "Calm by default"), and the Speed tab of the easing page
+  uses sliders, whose range follows the selected segment's average speed, instead of bare number
+  fields; any value can still be typed.
 
 ## Known limits
 

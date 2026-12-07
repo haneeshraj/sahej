@@ -42,7 +42,8 @@ success says what was left alone and why.
   prototypes are never patched, because that would leak into other extensions).
 - `ae/`: After Effects helpers shared by features: selection and comp access, layer transforms and
   bounds in composition space, keyframe snapshots (read a keyframe completely and write it back
-  anywhere), property walking, property paths, and expression reference rewriting.
+  anywhere), property walking, property paths, and applying the expression reference rewriting
+  (from `src/core/expressions.ts`) to a project.
 - `features/`: one module per feature. Every change runs inside `undoable(name, fn)`, which makes
   one undo step named `Sahaj: <name>` and closes it whatever happens.
 
@@ -53,7 +54,8 @@ Arguments reach the host as object literals inside the evaluated call; the host 
 Everything that can be computed without After Effects lives here as pure functions: stagger order
 and timing, ease conversion (curve to speed and influence and back), marker motion plans and
 expressions, layout planning over boxes, matrices and bounds, guide grids as paths, color math
-(HSB, OKLCH, harmonies, perceptual distance), ASE files, rename patterns, and focus plans.
+(HSB, OKLCH, harmonies, perceptual distance), ASE files, rename patterns, rewriting expression
+references after a rename, and focus plans.
 The host and the panel import the same code (the panel to preview, the host to apply), and the
 unit tests cover it. Anything the host imports must stay ES3-safe: plain loops, no ES5 array
 methods, no getters, no regex features ExtendScript lacks. `tsconfig.host.json` type-checks every
@@ -71,9 +73,16 @@ file the host imports against an ES3 library.
   per-feature last-used configuration, presets, toasts, and `storage.ts` (JSON files in the
   user's application data folder; `localStorage` in a browser preview). Palettes are the Color feature's
   presets (`presets/palettes.json`), so they load, save, import and export like any other preset.
-- `ui/`: the component kit: Page, Section, Field, Note, Button, IconButton, Segmented, Toggle,
-  Check, NumberField, Select, Slider, PresetBar, BezierEditor, Popover, Dialog, ReorderList,
-  Tooltip, Toasts.
+- `ui/`: the component kit: Page, Section, Field, Note, HelpTip, More, Button, IconButton,
+  Segmented, Toggle, Check, NumberField, Select, Slider, PresetBar, BezierEditor, Popover, Dialog,
+  ReorderList, Tooltip, Toasts.
+- **Calm by default.** A page shows its main settings; the rest go in `<More id changed>`, a fold
+  that remembers whether it was opened (`settings.expanded`) and, while closed, shows how many of
+  its settings differ from the feature's defaults (`changedCount` in `state/merge.ts`, against
+  the `*_DEFAULTS` a feature's `config.ts` exports). Explanations go in `<HelpTip>` (or a
+  Section's `help`), not in paragraphs. On the boards, a tool marked `more: true` waits behind its
+  section's "N more" tile (`app/fold.ts` decides, and folds only two or more tools); search,
+  Favorites and Customize ignore the flag.
 - `host/`: `cep.ts` (a typed wrapper over CEP's built-in `__adobe_cep__`; no CSInterface.js),
   `client.ts` (typed, serialized calls: After Effects runs one script at a time, and a queue keeps
   a long operation from interleaving with context polling) and `mock.ts` (a simulated host used
@@ -89,10 +98,15 @@ that parenthesize nested conditionals and mixed `||`/`&&` (and `??`, `|`, `^`, `
 ExtendScript evaluates both left to right. The result is parsed by acorn as ES3 and scanned for
 APIs ExtendScript lacks; the build fails on either. Output: `host/sahaj.jsx`.
 
-Panel: esbuild bundles `main.tsx` and `mini.tsx` with their CSS. The manifest is generated from
+Panel: esbuild bundles `main.tsx` and `mini.tsx` with their CSS, for CEP 11's Chromium 88. The manifest is generated from
 `cep/manifest.template.xml` (both panels, After Effects 23.0 and later, CSXS 11). `--dev` keeps the
 bundles readable and adds a `.debug` file for DevTools; `--install` copies the build into the CEP
 extensions folder and turns on `PlayerDebugMode`.
+
+Two more scripts sit beside it: `tools/screenshots.mjs` (`npm run screenshots`) captures the
+panels on the simulated host in headless Chrome and lays out the README images, and
+`tools/package.mjs` (`npm run package`) signs a release build into a `.zxp` and zips it with
+the installers in `tools/share` ([RELEASING.md](RELEASING.md)).
 
 ## Adding a tool
 
@@ -101,7 +115,9 @@ extensions folder and turns on `PlayerDebugMode`.
 3. Implement the handler in `src/host/features/<feature>.ts` with `handle()`, inside `undoable()`;
    use `fail()` for errors the user can fix and `warn()` for what was skipped.
 4. Add the tool to `src/panel/features/<feature>/index.ts` (id, section, title, one-sentence
-   description, icon, `run` and/or `page`, modifier hints, search keywords).
+   description, icon, `run` and/or `page`, modifier hints, search keywords; `more: true` if it
+   is secondary on its board). On its page, keep the main settings visible and put the rest in
+   `<More>`.
 5. Add a mock answer in `src/panel/host/mock.ts`, so the page works in the preview.
 6. Add an After Effects case in `tests/ae/cases/<feature>.jsx` and its expectation in
    `tests/ae/expect.mjs`.

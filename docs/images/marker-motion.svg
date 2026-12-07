@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="428" viewBox="0 0 900 428" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<rect width="900" height="428" rx="14" fill="#1c1b1a"/>
+<text x="28" y="34" font-size="15" fill="#d6d3cf" text-anchor="start" font-weight="600">Marker Motion: your animation, repeated at every marker</text>
+<rect x="160" y="50" width="720" height="100" rx="8" fill="#232220"/>
+<text x="28" y="92" font-size="14" fill="#d6d3cf" text-anchor="start" font-weight="600">Your keyframes</text>
+<text x="28" y="112" font-size="12" fill="#8f8b86" text-anchor="start" font-weight="400">2 keys: 100 → 120</text>
+<line x1="170" x2="870" y1="138" y2="138" stroke="#34322f"/>
+<rect x="160" y="170" width="720" height="100" rx="8" fill="#232220"/>
+<text x="28" y="212" font-size="14" fill="#d6d3cf" text-anchor="start" font-weight="600">Copier</text>
+<text x="28" y="232" font-size="12" fill="#8f8b86" text-anchor="start" font-weight="400">the same move at every marker</text>
+<line x1="170" x2="870" y1="258" y2="258" stroke="#34322f"/>
+<rect x="160" y="290" width="720" height="100" rx="8" fill="#232220"/>
+<text x="28" y="332" font-size="14" fill="#d6d3cf" text-anchor="start" font-weight="600">Grow</text>
+<text x="28" y="352" font-size="12" fill="#8f8b86" text-anchor="start" font-weight="400">each one starts where the last ended</text>
+<line x1="170" x2="870" y1="378" y2="378" stroke="#34322f"/>
+<line x1="330" x2="330" y1="182" y2="378" stroke="#5f5b57" stroke-dasharray="3 4"/>
+<path d="M325 176h10v6l-5 4-5-4z" fill="#8f8b86"/>
+<line x1="480" x2="480" y1="182" y2="378" stroke="#5f5b57" stroke-dasharray="3 4"/>
+<path d="M475 176h10v6l-5 4-5-4z" fill="#8f8b86"/>
+<line x1="630" x2="630" y1="182" y2="378" stroke="#5f5b57" stroke-dasharray="3 4"/>
+<path d="M625 176h10v6l-5 4-5-4z" fill="#8f8b86"/>
+<line x1="780" x2="780" y1="182" y2="378" stroke="#5f5b57" stroke-dasharray="3 4"/>
+<path d="M775 176h10v6l-5 4-5-4z" fill="#8f8b86"/>
+<text x="339" y="186" font-size="11" fill="#8f8b86" text-anchor="start" font-weight="400">markers</text>
+<path d="M170 130L200 130L202.9 129.8L205.8 129.3L208.8 128.5L211.7 127.5L214.6 126.2L217.5 124.7L220.4 123L223.3 121.2L226.3 119.2L229.2 117.2L232.1 115.1L235 113L237.9 110.9L240.8 108.8L243.8 106.8L246.7 104.8L249.6 103L252.5 101.3L255.4 99.8L258.3 98.5L261.3 97.5L264.2 96.7L267.1 96.2L270 96L870 96" fill="none" stroke="#ff9a2e" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M200 125L205 130L200 135L195 130Z" fill="#f1efec"/>
+<path d="M270 91L275 96L270 101L265 96Z" fill="#f1efec"/>
+<text x="200" y="149" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">100</text>
+<text x="280" y="88" font-size="11" fill="#8f8b86" text-anchor="start" font-weight="400">120</text>
+<text x="369" y="206" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">100 → 120</text>
+<text x="519" y="206" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">100 → 120</text>
+<text x="669" y="206" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">100 → 120</text>
+<text x="819" y="206" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">100 → 120</text>
+<path d="M170 250L330 250L330 250L332.9 249.8L335.8 249.3L338.8 248.5L341.7 247.5L344.6 246.2L347.5 244.7L350.4 243L353.3 241.2L356.3 239.2L359.2 237.2L362.1 235.1L365 233L367.9 230.9L370.8 228.8L373.8 226.8L376.7 224.8L379.6 223L382.5 221.3L385.4 219.8L388.3 218.5L391.3 217.5L394.2 216.7L397.1 216.2L400 216L480 216L480 250L482.9 249.8L485.8 249.3L488.8 248.5L491.7 247.5L494.6 246.2L497.5 244.7L500.4 243L503.3 241.2L506.3 239.2L509.2 237.2L512.1 235.1L515 233L517.9 230.9L520.8 228.8L523.8 226.8L526.7 224.8L529.6 223L532.5 221.3L535.4 219.8L538.3 218.5L541.3 217.5L544.2 216.7L547.1 216.2L550 216L630 216L630 250L632.9 249.8L635.8 249.3L638.8 248.5L641.7 247.5L644.6 246.2L647.5 244.7L650.4 243L653.3 241.2L656.3 239.2L659.2 237.2L662.1 235.1L665 233L667.9 230.9L670.8 228.8L673.8 226.8L676.7 224.8L679.6 223L682.5 221.3L685.4 219.8L688.3 218.5L691.3 217.5L694.2 216.7L697.1 216.2L700 216L780 216L780 250L782.9 249.8L785.8 249.3L788.8 248.5L791.7 247.5L794.6 246.2L797.5 244.7L800.4 243L803.3 241.2L806.3 239.2L809.2 237.2L812.1 235.1L815 233L817.9 230.9L820.8 228.8L823.8 226.8L826.7 224.8L829.6 223L832.5 221.3L835.4 219.8L838.3 218.5L841.3 217.5L844.2 216.7L847.1 216.2L850 216L870 216" fill="none" stroke="#ff9a2e" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="369" y="347" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">100 → 120</text>
+<text x="519" y="334" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">120 → 140</text>
+<text x="669" y="321" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">140 → 160</text>
+<text x="819" y="308" font-size="11" fill="#8f8b86" text-anchor="middle" font-weight="400">160 → 180</text>
+<path d="M170 370L330 370L330 370L332.9 369.9L335.8 369.7L338.8 369.4L341.7 369L344.6 368.5L347.5 368L350.4 367.3L353.3 366.6L356.3 365.9L359.2 365.1L362.1 364.3L365 363.5L367.9 362.7L370.8 361.9L373.8 361.1L376.7 360.4L379.6 359.7L382.5 359L385.4 358.5L388.3 358L391.3 357.6L394.2 357.3L397.1 357.1L400 357L480 357L480 357L482.9 356.9L485.8 356.7L488.8 356.4L491.7 356L494.6 355.5L497.5 355L500.4 354.3L503.3 353.6L506.3 352.9L509.2 352.1L512.1 351.3L515 350.5L517.9 349.7L520.8 348.9L523.8 348.1L526.7 347.4L529.6 346.7L532.5 346L535.4 345.5L538.3 345L541.3 344.6L544.2 344.3L547.1 344.1L550 344L630 344L630 344L632.9 343.9L635.8 343.7L638.8 343.4L641.7 343L644.6 342.5L647.5 342L650.4 341.3L653.3 340.6L656.3 339.9L659.2 339.1L662.1 338.3L665 337.5L667.9 336.7L670.8 335.9L673.8 335.1L676.7 334.4L679.6 333.7L682.5 333L685.4 332.5L688.3 332L691.3 331.6L694.2 331.3L697.1 331.1L700 331L780 331L780 331L782.9 330.9L785.8 330.7L788.8 330.4L791.7 330L794.6 329.5L797.5 329L800.4 328.3L803.3 327.6L806.3 326.9L809.2 326.1L812.1 325.3L815 324.5L817.9 323.7L820.8 322.9L823.8 322.1L826.7 321.4L829.6 320.7L832.5 320L835.4 319.5L838.3 319L841.3 318.6L844.2 318.3L847.1 318.1L850 318L870 318" fill="none" stroke="#ff9a2e" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="872" y="412" font-size="11" fill="#8f8b86" text-anchor="end" font-weight="400">Keyframes by default; Shift (or the page option) makes a live expression that follows the markers.</text>
+</svg>

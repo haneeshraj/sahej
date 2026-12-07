@@ -4,3 +4,10 @@ target/
 *.log
 .DS_Store
 Thumbs.db
+
+# Release tooling and output: Adobe's signer, certificates and packages never go in the repo.
+.tools/
+release/
+*.p12
+*.pfx
+*.zxp

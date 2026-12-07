@@ -1,6 +1,6 @@
 {
   "name": "sahaj",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Sahaj: a motion graphics toolkit for Adobe After Effects. Make it effortless.",
   "author": "Haneesh Raj Banisetti",
@@ -16,7 +16,9 @@
     "test": "node --test --experimental-strip-types \"tests/unit/**/*.test.ts\"",
     "test:ae": "node tests/ae/run.mjs",
     "preview": "node tools/preview.mjs",
-    "verify": "npm run check && npm test && npm run build"
+    "verify": "npm run check && npm test && npm run build",
+    "package": "node tools/package.mjs",
+    "screenshots": "node tools/screenshots.mjs"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
@@ -26,6 +28,7 @@
     "@types/node": "^24.19.4",
     "acorn": "^8.19.0",
     "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.0.0",
     "types-for-adobe": "^7.2.6",
     "typescript": "5.4.5"
   }

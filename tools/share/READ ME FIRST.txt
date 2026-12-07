@@ -1,0 +1,42 @@
+SAHAJ {{VERSION}} for Adobe After Effects
+Animation, easing, layout, color and project tools in one dockable panel.
+
+WHAT YOU NEED
+- After Effects 2023 (23.0) or later
+- Windows 10 or 11, or macOS
+
+INSTALL ON WINDOWS
+1. Unzip this whole folder somewhere, for example your Desktop. (Don't run it from inside the zip.)
+2. Close After Effects.
+3. Double-click "Install Sahaj.bat".
+   If Windows says "Windows protected your PC", click "More info", then "Run anyway".
+4. Open After Effects, then Window > Extensions > Sahaj.
+
+INSTALL ON macOS
+1. Unzip this whole folder somewhere, for example your Desktop.
+2. Close After Effects.
+3. Right-click "Install Sahaj.command" and choose Open (macOS asks the first time, because the
+   file came from the internet). A Terminal window shows the progress.
+4. Open After Effects, then Window > Extensions > Sahaj.
+
+OTHER WAY
+Any ZXP installer can install Sahaj-{{VERSION}}.zxp directly, for example Adobe's Unified Plugin
+Installer Agent (it comes with the Creative Cloud app) or the free ZXP Installer from aescripts.
+
+GETTING AROUND
+- The tabs along the top are the categories: Favorites, Animate, Easing, Layout, Color, Project
+  and Customize. The magnifier (or Ctrl+K / Cmd+K) searches every tool.
+- Click a tool to run it. A small arrow on a tool opens its settings page.
+- Each board shows its main tools first: "N more" at the end of a section shows the rest.
+- On a settings page, "More options" holds the less common settings. While it is closed it
+  says how many of them you have changed. An (i) mark explains the setting next to it.
+- Star a tool to add it to Favorites. Sahaj Mini (Window > Extensions > Sahaj Mini) is a slim
+  bar of your favorites to dock beside the timeline.
+- Every action is one undo step: Ctrl+Z / Cmd+Z puts things back.
+
+UNINSTALL
+- Windows: double-click "Uninstall Sahaj.bat".
+- macOS: in Terminal, run:  bash "Install Sahaj.command" --uninstall
+  (or delete ~/Library/Application Support/Adobe/CEP/extensions/dev.sahaj.ae)
+Your settings and presets are kept, in %APPDATA%\Sahaj on Windows and
+~/Library/Application Support/Sahaj on macOS. Customize > Panel > Backup exports them to one file.

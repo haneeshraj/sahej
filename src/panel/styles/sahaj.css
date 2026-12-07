@@ -1943,10 +1943,10 @@ p {
   font-size: 8px;
 }
 
+/* Its own line under the graph: inside it, any corner can hold a handle or an end point. */
 .bz-values {
-  position: absolute;
-  right: 7px;
-  top: 5px;
+  margin-top: 3px;
+  text-align: right;
   color: var(--text-faint);
   font-size: var(--fs-xs);
   font-family: var(--mono);

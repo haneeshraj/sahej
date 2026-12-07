@@ -6,16 +6,22 @@ What is checked, how to run it, and the latest results.
 
 | Check | Command | Result |
 |---|---|---|
-| Types: panel, and host against ES3 + After Effects types | `npm run check` | Pass |
-| Unit tests of the shared planning code | `npm test` | 35 / 35 pass |
+| Types: panel, host against ES3 + After Effects types, and the unit tests | `npm run check` | Pass |
+| Unit tests of the shared planning code and the panel's pure helpers | `npm test` | 38 / 38 pass |
 | Build, with the ES3 parse and the scan for APIs ExtendScript lacks | `npm run build` | Pass |
-| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 84 / 84 pass, 346 s |
-| Panel screenshots in headless Chrome with the simulated host | development script | Every page reviewed, no page errors |
+| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 84 / 84 pass, 346 s (host unchanged since; see below) |
+| Panel screenshots in headless Chrome with the simulated host | `npm run screenshots` and a development script | Every board and page reviewed, no page errors |
+| Release package: signed, verified, installed and removed | `npm run package -- --self-signed` | Signature verified; install and uninstall run against a scratch folder |
+
+The integration tests ran before the 1.0 interface work. That work changed the panel only, apart
+from moving the expression rewriting from `src/host/ae/expressions.ts` to `src/core`; the built
+host script has the same code lines as before the move (compared line by line), so the results
+stand.
 
 ## Unit tests (`tests/unit`)
 
-Pure code from `src/core` and the expression rewriting in `src/host/ae/expressions.ts`, with
-Node's test runner:
+Pure code from `src/core` and the panel's pure helpers, with Node's test runner. `npm run check`
+type-checks the tests too (`tsconfig.test.json`).
 
 - **rename**: tags, index modifiers (padding, start, reverse, timeline order) and find and replace.
 - **expressions**: reference rewriting after a rename: scope (`thisComp` only inside the renamed
@@ -28,6 +34,8 @@ Node's test runner:
   ways and influence limits; marker motion plans, grown values and live expression detection.
 - **layout**: layer matrices against After Effects' transform order, bounds (including bezier
   extremes), align, distribute, and every guide grid staying inside the frame.
+- **panel-state**: stored settings merged over defaults, the "N changed" count of a folded
+  section, and which tools a board section folds away.
 
 ## Integration tests in After Effects (`tests/ae`)
 
@@ -63,7 +71,11 @@ Options: `--only prj,col` (cases whose names start with these), `--timeout 900`,
 pages were captured in headless Chrome (320 px wide, the narrow end of a docked panel) and
 reviewed; that review found and fixed segmented controls stretching to fill the page, the color
 palette and easing library sharing styles (which cut off swatch names), and two tool names too long
-for their tiles.
+for their tiles. The 1.0 review of the decluttered pages found the curve editor's value readout
+covering a handle when a curve reached the top of the graph; the readout now sits under the graph.
+
+`npm run screenshots` regenerates the README images from the same simulated host
+(`tools/screenshots.mjs`), and fails on any page error.
 
 ## Not covered
 
