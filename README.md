@@ -4,12 +4,13 @@
 
 # Sahaj
 
-**Make it effortless.** A motion design toolkit for Adobe After Effects: more than 80 tools in one
-dockable panel, presets wherever a setting is worth keeping, a slim favorites bar (Sahaj Mini),
-and your own scripts as tools.
+**Make it effortless.** A free, open source motion design toolkit for Adobe After Effects: more
+than 80 tools in one dockable panel, presets wherever a setting is worth keeping, a slim
+favorites bar (Sahaj Mini), and your own scripts as tools.
 
 [Install](#install) · [A tour](#a-tour) · [How it works](#how-it-works) ·
-[Troubleshooting](#troubleshooting) · [Development](#development) · [Changelog](CHANGELOG.md)
+[Troubleshooting](#troubleshooting) · [Development](#development) ·
+[Contributing](CONTRIBUTING.md) · [License](#license) · [Changelog](CHANGELOG.md)
 
 ## Highlights
 
@@ -325,4 +326,22 @@ docs          Architecture, spec notes, verification, releasing, research and th
 - [docs/research](docs/research): reference research per feature, separating confirmed behaviour
   from assumptions.
 
-Sahaj is by Haneesh Raj Banisetti.
+## Contributing
+
+Sahaj is open source, and improvements are welcome: bug reports, fixes, new tools and clearer
+docs. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, the checks a change needs, and the few
+rules that keep the panel calm and safe.
+
+## License
+
+Sahaj is made by **Haneesh Raj Banisetti** and released under the [MIT License](LICENSE). You may
+use it, change it, share it and build on it, including in commercial work, as long as the
+copyright notice and the license text stay with every copy. That way the credit travels with the
+code. If you release something based on Sahaj, a line such as "Based on Sahaj by Haneesh Raj
+Banisetti" is appreciated.
+
+Sahaj includes [Preact](https://preactjs.com) and Preact Signals, both under the MIT License.
+Their notices ship inside the extension, in `THIRD-PARTY-NOTICES.txt`.
+
+Adobe and After Effects are trademarks of Adobe Inc. Sahaj is an independent project, not made or
+endorsed by Adobe.

@@ -27,6 +27,7 @@ try {
     }
 
     Write-Host "Installing Sahaj for After Effects" -ForegroundColor Cyan
+    Write-Host "by Haneesh Raj Banisetti. Free and open source (MIT License, see LICENSE.txt)." -ForegroundColor DarkGray
 
     # 1. The extension. A .zxp is a signed zip; it is unpacked into your per-user Adobe extensions folder.
     $zxp = Get-ChildItem -Path $here -Filter "Sahaj-*.zxp" | Sort-Object Name -Descending | Select-Object -First 1

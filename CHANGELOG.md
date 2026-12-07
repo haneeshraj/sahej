@@ -45,5 +45,8 @@ The first release.
 
 ### Release
 
+- Free and open source under the MIT License. The extension carries its license and the
+  licenses of the libraries it bundles (`THIRD-PARTY-NOTICES.txt`); the panel's Customize page
+  credits its author.
 - A signed `.zxp`, and a download with one-click installers for Windows and macOS
   (`npm run package`, see [docs/RELEASING.md](docs/RELEASING.md)).

@@ -40,3 +40,8 @@ UNINSTALL
   (or delete ~/Library/Application Support/Adobe/CEP/extensions/dev.sahaj.ae)
 Your settings and presets are kept, in %APPDATA%\Sahaj on Windows and
 ~/Library/Application Support/Sahaj on macOS. Customize > Panel > Backup exports them to one file.
+
+ABOUT
+Sahaj is made by Haneesh Raj Banisetti. It is free and open source under the MIT License
+(LICENSE.txt): you may use it, change it and share it, as long as the copyright notice and the
+license stay with every copy.

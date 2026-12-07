@@ -6,11 +6,13 @@ How a version of Sahaj goes from the repository to a download people install.
 
 | File | What it is |
 |---|---|
-| `release/Sahaj-<version>.zip` | The download: the `.zxp`, **Install Sahaj.bat** and **Uninstall Sahaj.bat** (Windows), **Install Sahaj.command** (macOS) and **READ ME FIRST.txt** |
+| `release/Sahaj-<version>.zip` | The download: the `.zxp`, **Install Sahaj.bat** and **Uninstall Sahaj.bat** (Windows), **Install Sahaj.command** (macOS), **READ ME FIRST.txt** and **LICENSE.txt** |
 | `release/Sahaj-<version>.zxp` | The signed extension, for ZXP installers |
 
 Both come from `npm run package`. The installer scripts and the read-me live in
-[`tools/share`](../tools/share); the version is filled in from `package.json`.
+[`tools/share`](../tools/share); the version is filled in from `package.json`. The extension itself
+carries `LICENSE` and `THIRD-PARTY-NOTICES.txt`, the licenses of the libraries bundled into it
+(the build collects them from esbuild's list of inputs and stops if one has no license file).
 
 ## One-time setup
 
@@ -46,7 +48,7 @@ covers them).
    ```
 
    The script makes a release build, checks it (no development files, no symlinks, the right
-   version), signs it, verifies the signature and writes the download. ZXPSignCmd's errors are
+   version, the license files present), signs it, verifies the signature and writes the download. ZXPSignCmd's errors are
    reported without its arguments, which hold the password.
 6. Try the download on a machine without a development copy: unzip, install, open
    **Window > Extensions > Sahaj** in After Effects, run a few tools, uninstall.

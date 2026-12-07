@@ -103,6 +103,11 @@ Panel: esbuild bundles `main.tsx` and `mini.tsx` with their CSS, for CEP 11's Ch
 bundles readable and adds a `.debug` file for DevTools; `--install` copies the build into the CEP
 extensions folder and turns on `PlayerDebugMode`.
 
+Licenses: the build copies `LICENSE` into the extension and writes `THIRD-PARTY-NOTICES.txt` with
+the license of every npm package the bundles took in, read from esbuild's metafiles; it stops if a
+bundled package has no license file. The minified bundles drop comments, so each output starts
+with a one-line copyright banner instead.
+
 Two more scripts sit beside it: `tools/screenshots.mjs` (`npm run screenshots`) captures the
 panels on the simulated host in headless Chrome and lays out the README images, and
 `tools/package.mjs` (`npm run package`) signs a release build into a `.zxp` and zips it with

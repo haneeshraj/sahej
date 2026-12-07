@@ -103,7 +103,13 @@ function About() {
       .then((r) => setInfo(`Sahaj ${r.data.version} · After Effects ${r.data.appVersion}`))
       .catch(() => setInfo(`Sahaj ${__SAHAJ_VERSION__}`));
   }, []);
-  return <p class="about">{info || `Sahaj ${__SAHAJ_VERSION__}`}</p>;
+  return (
+    <p class="about">
+      {info || `Sahaj ${__SAHAJ_VERSION__}`}
+      <br />
+      By Haneesh Raj Banisetti · Open source, MIT License
+    </p>
+  );
 }
 
 function WorkspaceTab() {

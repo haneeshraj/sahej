@@ -1825,6 +1825,7 @@ p {
   padding-top: 6px;
   color: var(--text-faint);
   font-size: var(--fs-sm);
+  line-height: 1.5;
   text-align: center;
 }
 

@@ -28,6 +28,7 @@ if [ "$1" = "--uninstall" ]; then
 fi
 
 echo "Installing Sahaj for After Effects"
+echo "by Haneesh Raj Banisetti. Free and open source (MIT License, see LICENSE.txt)."
 
 # 1. The extension. A .zxp is a signed zip; it is unpacked into your Adobe extensions folder.
 ZXP=$(ls -1 Sahaj-*.zxp 2>/dev/null | sort -r | head -n 1)

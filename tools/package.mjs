@@ -13,7 +13,7 @@
 // Output in release/:
 //   Sahaj-<version>.zxp   the signed extension (for ZXP installers, or the scripts below)
 //   Sahaj-<version>.zip   the download: the .zxp, "Install Sahaj" for Windows and macOS,
-//                         "Uninstall Sahaj" and READ ME FIRST.txt
+//                         "Uninstall Sahaj", READ ME FIRST.txt and LICENSE.txt
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -105,6 +105,9 @@ if (!fs.existsSync(path.join(ext, 'CSXS', 'manifest.xml'))) fail(`no build in ${
 if (fs.existsSync(path.join(ext, '.debug'))) fail('dist holds a development build (it has a .debug file); run without --skip-build.');
 const manifest = fs.readFileSync(path.join(ext, 'CSXS', 'manifest.xml'), 'utf8');
 if (manifest.indexOf(`ExtensionBundleVersion="${version}"`) < 0) fail(`the build in dist is not version ${version}; run without --skip-build.`);
+for (const f of ['LICENSE', 'THIRD-PARTY-NOTICES.txt']) {
+  if (!fs.existsSync(path.join(ext, f))) fail(`the build in dist has no ${f}; run without --skip-build.`);
+}
 
 // Adobe's known issues: symlinks break the signature check after installation, and .DS_Store
 // files are rejected. Neither belongs in the build; check anyway.
@@ -143,9 +146,9 @@ const entries = [
   { name: `${folder}/Install Sahaj.bat`, data: Buffer.from(fs.readFileSync(path.join(share, 'Install Sahaj.bat'), 'utf8').replace(/\r?\n/g, '\r\n')) },
   { name: `${folder}/Uninstall Sahaj.bat`, data: Buffer.from(fs.readFileSync(path.join(share, 'Uninstall Sahaj.bat'), 'utf8').replace(/\r?\n/g, '\r\n')) },
   { name: `${folder}/install.ps1`, data: Buffer.from(fs.readFileSync(path.join(share, 'install.ps1'), 'utf8').replace(/\r?\n/g, '\r\n')) },
+  { name: `${folder}/LICENSE.txt`, data: Buffer.from(fs.readFileSync(path.join(root, 'LICENSE'), 'utf8').replace(/\r?\n/g, '\r\n')) },
   { name: `${folder}/Install Sahaj.command`, data: Buffer.from(fs.readFileSync(path.join(share, 'Install Sahaj.command'), 'utf8').replace(/\r\n/g, '\n')), mode: 0o755 },
 ];
-if (fs.existsSync(path.join(root, 'LICENSE'))) entries.push({ name: `${folder}/LICENSE.txt`, data: fs.readFileSync(path.join(root, 'LICENSE')) });
 const zip = path.join(outDir, `Sahaj-${version}.zip`);
 writeZip(zip, entries);
 console.log(`${path.relative(root, zip)}: ${(fs.statSync(zip).size / 1024).toFixed(0)} KB (the download: installers and the .zxp)`);
