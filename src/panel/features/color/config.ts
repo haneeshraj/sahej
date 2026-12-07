@@ -163,8 +163,10 @@ export const TARGETS: { value: ColorTarget; label: string; tip: string }[] = [
   { value: 'both', label: 'Both', tip: 'Fills and strokes' },
 ];
 
+export const COLOR_SETTINGS_DEFAULTS: ColorSettings = { link: true, target: 'auto' };
+
 export const colorSettings = featureState<ColorSettings>('color.settings', (s) => {
-  const c = mergeDefaults<ColorSettings>({ link: true, target: 'auto' }, s);
+  const c = mergeDefaults<ColorSettings>(COLOR_SETTINGS_DEFAULTS, s);
   c.link = c.link !== false;
   c.target = oneOf(c.target, ['auto', 'fill', 'stroke', 'both'] as const, 'auto');
   return c;
@@ -186,8 +188,10 @@ export interface ReplaceConfig {
   scope: Scope;
 }
 
+export const REPLACE_DEFAULTS: ReplaceConfig = { from: '#ff4d3d', to: '#3d8bff', tolerance: 2, scope: 'comp' };
+
 export const replaceConfig = featureState<ReplaceConfig>('color.replace', (s) => {
-  const c = mergeDefaults<ReplaceConfig>({ from: '#ff4d3d', to: '#3d8bff', tolerance: 2, scope: 'comp' }, s);
+  const c = mergeDefaults<ReplaceConfig>(REPLACE_DEFAULTS, s);
   c.from = hexToRgb(c.from) ? rgbToHex(hexToRgb(c.from) as number[]) : '#ff4d3d';
   c.to = hexToRgb(c.to) ? rgbToHex(hexToRgb(c.to) as number[]) : '#3d8bff';
   c.tolerance = num(c.tolerance, 0, 30);

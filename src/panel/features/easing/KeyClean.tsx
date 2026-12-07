@@ -1,4 +1,4 @@
-import { Page, Section, Field, ContextLine, Note } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, HelpTip } from '../../ui/Layout.tsx';
 import { Slider } from '../../ui/Slider.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Button } from '../../ui/Button.tsx';
@@ -45,7 +45,10 @@ export function KeyCleanPage() {
         </Button>
       }
     >
-      <ContextLine ok={ctx.hasComp && (ctx.selectedKeys > 0 || ctx.selectedLayers > 0)}>{target}</ContextLine>
+      <ContextLine ok={ctx.hasComp && (ctx.selectedKeys > 0 || ctx.selectedLayers > 0)}>
+        {target}
+        <HelpTip text="Exact removes only keys the animation does not need at all, such as repeats and points on a straight line. Higher tolerances simplify tracking and baked data. The first and last keys and hold keys always stay." />
+      </ContextLine>
       <Section>
         <Field label="Tolerance" hint="How far the animation may move when a key goes: pixels for positions, the property's own units for everything else.">
           <Slider label="Tolerance" value={c.tolerance} min={0} max={10} step={0.1} precision={1} onChange={(v) => (keyCleanConfig.value = { tolerance: v })} />
@@ -53,7 +56,6 @@ export function KeyCleanPage() {
         <Field label="Preset">
           <Segmented label="Tolerance preset" value={mark} onChange={(v) => (keyCleanConfig.value = { tolerance: Number(v) })} options={MARKS} />
         </Field>
-        <Note>Exact removes only keys the animation does not need at all, such as repeats and points on a straight line. Higher tolerances simplify tracking and baked data. The first and last keys and hold keys always stay.</Note>
       </Section>
     </Page>
   );

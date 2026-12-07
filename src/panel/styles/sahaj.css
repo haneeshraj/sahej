@@ -404,6 +404,24 @@ p {
   color: var(--accent);
 }
 
+/* "N more" / "Fewer": the fold at the end of a board section. */
+.tile-fold {
+  background: transparent;
+  border: 1px dashed var(--border);
+}
+
+.tile-fold:hover {
+  background: var(--surface);
+}
+
+.tile-fold .tile-main {
+  color: var(--text-muted);
+}
+
+.tile-fold:hover .tile-main {
+  color: var(--text);
+}
+
 .tile-compact .tile-main {
   justify-content: center;
   padding: 0;
@@ -561,6 +579,75 @@ p {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* An info mark whose tooltip carries an explanation (instead of a paragraph on the page). */
+.help-tip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  color: var(--text-faint);
+  cursor: help;
+}
+
+.help-tip:hover,
+.help-tip:focus-visible {
+  color: var(--text-muted);
+}
+
+/* Folded secondary settings: "More options" */
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.more-toggle {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  min-height: 20px;
+  margin-left: -2px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.more-toggle:hover {
+  color: var(--text);
+}
+
+.more-toggle .icon {
+  transition: transform 120ms var(--ease);
+}
+
+.more.is-open .more-toggle .icon {
+  transform: rotate(90deg);
+}
+
+.more-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+}
+
+.more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.more-sub {
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
 }
 
 .field {
@@ -2273,6 +2360,11 @@ p {
   border-color: var(--accent-line);
   background: var(--accent-soft);
   color: var(--text);
+}
+
+.chip-more {
+  border-style: dashed;
+  color: var(--text-muted);
 }
 
 .swatch-grid {

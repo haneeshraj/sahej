@@ -5,8 +5,9 @@ import { NumberField } from '../../ui/NumberField.tsx';
 import { Button, IconButton } from '../../ui/Button.tsx';
 import { PresetBar } from '../../ui/PresetBar.tsx';
 import { context } from '../../state/context.ts';
+import { changedCount } from '../../state/feature-state.ts';
 import { running } from '../../app/actions.ts';
-import { arrangeConfig, arrangePresets, normalizeArrange, type ArrangeConfig } from './config.ts';
+import { ARRANGE_DEFAULTS, arrangeConfig, arrangePresets, normalizeArrange, type ArrangeConfig } from './config.ts';
 import { runArrange } from './actions.ts';
 import { MeasureOptions } from './parts.tsx';
 
@@ -124,6 +125,8 @@ export function ArrangePage() {
         <Field label="Gap">
           <NumberField label="Gap between layers" value={c.gap} onChange={(v) => set({ gap: v })} min={-10000} max={10000} step={1} precision={1} unit="px" />
         </Field>
+      </Section>
+      <MeasureOptions id="layout.arrange" changed={changedCount(c, ARRANGE_DEFAULTS, ['lineGap', 'cells', 'order', 'place'])}>
         <Field label={c.direction === 'rows' ? 'Row gap' : 'Column gap'}>
           <NumberField label="Gap between lines" value={c.lineGap} onChange={(v) => set({ lineGap: v })} min={-10000} max={10000} step={1} precision={1} unit="px" />
         </Field>
@@ -160,8 +163,7 @@ export function ArrangePage() {
             ]}
           />
         </Field>
-      </Section>
-      <MeasureOptions />
+      </MeasureOptions>
     </Page>
   );
 }

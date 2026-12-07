@@ -1,13 +1,14 @@
 import type { MarkerMotionArgs } from '../../../shared/api/marker-motion.ts';
-import { Page, Section, Field, Note, ContextLine } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, More } from '../../ui/Layout.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Toggle } from '../../ui/Toggle.tsx';
 import { Slider } from '../../ui/Slider.tsx';
 import { TimeField } from '../../ui/NumberField.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { context } from '../../state/context.ts';
+import { changedCount } from '../../state/feature-state.ts';
 import { run, running } from '../../app/actions.ts';
-import { mmConfig } from './config.ts';
+import { MM_DEFAULTS, mmConfig } from './config.ts';
 import { Diagram } from './Diagram.tsx';
 
 function plural(n: number, one: string, many = one + 's'): string {
@@ -28,6 +29,11 @@ export function MarkerMotionPage() {
   const markers = c.source === 'comp' ? ctx.compMarkers : ctx.layerMarkers;
   const ready = ctx.hasComp && ctx.selectedKeys >= (grow ? 2 : 1) && markers > 0;
   const busy = running.value === 'markerMotion';
+  // Settings folded under More options, counted when they differ from the defaults.
+  const folded: (keyof MarkerMotionArgs)[] = ['output', 'offsetFrames'];
+  if (grow) folded.push('growMethod');
+  if (live) folded.push('bounce');
+  else folded.push('truncate', 'clearRange');
 
   const contextText = !ctx.hasComp
     ? 'Open a composition.'
@@ -79,6 +85,9 @@ export function MarkerMotionPage() {
             ]}
           />
         </Field>
+      </Section>
+
+      <More id="markerMotion" changed={changedCount(c, MM_DEFAULTS, folded)}>
         <Field label="Output" hint="Keyframes are written into the timeline. Live adds an expression that follows the markers when you move them.">
           <Segmented
             label="Output"
@@ -91,8 +100,7 @@ export function MarkerMotionPage() {
           />
         </Field>
         {grow ? (
-          <Field label="Grow by" hint="Step: 100→120, then 120→140… Integrate: the keys act as a speed pulse that adds up (the reference tool’s “Integrated” output).">
-
+          <Field label="Grow by" hint="Step: 100→120, then 120→140… Integrate (Live only): the keys act as a speed pulse that adds up, so animate a pulse such as 0 → 360 → 0 and each marker advances the value by its area.">
             <Segmented
               label="Grow method"
               value={live ? c.growMethod : 'step'}
@@ -107,35 +115,36 @@ export function MarkerMotionPage() {
         <Field label="Offset" hint="Shift every repetition relative to its marker (negative = earlier, e.g. to anticipate a beat).">
           <TimeField frames={c.offsetFrames} onChange={(f) => set({ offsetFrames: f })} min={-600} max={600} label="Offset" allowFractional />
         </Field>
-      </Section>
-
-      {!live ? (
-        <Section title="Keyframes">
-          <Toggle checked={c.truncate} onChange={(v) => set({ truncate: v })} label="Stop at the next marker" hint="When markers are closer than the animation, each copy ends where the next one starts." />
-          <Toggle checked={c.clearRange} onChange={(v) => set({ clearRange: v })} label="Replace keys in each copy's range" hint="Remove other keyframes between a copy's first and last key first. Your selected keyframes are never touched." />
-        </Section>
-      ) : null}
-
-      {live && !integrate ? (
-        <Section title="Bounce" aside={<span class="pill">Live</span>}>
-          <Toggle checked={c.bounce.enabled} onChange={(v) => set({ bounce: { ...c.bounce, enabled: v } })} label="Bounce after each repetition" hint="An inertial wobble when the animation ends, driven by its final speed." />
-          {c.bounce.enabled ? (
-            <>
-              <Field label="Amount">
-                <Slider label="Bounce amount" value={c.bounce.amount} min={0} max={100} onChange={(v) => set({ bounce: { ...c.bounce, amount: v } })} />
-              </Field>
-              <Field label="Frequency">
-                <Slider label="Bounce frequency" value={c.bounce.frequency} min={0} max={100} onChange={(v) => set({ bounce: { ...c.bounce, frequency: v } })} />
-              </Field>
-              <Field label="Resistance">
-                <Slider label="Bounce resistance" value={c.bounce.resistance} min={0} max={100} onChange={(v) => set({ bounce: { ...c.bounce, resistance: v } })} />
-              </Field>
-              <Note>Bounce needs speed at the end of the animation: ease-in to a stop gives no bounce.</Note>
-            </>
-          ) : null}
-        </Section>
-      ) : null}
-      {integrate ? <Note>Integrate adds up the animation over time, so animate a pulse (for example 0 → 360 → 0): each marker then advances the value by the pulse's area.</Note> : null}
+        {!live ? (
+          <>
+            <Toggle checked={c.truncate} onChange={(v) => set({ truncate: v })} label="Stop at the next marker" hint="When markers are closer than the animation, each copy ends where the next one starts." />
+            <Toggle checked={c.clearRange} onChange={(v) => set({ clearRange: v })} label="Replace keys in each copy's range" hint="Remove other keyframes between a copy's first and last key first. Your selected keyframes are never touched." />
+          </>
+        ) : null}
+        {live && !integrate ? (
+          <>
+            <Toggle
+              checked={c.bounce.enabled}
+              onChange={(v) => set({ bounce: { ...c.bounce, enabled: v } })}
+              label="Bounce after each repetition"
+              hint="An inertial wobble when the animation ends, driven by its final speed: an ease that stops dead gives no bounce."
+            />
+            {c.bounce.enabled ? (
+              <>
+                <Field label="Amount">
+                  <Slider label="Bounce amount" value={c.bounce.amount} min={0} max={100} onChange={(v) => set({ bounce: { ...c.bounce, amount: v } })} />
+                </Field>
+                <Field label="Frequency">
+                  <Slider label="Bounce frequency" value={c.bounce.frequency} min={0} max={100} onChange={(v) => set({ bounce: { ...c.bounce, frequency: v } })} />
+                </Field>
+                <Field label="Resistance">
+                  <Slider label="Bounce resistance" value={c.bounce.resistance} min={0} max={100} onChange={(v) => set({ bounce: { ...c.bounce, resistance: v } })} />
+                </Field>
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </More>
     </Page>
   );
 }

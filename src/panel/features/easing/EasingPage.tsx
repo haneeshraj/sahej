@@ -2,7 +2,7 @@ import { useEffect } from 'preact/hooks';
 import type { Bezier } from '../../../core/stagger.ts';
 import { easeToCubic, speedAt } from '../../../core/ease.ts';
 import type { EaseRead, EaseSides } from '../../../shared/api/easing.ts';
-import { Page, Section, Field, ContextLine, Note } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, HelpTip, More, Note } from '../../ui/Layout.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Slider } from '../../ui/Slider.tsx';
 import { NumberField } from '../../ui/NumberField.tsx';
@@ -10,8 +10,9 @@ import { Toggle } from '../../ui/Toggle.tsx';
 import { Button, IconButton } from '../../ui/Button.tsx';
 import { BezierEditor } from '../../ui/BezierEditor.tsx';
 import { context } from '../../state/context.ts';
+import { changedCount } from '../../state/feature-state.ts';
 import { running } from '../../app/actions.ts';
-import { cssCurve, easeClipboard, easingConfig, influenceCurve, lastRead, type EaseTab, type EasingConfig } from './config.ts';
+import { cssCurve, easeClipboard, EASING_DEFAULTS, easingConfig, influenceCurve, lastRead, type EaseTab, type EasingConfig } from './config.ts';
 import { applyEase, argsFor, copyEase, pasteEase, readEase, stepKeys } from './actions.ts';
 import { EaseLibrary } from './Library.tsx';
 
@@ -54,6 +55,19 @@ function speedCurve(c: EasingConfig, read: EaseRead | null): Bezier | null {
   return !c.speedIn && !c.speedOut ? influenceCurve(c) : null;
 }
 
+/**
+ * Slider range for speeds: about three times the segment's average speed, rounded to 1, 2 or 5
+ * x 10^n, and never less than the current values. The field beside it takes any value.
+ */
+function speedRange(c: EasingConfig, read: EaseRead | null): { min: number; max: number; step: number; precision: number } {
+  const avg = read && read.ok && read.segment && read.duration > 0 ? Math.abs(read.distance) / read.duration : 0;
+  const top = Math.max(avg * 3, Math.abs(c.speedOut) * 1.25, Math.abs(c.speedIn) * 1.25, 10);
+  const p = Math.pow(10, Math.floor(Math.log10(top)));
+  const max = [1, 2, 5, 10].map((m) => m * p).find((v) => v >= top - 1e-9) || 10 * p;
+  const step = Math.min(1, Math.pow(10, Math.floor(Math.log10(max / 1000))));
+  return { min: c.speedOut < 0 || c.speedIn < 0 ? -max : 0, max, step, precision: Math.max(0, Math.min(2, -Math.round(Math.log10(step)))) };
+}
+
 const fmt = (v: number) => String(Math.round(v * 1000) / 1000);
 
 export function EasingPage({ initial }: { initial?: EaseTab }) {
@@ -73,6 +87,7 @@ export function EasingPage({ initial }: { initial?: EaseTab }) {
 
   const curve = c.tab === 'influence' ? influenceCurve(c) : c.tab === 'speed' ? speedCurve(c, read) : c.curve;
   const units = read?.units || 'units/s';
+  const range = speedRange(c, read);
   const contextText = !ctx.hasComp
     ? 'Open a composition.'
     : read && read.ok
@@ -130,26 +145,7 @@ export function EasingPage({ initial }: { initial?: EaseTab }) {
     >
       <ContextLine ok={!!read?.ok}>{contextText}</ContextLine>
 
-      {c.tab === 'curve' ? (
-        <>
-          <BezierEditor label="Ease curve" value={c.curve} onChange={(b) => set({ curve: b })} yMin={-0.6} yMax={1.6} xLabel="time" yLabel="value" />
-          <div class="bz-fields">
-            {(['x1', 'y1', 'x2', 'y2'] as const).map((k) => (
-              <NumberField
-                key={k}
-                value={c.curve[k]}
-                onChange={(v) => set({ curve: { ...c.curve, [k]: v } })}
-                min={k[0] === 'x' ? 0 : -2}
-                max={k[0] === 'x' ? 1 : 3}
-                step={0.01}
-                precision={3}
-                label={k}
-                unit={k}
-              />
-            ))}
-          </div>
-        </>
-      ) : null}
+      {c.tab === 'curve' ? <BezierEditor label="Ease curve" value={c.curve} onChange={(b) => set({ curve: b })} yMin={-0.6} yMax={1.6} xLabel="time" yLabel="value" /> : null}
 
       {c.tab === 'influence' ? (
         <Section>
@@ -178,26 +174,24 @@ export function EasingPage({ initial }: { initial?: EaseTab }) {
             />
           </Field>
           <Toggle checked={c.linkInfluence} onChange={(v) => set({ linkInfluence: v })} label="Same on both sides" />
-          <Toggle checked={c.keepSpeed} onChange={(v) => set({ keepSpeed: v })} label="Keep each key's speed" hint="Off: speed becomes 0, a classic ease that comes to rest. On: only the influence changes." />
         </Section>
       ) : null}
 
       {c.tab === 'speed' ? (
         <Section>
           {curve ? <SpeedGraph c={curve} /> : <Note>Select two keyframes to see these speeds as a curve.</Note>}
-          <Field label="Out speed" hint={`Speed leaving the first key, in ${units}.`}>
-            <NumberField value={c.speedOut} onChange={(v) => set({ speedOut: v })} min={-1e6} max={1e6} step={1} precision={2} unit={units} />
+          <Field label="Out speed" hint={`Speed leaving the first key, in ${units}. The same numbers suit keys of a similar distance; Curve fits any distance.`}>
+            <Slider label="Out speed" value={c.speedOut} onChange={(v) => set({ speedOut: v })} min={range.min} max={range.max} step={range.step} precision={range.precision} unit={units} inputMin={-1e6} inputMax={1e6} />
           </Field>
-          <Field label="Out influence">
-            <NumberField value={c.influenceOut} onChange={(v) => set({ influenceOut: v })} min={0.1} max={100} step={0.5} precision={1} unit="%" />
+          <Field label="Out influence" hint="How far the out speed reaches into the segment.">
+            <Slider label="Out influence" value={c.influenceOut} onChange={(v) => set({ influenceOut: v })} min={0.1} max={100} step={0.1} precision={1} unit="%" />
           </Field>
           <Field label="In speed" hint={`Speed arriving at the last key, in ${units}.`}>
-            <NumberField value={c.speedIn} onChange={(v) => set({ speedIn: v })} min={-1e6} max={1e6} step={1} precision={2} unit={units} />
+            <Slider label="In speed" value={c.speedIn} onChange={(v) => set({ speedIn: v })} min={range.min} max={range.max} step={range.step} precision={range.precision} unit={units} inputMin={-1e6} inputMax={1e6} />
           </Field>
-          <Field label="In influence">
-            <NumberField value={c.influenceIn} onChange={(v) => set({ influenceIn: v })} min={0.1} max={100} step={0.5} precision={1} unit="%" />
+          <Field label="In influence" hint="How far the in speed reaches back into the segment.">
+            <Slider label="In influence" value={c.influenceIn} onChange={(v) => set({ influenceIn: v })} min={0.1} max={100} step={0.1} precision={1} unit="%" />
           </Field>
-          <Note>Speed is in the property's own units, so the same numbers suit keys of a similar distance. Use Curve to fit any distance.</Note>
         </Section>
       ) : null}
 
@@ -207,7 +201,7 @@ export function EasingPage({ initial }: { initial?: EaseTab }) {
             <EasePreview c={curve} />
           </Field>
         ) : null}
-        <Field label="Apply to" hint="Both: the segments between the selected keys (one key: its in and out). In / Out: that side of every selected key.">
+        <Field label="Apply to" hint="Segments: between the selected keys (one key: its in and out). Ease in / Ease out: that side of every selected key.">
           <Segmented<EaseSides>
             label="Apply to"
             value={c.sides}
@@ -219,6 +213,32 @@ export function EasingPage({ initial }: { initial?: EaseTab }) {
             ]}
           />
         </Field>
+        {read?.ok && read.values.curve === null && read.segment ? <Note kind="warning">The selected segment holds or does not change value, so it has no curve to show.</Note> : null}
+      </Section>
+
+      <More id="easing" changed={changedCount(c, EASING_DEFAULTS, c.tab === 'influence' ? ['pasteMode', 'keepSpeed'] : ['pasteMode'])}>
+        {c.tab === 'curve' ? (
+          <Field label="Curve values" stacked hint={cssCurve(c.curve)}>
+            <div class="bz-fields">
+              {(['x1', 'y1', 'x2', 'y2'] as const).map((k) => (
+                <NumberField
+                  key={k}
+                  value={c.curve[k]}
+                  onChange={(v) => set({ curve: { ...c.curve, [k]: v } })}
+                  min={k[0] === 'x' ? 0 : -2}
+                  max={k[0] === 'x' ? 1 : 3}
+                  step={0.01}
+                  precision={3}
+                  label={k}
+                  unit={k}
+                />
+              ))}
+            </div>
+          </Field>
+        ) : null}
+        {c.tab === 'influence' ? (
+          <Toggle checked={c.keepSpeed} onChange={(v) => set({ keepSpeed: v })} label="Keep each key's speed" hint="Off: speed becomes 0, a classic ease that comes to rest. On: only the influence changes." />
+        ) : null}
         <Field label="Paste as" hint="What Paste Ease writes. Curve adapts to each segment's distance and duration; the others paste raw values.">
           <Segmented
             label="Paste as"
@@ -232,13 +252,11 @@ export function EasingPage({ initial }: { initial?: EaseTab }) {
             ]}
           />
         </Field>
-        {read?.ok && read.values.curve === null && read.segment ? <Note kind="warning">The selected segment holds or does not change value, so it has no curve to show.</Note> : null}
-        {c.tab === 'curve' ? <p class="mono-line">{cssCurve(c.curve)}</p> : null}
-      </Section>
+      </More>
 
-      <Section title="Library" collapsible>
+      <More id="easing-library" label="Ease library">
         <EaseLibrary />
-      </Section>
+      </More>
     </Page>
   );
 }
@@ -258,7 +276,10 @@ export function EaseSpeedPage() {
 export function EaseLibraryPage() {
   return (
     <Page title="Ease Library" icon="library">
-      <Note>Click a curve to apply it to the selected keyframes. Right-click to edit, rename or delete your own.</Note>
+      <ContextLine>
+        Click a curve to apply it to the selected keyframes.
+        <HelpTip text="Right-click one of your own curves to edit, rename or delete it." />
+      </ContextLine>
       <EaseLibrary />
     </Page>
   );

@@ -1,14 +1,19 @@
 /** Organize pages: sort the project, batch rename and trash effects or expressions. */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { validRegExp } from '../../../core/rename.ts';
-import { Page, Section, Field, Note, ContextLine } from '../../ui/Layout.tsx';
+import { Page, Section, Field, Note, ContextLine, HelpTip, More } from '../../ui/Layout.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Toggle, Check } from '../../ui/Toggle.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { PresetBar } from '../../ui/PresetBar.tsx';
 import { running } from '../../app/actions.ts';
 import { context } from '../../state/context.ts';
-import { normalizeRename, normalizeSort, renameConfig, renamePresets, RENAME_TAGS, SORT_KINDS, sortConfig, sortPresets, trashConfig, type RenameConfig } from './config.ts';
+import { changedCount } from '../../state/feature-state.ts';
+import { isExpanded, setExpanded } from '../../state/settings.ts';
+import { normalizeRename, normalizeSort, RENAME_DEFAULTS, renameConfig, renamePresets, RENAME_TAGS, SORT_DEFAULTS, SORT_KINDS, sortConfig, sortPresets, trashConfig, type RenameConfig } from './config.ts';
+
+/** Tags shown before "more": the ones most patterns use. */
+const COMMON_TAGS = ['[name]', '[index]', '[index:2]', '[text]', '[comp]', '[upper]'];
 import { previewRename, runRename, runSort, runTrash } from './actions.ts';
 
 function TextField({ value, onInput, label, placeholder, mono }: { value: string; onInput: (v: string) => void; label: string; placeholder?: string; mono?: boolean }) {
@@ -30,6 +35,8 @@ export function SortPage() {
   const c = sortConfig.value;
   const set = (patch: Partial<typeof c>) => (sortConfig.value = { ...c, ...patch });
   const busy = running.value === 'project.sort' || running.value === 'project.sort.preview';
+  // Folded: each folder name, the scope and the exceptions.
+  const changed = SORT_KINDS.filter((k) => c.folders[k.key] !== SORT_DEFAULTS.folders[k.key]).length + changedCount(c, SORT_DEFAULTS, ['selectedFolder', 'ignore']);
   return (
     <Page
       title="Sort Project"
@@ -46,23 +53,28 @@ export function SortPage() {
       }
     >
       <PresetBar store={sortPresets} value={c} onLoad={(p) => (sortConfig.value = normalizeSort(p))} noun="folder layout" />
-      <Section title="Folders" aside={<span class="muted">“/” makes subfolders</span>}>
-        {SORT_KINDS.map((k) => (
-          <Field key={k.key} label={k.label} hint={k.hint + (k.key === 'old' ? '' : ' Leave empty to leave them where they are.')}>
-            <TextField value={c.folders[k.key]} label={k.label + ' folder'} placeholder="(leave in place)" onInput={(v) => set({ folders: { ...c.folders, [k.key]: v } })} />
-          </Field>
-        ))}
-      </Section>
-      <Section title="Options">
+      <ContextLine>
+        {c.selectedFolder ? 'Sorts the folder selected in the Project panel.' : 'Puts every item of the project in a folder for its kind.'}
+        <HelpTip text="Sahaj's own palette composition stays where it is." />
+      </ContextLine>
+      <Section>
         <Toggle checked={c.labels} onChange={(labels) => set({ labels })} label="Label items by kind" hint="Moved items and new folders get After Effects' default label color for their kind." />
-        <Toggle checked={c.selectedFolder} onChange={(selectedFolder) => set({ selectedFolder })} label="Only inside the selected folder" hint="Sorts the folder selected in the Project panel instead of the whole project." />
         <Toggle checked={c.removeEmpty} onChange={(removeEmpty) => set({ removeEmpty })} label="Delete emptied folders" hint="Otherwise folders the sort leaves empty move into the Old folder." />
         <Toggle checked={c.removeUnused} onChange={(removeUnused) => set({ removeUnused })} label="Delete unused footage" hint="Footage no composition uses. Preview first: you can undo it, but only right away." />
+      </Section>
+      <More id="project.sort" label="Folders and exceptions" changed={changed}>
+        <Section title="Folders" aside={<span class="muted">“/” makes subfolders</span>}>
+          {SORT_KINDS.map((k) => (
+            <Field key={k.key} label={k.label} hint={k.hint + (k.key === 'old' ? '' : ' Leave empty to leave them where they are.')}>
+              <TextField value={c.folders[k.key]} label={k.label + ' folder'} placeholder="(leave in place)" onInput={(v) => set({ folders: { ...c.folders, [k.key]: v } })} />
+            </Field>
+          ))}
+        </Section>
+        <Toggle checked={c.selectedFolder} onChange={(selectedFolder) => set({ selectedFolder })} label="Only inside the selected folder" hint="Sorts the folder selected in the Project panel instead of the whole project." />
         <Field label="Leave alone" hint="Names to skip, separated by commas; * matches anything (render*, _ref). A skipped folder keeps everything inside it." stacked>
           <TextField value={c.ignore} label="Names to leave alone" placeholder="render*, _ref" onInput={(ignore) => set({ ignore })} />
         </Field>
-      </Section>
-      <Note>Sahaj's own palette composition stays where it is.</Note>
+      </More>
     </Page>
   );
 }
@@ -130,6 +142,7 @@ export function RenamePage() {
     });
   };
   const ready = c.target === 'items' || ctx.selectedLayers > 0;
+  const allTags = isExpanded('rename-tags');
   return (
     <Page
       title="Rename"
@@ -168,7 +181,7 @@ export function RenamePage() {
       {c.mode === 'pattern' ? (
         <>
           <PresetBar store={renamePresets} value={c} onLoad={(p) => (renameConfig.value = normalizeRename({ ...p, target: c.target, fixExpressions: c.fixExpressions }))} noun="pattern" compare={(a, b) => a.pattern === b.pattern} />
-          <Field label="Pattern" stacked>
+          <Field label="Pattern" stacked hint="Click a tag to insert it. Index modifiers combine: [index:3=0<] pads to 3 digits, starts at 0 and counts down; # numbers in timeline order.">
             <input
               ref={input}
               class="text-input text-mono"
@@ -179,13 +192,15 @@ export function RenamePage() {
             />
           </Field>
           <div class="chip-row" role="group" aria-label="Insert a tag">
-            {RENAME_TAGS.map((t) => (
+            {RENAME_TAGS.filter((t) => allTags || COMMON_TAGS.indexOf(t.tag) >= 0).map((t) => (
               <button key={t.tag} type="button" class="chip chip-mono" data-tip={t.tip} onClick={() => insert(t.tag)}>
                 {t.tag}
               </button>
             ))}
+            <button type="button" class="chip chip-more" aria-expanded={allTags} onClick={() => setExpanded('rename-tags', !allTags)}>
+              {allTags ? 'Fewer' : `+${RENAME_TAGS.length - COMMON_TAGS.length} more`}
+            </button>
           </div>
-          <Note>Modifiers combine: [index:3=0&lt;] pads to 3 digits, starts at 0 and counts down.</Note>
         </>
       ) : (
         <>
@@ -202,13 +217,15 @@ export function RenamePage() {
           {badRegex ? <Note kind="warning">That is not a valid regular expression yet.</Note> : null}
         </>
       )}
-      <Toggle
-        checked={c.fixExpressions}
-        onChange={(fixExpressions) => set({ fixExpressions })}
-        label="Update expressions"
-        hint="Expressions that name a renamed layer, composition or footage item follow the new name."
-      />
       {badRegex ? null : <RenamePreview c={c} />}
+      <More id="project.rename" changed={changedCount(c, RENAME_DEFAULTS, ['fixExpressions'])}>
+        <Toggle
+          checked={c.fixExpressions}
+          onChange={(fixExpressions) => set({ fixExpressions })}
+          label="Update expressions"
+          hint="Expressions that name a renamed layer, composition or footage item follow the new name."
+        />
+      </More>
     </Page>
   );
 }
@@ -232,6 +249,7 @@ export function TrashPage() {
     >
       <ContextLine ok={ctx.selectedLayers > 0}>
         {ctx.selectedLayers ? `From ${ctx.selectedLayers} selected layer${ctx.selectedLayers === 1 ? '' : 's'}.` : 'Select the layers to clean up.'}
+        <HelpTip text="Sahaj counts first and asks before removing anything. One undo brings it all back." />
       </ContextLine>
       <Field label="Effects" stacked>
         <Segmented
@@ -258,7 +276,6 @@ export function TrashPage() {
         />
       </Field>
       <Toggle checked={c.bake} onChange={(bake) => set({ bake })} disabled={c.expressions === 'none'} label="Keep the current values" hint="Each property keeps the value its expression shows now, instead of going back to the value underneath." />
-      <Note>Sahaj counts first and asks before removing anything. One undo brings it all back.</Note>
     </Page>
   );
 }

@@ -40,6 +40,7 @@ export const easingTools: ToolDef[] = [
   },
   {
     id: 'easing.linear',
+    more: true,
     category: 'easing',
     section: 'Apply',
     title: 'Linear',
@@ -51,6 +52,7 @@ export const easingTools: ToolDef[] = [
   },
   {
     id: 'easing.hold',
+    more: true,
     category: 'easing',
     section: 'Apply',
     title: 'Hold',
@@ -71,6 +73,7 @@ export const easingTools: ToolDef[] = [
   },
   {
     id: 'easing.influence',
+    more: true,
     category: 'easing',
     section: 'Curves',
     title: 'Influence',
@@ -91,6 +94,7 @@ export const easingTools: ToolDef[] = [
   },
   {
     id: 'easing.library',
+    more: true,
     category: 'easing',
     section: 'Curves',
     title: 'Ease Library',
@@ -122,6 +126,7 @@ export const easingTools: ToolDef[] = [
   },
   {
     id: 'easing.prev',
+    more: true,
     category: 'easing',
     section: 'Keyframes',
     title: 'Previous Keys',
@@ -132,6 +137,7 @@ export const easingTools: ToolDef[] = [
   },
   {
     id: 'easing.next',
+    more: true,
     category: 'easing',
     section: 'Keyframes',
     title: 'Next Keys',

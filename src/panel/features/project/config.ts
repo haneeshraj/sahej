@@ -205,8 +205,10 @@ export interface CropConfig {
   extents: boolean;
 }
 
+export const CROP_DEFAULTS: CropConfig = { padding: 0, even: true, extents: true };
+
 export const cropConfig = featureState<CropConfig>('project.crop', (s) => {
-  const c = mergeDefaults<CropConfig>({ padding: 0, even: true, extents: true }, s);
+  const c = mergeDefaults<CropConfig>(CROP_DEFAULTS, s);
   c.padding = num(c.padding, 0, 10000, true);
   c.even = !!c.even;
   c.extents = !!c.extents;
@@ -219,8 +221,10 @@ export interface DecomposeConfig {
   removeComp: boolean;
 }
 
+export const DECOMPOSE_DEFAULTS: DecomposeConfig = { scope: 'layer', effects: true, removeComp: false };
+
 export const decomposeConfig = featureState<DecomposeConfig>('project.decompose', (s) => {
-  const c = mergeDefaults<DecomposeConfig>({ scope: 'layer', effects: true, removeComp: false }, s);
+  const c = mergeDefaults<DecomposeConfig>(DECOMPOSE_DEFAULTS, s);
   c.scope = oneOf(c.scope, ['layer', 'all'] as const, 'layer');
   c.effects = !!c.effects;
   c.removeComp = !!c.removeComp;
@@ -235,8 +239,10 @@ export interface CopyConfig {
   open: boolean;
 }
 
+export const COPY_DEFAULTS: CopyConfig = { prefix: '', suffix: '_copy', folder: '', fixExpressions: true, open: true };
+
 export const copyConfig = featureState<CopyConfig>('project.copy', (s) => {
-  const c = mergeDefaults<CopyConfig>({ prefix: '', suffix: '_copy', folder: '', fixExpressions: true, open: true }, s);
+  const c = mergeDefaults<CopyConfig>(COPY_DEFAULTS, s);
   c.prefix = str(c.prefix, '', 60);
   c.suffix = str(c.suffix, '_copy', 60);
   c.folder = str(c.folder, '', 200);

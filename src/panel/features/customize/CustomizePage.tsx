@@ -152,7 +152,7 @@ function WorkspaceTab() {
             ]}
           />
         </Field>
-        <Toggle checked={s.tooltips} onChange={(v) => updateSettings({ tooltips: v })} label="Show tooltips" />
+        <Toggle checked={s.tooltips} onChange={(v) => updateSettings({ tooltips: v })} label="Show tooltips" hint="Hover help on buttons and settings. The info marks always explain themselves." />
         <Toggle
           checked={s.confirmDestructive}
           onChange={(v) => updateSettings({ confirmDestructive: v })}
@@ -160,8 +160,7 @@ function WorkspaceTab() {
           hint="Trash, and Sort or Decompose when they are set to delete project items, ask first."
         />
       </Section>
-      <Section title="Backup">
-        <Note>One file with your settings, favorites, script list and presets: move it to another computer or keep it safe.</Note>
+      <Section title="Backup" help="One file with your settings, favorites, script list and presets: move it to another computer or keep it safe.">
         <ButtonRow>
           <Button icon="export" onClick={exportBackup}>
             Export…
@@ -191,37 +190,37 @@ function FavoritesTab() {
     .map((t) => ({ value: t.id, label: t.title, icon: t.icon, group: categoryById(t.category)?.title }));
   return (
     <>
-      <Note>Favorites fill the Favorites tab and Sahaj Mini, in this order.</Note>
-      <ReorderList
-        items={favs}
-        keyOf={(t) => t.id}
-        label="Favorites"
-        empty="No favorites yet. Add tools below, or click the star on any tool."
-        onMove={(from, to) => updateSettings({ favorites: [...moveItem(favs.map((t) => t.id), from, to), ...unknown] })}
-        render={(t) => (
-          <>
-            <Icon name={t.icon} />
-            <span class="list-label">
-              {t.title}
-              <span class="list-sub"> · {categoryById(t.category)?.title}</span>
-            </span>
-            <span class="list-actions">
-              <IconButton size="sm" icon="close" label="Remove from Favorites" onClick={() => toggleFavorite(t.id)} />
-            </span>
-          </>
-        )}
-      />
-      {addOptions.length ? (
-        <Select label="Add a tool to Favorites" value="" placeholder="Add a tool…" options={addOptions} onChange={(id) => updateSettings({ favorites: [...s.favorites, id] })} />
-      ) : null}
-      <Section title="Sahaj Mini">
+      <Section title="Favorites" help="Favorites fill the Favorites tab and Sahaj Mini, in this order. Drag to reorder.">
+        <ReorderList
+          items={favs}
+          keyOf={(t) => t.id}
+          label="Favorites"
+          empty="No favorites yet. Add tools below, or click the star on any tool."
+          onMove={(from, to) => updateSettings({ favorites: [...moveItem(favs.map((t) => t.id), from, to), ...unknown] })}
+          render={(t) => (
+            <>
+              <Icon name={t.icon} />
+              <span class="list-label">
+                {t.title}
+                <span class="list-sub"> · {categoryById(t.category)?.title}</span>
+              </span>
+              <span class="list-actions">
+                <IconButton size="sm" icon="close" label="Remove from Favorites" onClick={() => toggleFavorite(t.id)} />
+              </span>
+            </>
+          )}
+        />
+        {addOptions.length ? (
+          <Select label="Add a tool to Favorites" value="" placeholder="Add a tool…" options={addOptions} onChange={(id) => updateSettings({ favorites: [...s.favorites, id] })} />
+        ) : null}
+      </Section>
+      <Section title="Sahaj Mini" help="Also under Window › Extensions › Sahaj Mini. Dock it as a slim bar beside the timeline: it lays itself out horizontally or vertically to fit.">
         <Toggle checked={s.mini.labels} onChange={(v) => updateSettings({ mini: { ...s.mini, labels: v } })} label="Show tool names in Sahaj Mini" />
         <ButtonRow>
           <Button icon="favorites" onClick={() => openExtension(MINI_PANEL_ID)} disabled={!inCep} tip={inCep ? undefined : 'Available inside After Effects'}>
             Open Sahaj Mini
           </Button>
         </ButtonRow>
-        <Note>Also under Window › Extensions › Sahaj Mini. Dock it as a slim bar beside the timeline: it lays itself out horizontally or vertically to fit.</Note>
       </Section>
     </>
   );
@@ -384,26 +383,27 @@ function ScriptsTab() {
   }, [s.scripts]);
   return (
     <>
-      <Note>Add your own .jsx or .jsxbin scripts. Each one becomes a tool: run it here, find it in search, or add it to Favorites and Sahaj Mini.</Note>
-      <ReorderList
-        items={s.scripts}
-        keyOf={(x) => x.id}
-        label="Scripts"
-        empty="No scripts yet."
-        onMove={(from, to) => updateSettings({ scripts: moveItem(s.scripts, from, to) })}
-        render={(x) => <ScriptRow script={x} missing={!!missing[x.id]} />}
-      />
-      <ButtonRow>
-        <Button
-          icon="plus"
-          onClick={() => {
-            const added = addScriptFromDisk();
-            if (added) notify('success', `Added ${added.name}.`);
-          }}
-        >
-          Add script…
-        </Button>
-      </ButtonRow>
+      <Section title="Your scripts" help="Add your own .jsx or .jsxbin scripts. Each one becomes a tool: run it here, find it in search, or add it to Favorites and Sahaj Mini.">
+        <ReorderList
+          items={s.scripts}
+          keyOf={(x) => x.id}
+          label="Scripts"
+          empty="No scripts yet."
+          onMove={(from, to) => updateSettings({ scripts: moveItem(s.scripts, from, to) })}
+          render={(x) => <ScriptRow script={x} missing={!!missing[x.id]} />}
+        />
+        <ButtonRow>
+          <Button
+            icon="plus"
+            onClick={() => {
+              const added = addScriptFromDisk();
+              if (added) notify('success', `Added ${added.name}.`);
+            }}
+          >
+            Add script…
+          </Button>
+        </ButtonRow>
+      </Section>
       <Note kind="warning">Scripts run inside After Effects with full access to your project and files. Only add scripts you trust.</Note>
     </>
   );

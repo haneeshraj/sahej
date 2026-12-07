@@ -1,7 +1,8 @@
 /** Color tool pages: harmonies, extract, replace, adjust and switch palette. */
 import { useState } from 'preact/hooks';
 import { adjustHsb, harmony, HARMONIES, hexToRgb, rgbToHex } from '../../../core/color.ts';
-import { Page, Section, Field, Note, ContextLine } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, HelpTip, More } from '../../ui/Layout.tsx';
+import { changedCount } from '../../state/feature-state.ts';
 import { Slider } from '../../ui/Slider.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Button, IconButton } from '../../ui/Button.tsx';
@@ -10,7 +11,7 @@ import { modsFrom } from '../../app/tools.ts';
 import { context } from '../../state/context.ts';
 import { notify } from '../../state/toasts.ts';
 import {
-  adjustConfig, COUNTED_HARMONIES, extractConfig, harmonyConfig, hostPalette, paletteState, replaceConfig, startPalette, switchConfig,
+  adjustConfig, COLOR_SETTINGS_DEFAULTS, colorSettings, COUNTED_HARMONIES, extractConfig, REPLACE_DEFAULTS, harmonyConfig, hostPalette, paletteState, replaceConfig, startPalette, switchConfig,
 } from './config.ts';
 import { addSwatches, adjustPalette, applyColor, extractColors, runAdjust, runReplace, runSwitch, scheduleSync } from './actions.ts';
 import { ColorWell, PaletteStrip, ScopePicker, SwatchPicker, TargetPicker } from './parts.tsx';
@@ -81,7 +82,7 @@ export function HarmonyPage() {
         <ColorWell value={c.base} onChange={(base) => set({ base })} label="Base color" />
         <SwatchPicker swatches={paletteState.value.swatches} value={c.base} onPick={(base) => set({ base })} label="Start from a palette color" />
       </Section>
-      <Section title="Rule">
+      <Section title="Rule" help="Hues turn in OKLCH, so the colors keep an even lightness instead of jumping like a plain color wheel.">
         <div class="chip-row" role="group" aria-label="Harmony rule">
           {HARMONIES.map((h) => (
             <button key={h.id} type="button" class={'chip' + (c.kind === h.id ? ' is-on' : '')} aria-pressed={c.kind === h.id} onClick={() => set({ kind: h.id })}>
@@ -95,7 +96,6 @@ export function HarmonyPage() {
           </Field>
         ) : null}
       </Section>
-      <Note>Hues turn in OKLCH, so the colors keep an even lightness instead of jumping like a plain color wheel.</Note>
     </Page>
   );
 }
@@ -116,7 +116,10 @@ export function ExtractPage() {
         </Button>
       }
     >
-      <ContextLine ok={ctx.hasComp}>{ctx.hasComp ? 'Reads ' + scope + '.' : 'Open a composition.'}</ContextLine>
+      <ContextLine ok={ctx.hasComp}>
+        {ctx.hasComp ? 'Reads ' + scope + '.' : 'Open a composition.'}
+        <HelpTip text="Fills, strokes, text, solids and color effects are read where the playhead is. Hidden fills and switched-off effects are skipped." />
+      </ContextLine>
       <Field label="Merge alike" hint="Colors closer than this count as one. 0 keeps every distinct value.">
         <Slider label="Merge alike" value={c.tolerance} min={0} max={30} step={1} unit="%" onChange={(tolerance) => (extractConfig.value = { tolerance })} />
       </Field>
@@ -147,9 +150,7 @@ export function ExtractPage() {
             </Button>
           </div>
         </Section>
-      ) : (
-        <Note>Fills, strokes, text, solids and color effects are read where the playhead is. Hidden fills and switched-off effects are skipped.</Note>
-      )}
+      ) : null}
     </Page>
   );
 }
@@ -173,7 +174,7 @@ export function ReplacePage() {
         </Button>
       }
     >
-      <Section title="Find">
+      <Section title="Find" help="Changes fills, strokes, text, solids, color effects and every keyframe that matches. Linked colors follow their palette and are left alone.">
         <ColorWell value={c.from} onChange={(from) => set({ from })} label="Color to find" />
         <Button small icon="extract" onClick={pickFromSelection} tip="Use the first color of the selected layer or property">
           From the selection
@@ -186,15 +187,16 @@ export function ReplacePage() {
         <ColorWell value={c.to} onChange={(to) => set({ to })} label="Replacement color" />
         <SwatchPicker swatches={swatches} value={c.to} onPick={(to) => set({ to })} label="Palette colors" />
       </Section>
-      <Section title="Options">
-        <Field label="Tolerance" hint="0 = the exact color. About 2% is a just-visible difference.">
-          <Slider label="Tolerance" value={c.tolerance} min={0} max={30} step={0.5} precision={1} unit="%" onChange={(tolerance) => set({ tolerance })} />
-        </Field>
+      <Section>
         <Field label="Where" stacked>
           <ScopePicker value={c.scope} onChange={(scope) => set({ scope })} />
         </Field>
       </Section>
-      <Note>Changes fills, strokes, text, solids, color effects and every keyframe that matches. Linked colors follow their palette and are left alone.</Note>
+      <More id="color.replace" changed={changedCount(c, REPLACE_DEFAULTS, ['tolerance'])}>
+        <Field label="Tolerance" hint="0 = the exact color. About 2% is a just-visible difference.">
+          <Slider label="Tolerance" value={c.tolerance} min={0} max={30} step={0.5} precision={1} unit="%" onChange={(tolerance) => set({ tolerance })} />
+        </Field>
+      </More>
     </Page>
   );
 }
@@ -222,18 +224,17 @@ export function AdjustPage() {
         </>
       }
     >
-      <Field label="Hue">
-        <Slider label="Hue shift" value={c.hue} min={-180} max={180} unit="°" onChange={(hue) => set({ hue })} />
-      </Field>
-      <Field label="Saturation">
-        <Slider label="Saturation" value={c.saturation} min={-100} max={100} unit="%" onChange={(saturation) => set({ saturation })} />
-      </Field>
-      <Field label="Brightness">
-        <Slider label="Brightness" value={c.brightness} min={-100} max={100} unit="%" onChange={(brightness) => set({ brightness })} />
-      </Field>
-      <Field label="Apply to" stacked>
-        <TargetPicker />
-      </Field>
+      <Section title="Shift" help="Every keyframe is adjusted. Positive saturation and brightness move toward full; negative values scale down.">
+        <Field label="Hue">
+          <Slider label="Hue shift" value={c.hue} min={-180} max={180} unit="°" onChange={(hue) => set({ hue })} />
+        </Field>
+        <Field label="Saturation">
+          <Slider label="Saturation" value={c.saturation} min={-100} max={100} unit="%" onChange={(saturation) => set({ saturation })} />
+        </Field>
+        <Field label="Brightness">
+          <Slider label="Brightness" value={c.brightness} min={-100} max={100} unit="%" onChange={(brightness) => set({ brightness })} />
+        </Field>
+      </Section>
       {before.length ? (
         <Section title="Palette preview">
           <div class="before-after">
@@ -242,7 +243,11 @@ export function AdjustPage() {
           </div>
         </Section>
       ) : null}
-      <Note>Every keyframe is adjusted. Positive saturation and brightness move toward full; negative values scale down.</Note>
+      <More id="color.adjust" changed={changedCount(colorSettings.value, COLOR_SETTINGS_DEFAULTS, ['target'])}>
+        <Field label="Apply to" stacked>
+          <TargetPicker />
+        </Field>
+      </More>
     </Page>
   );
 }
@@ -262,7 +267,10 @@ export function SwitchPage() {
         </Button>
       }
     >
-      <ContextLine>Colors linked to other palettes move to this one:</ContextLine>
+      <ContextLine>
+        Colors linked to other palettes move to this one:
+        <HelpTip text="Try a scene in another palette in one click; Undo switches back." />
+      </ContextLine>
       <PaletteStrip colors={p.swatches.map((s) => s.color)} large />
       <Field label="Match by" stacked>
         <Segmented
@@ -287,7 +295,6 @@ export function SwitchPage() {
           onChange={(scope) => set({ scope })}
         />
       </Field>
-      <Note>Try a scene in another palette in one click; Undo switches back.</Note>
     </Page>
   );
 }

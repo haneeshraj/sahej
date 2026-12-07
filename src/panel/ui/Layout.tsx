@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { Icon } from './Icon.tsx';
 import type { IconName } from '../icons/icons.ts';
 import { back } from '../app/nav.ts';
+import { isExpanded, setExpanded } from '../state/settings.ts';
 
 interface PageProps {
   title: string;
@@ -43,9 +44,11 @@ interface SectionProps {
   collapsible?: boolean;
   defaultOpen?: boolean;
   aside?: ComponentChildren;
+  /** Explanation shown as a tooltip on an info mark beside the title, instead of text on the page. */
+  help?: string;
 }
 
-export function Section({ title, children, collapsible, defaultOpen = true, aside }: SectionProps) {
+export function Section({ title, children, collapsible, defaultOpen = true, aside, help }: SectionProps) {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <div class={'section' + (open ? '' : ' is-collapsed')}>
@@ -59,10 +62,48 @@ export function Section({ title, children, collapsible, defaultOpen = true, asid
           ) : (
             <span class="section-title">{title}</span>
           )}
+          {help ? <HelpTip text={help} /> : null}
           {aside ? <span class="section-aside">{aside}</span> : null}
         </div>
       ) : null}
       {open ? <div class="section-body">{children}</div> : null}
+    </div>
+  );
+}
+
+/** A small info mark whose tooltip carries an explanation, so the page itself stays quiet. */
+export function HelpTip({ text }: { text: string }) {
+  return (
+    <span class="help-tip" data-tip={text} data-tip-always tabIndex={0} role="note" aria-label={text}>
+      <Icon name="info" size={12} />
+    </span>
+  );
+}
+
+interface MoreProps {
+  /** Remembers whether the user opened it, per page ("stagger", "sort"...). */
+  id: string;
+  /** How many of the folded settings differ from their defaults, shown while it is closed. */
+  changed?: number;
+  label?: string;
+  children: ComponentChildren;
+}
+
+/**
+ * Secondary settings, folded away so a page opens with only its main choices. While folded it
+ * says how many of them differ from the defaults, so nothing applies unseen.
+ */
+export function More({ id, changed = 0, label = 'More options', children }: MoreProps) {
+  const key = 'more:' + id;
+  const open = isExpanded(key);
+  return (
+    <div class={'more' + (open ? ' is-open' : '')}>
+      <button type="button" class="more-toggle" aria-expanded={open} onClick={() => setExpanded(key, !open)}>
+        <Icon name="chevron-right" size={12} />
+        <span class="more-label">{label}</span>
+        {!open && changed ? <span class="more-badge">{changed} changed</span> : null}
+      </button>
+      {open ? <div class="more-body">{children}</div> : null}
     </div>
   );
 }

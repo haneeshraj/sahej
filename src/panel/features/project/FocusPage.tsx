@@ -1,6 +1,6 @@
 /** Focus Groups page: the composition's groups, focusing them, and acting on their layers. */
 import { useEffect } from 'preact/hooks';
-import { Page, Section, Note, ContextLine, EmptyState } from '../../ui/Layout.tsx';
+import { Page, Section, ContextLine, EmptyState, HelpTip } from '../../ui/Layout.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Button, IconButton } from '../../ui/Button.tsx';
 import { running } from '../../app/actions.ts';
@@ -68,6 +68,7 @@ export function FocusPage() {
     >
       <ContextLine ok={!session}>
         {session ? `Focused on ${focusedNames.join(', ') || 'a group'} in the ${MODE_LABEL[session.mode]}.` : `“${snap.comp.name}”: ${plural(groups.length, 'group')}${selected ? `, ${plural(selected, 'selected layer')}` : ''}.`}
+        <HelpTip text="Focus remembers what it changed and Unfocus puts back exactly that, even after saving and reopening the project. Groups are stored in the project file." />
       </ContextLine>
       <Segmented label="Focus in" value={mode} options={MODES} onChange={(m) => (focusConfig.value = { ...focusConfig.value, mode: m })} />
       <Section title="Groups" aside={groups.length > 1 ? <span class="muted">Tick groups to act on them together</span> : null}>
@@ -124,7 +125,7 @@ export function FocusPage() {
           </Button>
         </div>
       </Section>
-      <Section title="Group layers">
+      <Section title="Group layers" help="With nothing ticked, these act on the groups of the selected layers (or on the only group).">
         <div class="icon-row" role="group" aria-label="Act on the group's layers">
           <IconButton icon="select" label="Select the group's layers (again: deselect)" disabled={busy || !groups.length} onClick={() => selectGroup()} />
           <IconButton icon="eye" label="Show or hide the group's layers" disabled={busy || !groups.length} onClick={() => toggleGroup('enabled')} />
@@ -133,9 +134,7 @@ export function FocusPage() {
           <IconButton icon="label" label="Give the group's layers the group color" disabled={busy || !groups.length} onClick={() => labelGroup()} />
           <IconButton icon="grab" label="Select the properties selected on one layer on every layer of the group" disabled={busy || !groups.length} onClick={() => grabGroup()} />
         </div>
-        <Note>With nothing ticked, these act on the groups of the selected layers (or on the only group).</Note>
       </Section>
-      <Note>Focus remembers what it changed and Unfocus puts back exactly that, even after saving and reopening the project. Groups are stored in the project file.</Note>
     </Page>
   );
 }

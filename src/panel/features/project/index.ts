@@ -38,6 +38,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'project.reverse',
+    more: true,
     category: 'project',
     section: 'Organize',
     title: 'Reverse Order',
@@ -48,6 +49,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'project.grab',
+    more: true,
     category: 'project',
     section: 'Organize',
     title: 'Grab',
@@ -152,6 +154,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'timeline.stepBack',
+    more: true,
     category: 'project',
     section: 'Timeline',
     title: 'Step Back',
@@ -164,6 +167,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'timeline.stepForward',
+    more: true,
     category: 'project',
     section: 'Timeline',
     title: 'Step Forward',
@@ -220,6 +224,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.remove',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Drop from Group',
@@ -230,6 +235,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.viewer',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Focus Viewer',
@@ -240,6 +246,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.timeline',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Focus Timeline',
@@ -250,6 +257,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.both',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Focus Both',
@@ -260,6 +268,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.select',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Select Group',
@@ -270,6 +279,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.visibility',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Group Visibility',
@@ -280,6 +290,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.lock',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Lock Group',
@@ -290,6 +301,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.shy',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Shy Group',
@@ -300,6 +312,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.grab',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Grab Group',
@@ -310,6 +323,7 @@ export const projectTools: ToolDef[] = [
   },
   {
     id: 'focus.label',
+    more: true,
     category: 'project',
     section: 'Focus',
     title: 'Label Group',

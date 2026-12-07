@@ -12,7 +12,7 @@
     "build": "node tools/build.mjs",
     "build:dev": "node tools/build.mjs --dev",
     "install:dev": "node tools/build.mjs --dev --install",
-    "check": "tsc -p tsconfig.json && tsc -p tsconfig.host.json",
+    "check": "tsc -p tsconfig.json && tsc -p tsconfig.host.json && tsc -p tsconfig.test.json",
     "test": "node --test --experimental-strip-types \"tests/unit/**/*.test.ts\"",
     "test:ae": "node tests/ae/run.mjs",
     "preview": "node tools/preview.mjs",
@@ -23,6 +23,7 @@
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "@types/node": "^24.19.4",
     "acorn": "^8.19.0",
     "esbuild": "^0.28.2",
     "types-for-adobe": "^7.2.6",

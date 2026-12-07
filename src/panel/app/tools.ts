@@ -36,6 +36,11 @@ export interface ToolDef {
   hints?: string[];
   /** Extra words for search. */
   keywords?: string;
+  /**
+   * A secondary tool: on its category board it waits behind the section's "N more" tile until
+   * opened, so a board shows its main tools first. Search, Favorites and Customize list it as usual.
+   */
+  more?: boolean;
   /** An on/off option shown as a tile: clicking flips it, and the tile shows its state. */
   toggle?: { on: () => boolean; set: (on: boolean) => void };
 }

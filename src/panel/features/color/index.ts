@@ -88,6 +88,7 @@ export const colorTools: ToolDef[] = [
   },
   {
     id: 'color.link',
+    more: true,
     category: 'color',
     section: 'Apply',
     title: 'Link',
@@ -98,6 +99,7 @@ export const colorTools: ToolDef[] = [
   },
   {
     id: 'color.unlink',
+    more: true,
     category: 'color',
     section: 'Apply',
     title: 'Unlink',
@@ -120,6 +122,7 @@ export const colorTools: ToolDef[] = [
   },
   {
     id: 'color.select',
+    more: true,
     category: 'color',
     section: 'Apply',
     title: 'Select Linked',

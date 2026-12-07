@@ -1,5 +1,5 @@
 {
-  // Unit tests (node --test with type stripping) for the pure core.
+  // Unit tests (node --test with type stripping) for the pure core and the pure panel helpers.
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2022"],

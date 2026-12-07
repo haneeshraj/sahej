@@ -1,10 +1,11 @@
-import { Page, Section, Field, ContextLine, Note } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, HelpTip } from '../../ui/Layout.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Toggle } from '../../ui/Toggle.tsx';
 import { NumberField } from '../../ui/NumberField.tsx';
 import { IconButton } from '../../ui/Button.tsx';
 import { context } from '../../state/context.ts';
-import { alignConfig, distributeConfig } from './config.ts';
+import { DISTRIBUTE_DEFAULTS, alignConfig, distributeConfig } from './config.ts';
+import { changedCount } from '../../state/feature-state.ts';
 import { runAlign, runDistribute } from './actions.ts';
 import { MeasureOptions, PointGrid } from './parts.tsx';
 
@@ -111,6 +112,7 @@ export function DistributePage() {
             : c.mode === 'auto'
               ? 'Select three or more layers: the two outermost stay put.'
               : 'Select two or more layers.'}
+        <HelpTip text="Layers keep their order along the axis, from left to right or top to bottom." />
       </ContextLine>
       <Section>
         <Field label="Distribute">
@@ -130,6 +132,13 @@ export function DistributePage() {
             ]}
           />
         </Field>
+        {c.mode === 'manual' ? (
+          <Field label={c.measure === 'centers' ? 'Distance' : 'Gap'}>
+            <NumberField label="Spacing" value={c.spacing} onChange={(v) => set({ spacing: v })} min={-10000} max={10000} step={1} precision={1} unit="px" />
+          </Field>
+        ) : null}
+      </Section>
+      <MeasureOptions id="layout.distribute" changed={changedCount(c, DISTRIBUTE_DEFAULTS, ['measure'])}>
         <Field label="Measure" hint="Gaps: equal space between edges (layers of different sizes). Centers: equal distance between centers.">
           <Segmented
             label="Measure"
@@ -141,14 +150,7 @@ export function DistributePage() {
             ]}
           />
         </Field>
-        {c.mode === 'manual' ? (
-          <Field label={c.measure === 'centers' ? 'Distance' : 'Gap'}>
-            <NumberField label="Spacing" value={c.spacing} onChange={(v) => set({ spacing: v })} min={-10000} max={10000} step={1} precision={1} unit="px" />
-          </Field>
-        ) : null}
-        <Note>Layers keep their order along the axis, from left to right or top to bottom.</Note>
-      </Section>
-      <MeasureOptions />
+      </MeasureOptions>
     </Page>
   );
 }

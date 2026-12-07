@@ -1,5 +1,5 @@
 /** Composition pages: settings (and new compositions), crop, decompose and deep copy. */
-import { Page, Section, Field, Note, ContextLine } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, HelpTip, More } from '../../ui/Layout.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Toggle } from '../../ui/Toggle.tsx';
 import { Button, IconButton } from '../../ui/Button.tsx';
@@ -8,8 +8,9 @@ import { Select } from '../../ui/Select.tsx';
 import { PresetBar } from '../../ui/PresetBar.tsx';
 import { running } from '../../app/actions.ts';
 import { context } from '../../state/context.ts';
+import { changedCount } from '../../state/feature-state.ts';
 import { PointGrid } from '../layout/parts.tsx';
-import { compConfig, compPresets, copyConfig, cropConfig, decomposeConfig, normalizeComp, type CompConfig } from './config.ts';
+import { COMP_DEFAULTS, compConfig, compPresets, COPY_DEFAULTS, copyConfig, CROP_DEFAULTS, cropConfig, DECOMPOSE_DEFAULTS, decomposeConfig, normalizeComp, type CompConfig } from './config.ts';
 import { applyComp, runCopy, runCrop, runDecompose, takeActiveComp } from './actions.ts';
 
 const plural = (n: number, one: string, many = one + 's') => n + ' ' + (n === 1 ? one : many);
@@ -54,7 +55,6 @@ export function CompositionPage() {
   const aspect = String(Math.round(c.pixelAspect * 100) / 100);
   const aspectOptions = ASPECTS.some((a) => a.value === aspect) ? ASPECTS : [{ value: aspect, label: 'Custom (' + aspect + ')' }, ...ASPECTS];
   const busy = running.value === 'comp.settings' || running.value === 'comp.new';
-  const resized = ctx.hasComp && (ctx.width !== c.width || ctx.height !== c.height);
   return (
     <Page
       title="Composition"
@@ -78,9 +78,6 @@ export function CompositionPage() {
           <IconButton icon={c.lockRatio ? 'link' : 'unlink'} size="sm" active={c.lockRatio} label={c.lockRatio ? 'Unlock the aspect ratio' : 'Lock the aspect ratio'} onClick={() => set({ lockRatio: !c.lockRatio })} />
           <NumberField label="Height" value={c.height} min={4} max={30000} unit="px" onChange={setHeight} wide />
         </div>
-        <Field label="Pixels">
-          <Select label="Pixel aspect ratio" value={aspect} options={aspectOptions} onChange={(v) => set({ pixelAspect: parseFloat(v) })} />
-        </Field>
         <Field label="Frame rate">
           <Select label="Frame rate" value={rate} options={rateOptions} onChange={(v) => set({ frameRate: rateValue(v) })} />
         </Field>
@@ -88,15 +85,17 @@ export function CompositionPage() {
           <NumberField label="Duration" value={c.duration} min={0.04} max={10800} step={1} precision={2} unit="s" onChange={(duration) => set({ duration })} wide />
         </Field>
       </Section>
-      <Section title="When the size changes">
-        <div class="anchor-row">
+      <More id="comp.settings" changed={changedCount(c, COMP_DEFAULTS, ['pixelAspect', 'anchor', 'name'])}>
+        <Field label="Pixels">
+          <Select label="Pixel aspect ratio" value={aspect} options={aspectOptions} onChange={(v) => set({ pixelAspect: parseFloat(v) })} />
+        </Field>
+        <Field label="Resize from" stacked hint="When the size changes, layers keep their place relative to this point of the frame, like the canvas size in Photoshop.">
           <PointGrid value={c.anchor} onPick={(fx, fy) => set({ anchor: [fx, fy] })} label="Grow or shrink from" />
-          <Note>{resized ? 'Layers keep their place relative to this point of the frame, like Crop and the canvas size in Photoshop.' : 'Layers keep their place relative to this point of the frame.'}</Note>
-        </div>
-      </Section>
-      <Field label="New name" hint="For New. Empty: its size (1920x1080)." stacked>
-        <input class="text-input" value={c.name} aria-label="Name for a new composition" placeholder="(automatic)" onInput={(e) => set({ name: (e.target as HTMLInputElement).value })} />
-      </Field>
+        </Field>
+        <Field label="New name" hint="For New. Empty: its size (1920x1080)." stacked>
+          <input class="text-input" value={c.name} aria-label="Name for a new composition" placeholder="(automatic)" onInput={(e) => set({ name: (e.target as HTMLInputElement).value })} />
+        </Field>
+      </More>
     </Page>
   );
 }
@@ -115,13 +114,17 @@ export function CropPage() {
         </Button>
       }
     >
-      <ContextLine ok={ctx.selectedLayers > 0}>{ctx.selectedLayers ? `Fits “${ctx.name}” around ${plural(ctx.selectedLayers, 'selected layer')}.` : 'Select the layers to crop around.'}</ContextLine>
+      <ContextLine ok={ctx.selectedLayers > 0}>
+        {ctx.selectedLayers ? `Fits “${ctx.name}” around ${plural(ctx.selectedLayers, 'selected layer')}.` : 'Select the layers to crop around.'}
+        <HelpTip text="Every layer keeps its place in the picture. Where this composition is used as a precomp, the cropped frame shows from then on." />
+      </ContextLine>
       <Field label="Padding" hint="Space kept around the layers.">
         <NumberField label="Padding" value={c.padding} min={0} max={10000} unit="px" onChange={(padding) => set({ padding })} />
       </Field>
-      <Toggle checked={c.even} onChange={(even) => set({ even })} label="Even width and height" hint="Many video encoders need sizes divisible by 2." />
-      <Toggle checked={c.extents} onChange={(extents) => set({ extents })} label="Include strokes" hint="Measure shape and text layers with their strokes." />
-      <Note>Every layer keeps its place in the picture. Where this composition is used as a precomp, the cropped frame shows from then on.</Note>
+      <More id="comp.crop" changed={changedCount(c, CROP_DEFAULTS, ['even', 'extents'])}>
+        <Toggle checked={c.even} onChange={(even) => set({ even })} label="Even width and height" hint="Many video encoders need sizes divisible by 2." />
+        <Toggle checked={c.extents} onChange={(extents) => set({ extents })} label="Include strokes" hint="Measure shape and text layers with their strokes." />
+      </More>
     </Page>
   );
 }
@@ -140,7 +143,10 @@ export function DecomposePage() {
         </Button>
       }
     >
-      <ContextLine ok={ctx.selectedLayers > 0}>{ctx.selectedLayers ? 'Releases the layers of the selected precomps.' : 'Select a precomp layer.'}</ContextLine>
+      <ContextLine ok={ctx.selectedLayers > 0}>
+        {ctx.selectedLayers ? 'Releases the layers of the selected precomps.' : 'Select a precomp layer.'}
+        <HelpTip text="A null takes the precomp layer's place and transform; the released layers hang from it, keep their timing and parenting, and fade with its opacity. Time-remapped or stretched precomps are left as they are." />
+      </ContextLine>
       <Field label="Where" stacked>
         <Segmented
           label="Which precomp layers"
@@ -152,9 +158,10 @@ export function DecomposePage() {
           ]}
         />
       </Field>
-      <Toggle checked={c.effects} onChange={(effects) => set({ effects })} label="Copy its effects" hint="Each released layer gets the precomp layer's effects." />
-      <Toggle checked={c.removeComp} onChange={(removeComp) => set({ removeComp })} label="Delete the precomp when unused" hint="Removes the composition from the project once nothing uses it." />
-      <Note>A null takes the precomp layer's place and transform; the released layers hang from it, keep their timing and parenting, and fade with its opacity. Time-remapped or stretched precomps are left as they are.</Note>
+      <More id="comp.decompose" changed={changedCount(c, DECOMPOSE_DEFAULTS, ['effects', 'removeComp'])}>
+        <Toggle checked={c.effects} onChange={(effects) => set({ effects })} label="Copy its effects" hint="Each released layer gets the precomp layer's effects." />
+        <Toggle checked={c.removeComp} onChange={(removeComp) => set({ removeComp })} label="Delete the precomp when unused" hint="Removes the composition from the project once nothing uses it." />
+      </More>
     </Page>
   );
 }
@@ -170,7 +177,7 @@ export function CopyCompPage() {
       icon="copy-comp"
       footer={
         <>
-          <Button icon="swap" busy={running.value === 'comp.copy.swap'} disabled={busy || !ctx.selectedLayers} onClick={() => runCopy(true)} tip="Copy the selected precomps and put the copies in their place">
+          <Button icon="swap" busy={running.value === 'comp.copy.swap'} disabled={busy || !ctx.selectedLayers} onClick={() => runCopy(true)} tip="Give the selected precomp layers their own copies, so changing them no longer changes the original">
             Swap in copies
           </Button>
           <Button variant="primary" icon="copy-comp" block busy={running.value === 'comp.copy'} disabled={busy} onClick={() => runCopy(false)}>
@@ -179,21 +186,24 @@ export function CopyCompPage() {
         </>
       }
     >
-      <ContextLine ok={ctx.hasComp}>{ctx.hasComp ? 'Copy: the compositions selected in the Project panel, or “' + ctx.name + '”, with every precomp inside.' : 'Open a composition or select some in the Project panel.'}</ContextLine>
-      <Note>Swap in copies: the selected precomp layers each get their own copy, so changing them no longer changes the original.</Note>
-      <Section title="Names">
+      <ContextLine ok={ctx.hasComp}>
+        {ctx.hasComp ? 'Copies the compositions selected in the Project panel, or “' + ctx.name + '”, with every precomp inside.' : 'Open a composition or select some in the Project panel.'}
+        <HelpTip text="Footage is shared, not duplicated. A precomp used several times is copied once." />
+      </ContextLine>
+      <Field label="Names" stacked>
         <div class="affix-row">
           <input class="text-input" value={c.prefix} aria-label="Prefix" placeholder="prefix" onInput={(e) => set({ prefix: (e.target as HTMLInputElement).value })} />
           <span class="affix-name">Name</span>
           <input class="text-input" value={c.suffix} aria-label="Suffix" placeholder="suffix" onInput={(e) => set({ suffix: (e.target as HTMLInputElement).value })} />
         </div>
+      </Field>
+      <More id="comp.copy" changed={changedCount(c, COPY_DEFAULTS, ['folder', 'fixExpressions', 'open'])}>
         <Field label="Folder" hint="Where the copies go; “/” makes subfolders. Empty: next to the originals." stacked>
           <input class="text-input" value={c.folder} aria-label="Folder for the copies" placeholder="(next to the originals)" onInput={(e) => set({ folder: (e.target as HTMLInputElement).value })} />
         </Field>
-      </Section>
-      <Toggle checked={c.fixExpressions} onChange={(fixExpressions) => set({ fixExpressions })} label="Point expressions at the copies" hint="comp(“…”) references inside the copies name the copied compositions." />
-      <Toggle checked={c.open} onChange={(open) => set({ open })} label="Open the copy" />
-      <Note>Footage is shared, not duplicated. A precomp used several times is copied once.</Note>
+        <Toggle checked={c.fixExpressions} onChange={(fixExpressions) => set({ fixExpressions })} label="Point expressions at the copies" hint="comp(“…”) references inside the copies name the copied compositions." />
+        <Toggle checked={c.open} onChange={(open) => set({ open })} label="Open the copy" />
+      </More>
     </Page>
   );
 }

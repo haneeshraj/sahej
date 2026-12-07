@@ -42,6 +42,8 @@ export interface Settings {
   homepage: string;
   scripts: UserScript[];
   mini: { labels: boolean };
+  /** Folded areas the user opened: a page's "More options", a board section's extra tools. */
+  expanded: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   homepage: 'last',
   scripts: [],
   mini: { labels: false },
+  expanded: [],
 };
 
 const FILE = 'settings';
@@ -94,6 +97,7 @@ export function normalize(raw: Partial<Settings> | null | undefined): Settings {
       }))
     : [];
   s.mini = { labels: !!(s.mini && s.mini.labels) };
+  s.expanded = strings(s.expanded, []);
   return s;
 }
 
@@ -129,6 +133,16 @@ export function updateSettings(patch: Partial<Settings>): void {
 
 export function isFavorite(id: string): boolean {
   return settings.value.favorites.indexOf(id) >= 0;
+}
+
+/** Whether the user opened a folded area (see Settings.expanded). */
+export function isExpanded(id: string): boolean {
+  return settings.value.expanded.indexOf(id) >= 0;
+}
+
+export function setExpanded(id: string, open: boolean): void {
+  const rest = settings.value.expanded.filter((x) => x !== id);
+  updateSettings({ expanded: open ? [...rest, id] : rest });
 }
 
 export function toggleFavorite(id: string): void {

@@ -18,8 +18,10 @@ export interface LayoutOptions {
   keys: KeyMode;
 }
 
+export const LAYOUT_OPTIONS_DEFAULTS: LayoutOptions = { extents: true, masks: false, ignoreTextAnimators: false, keys: 'cti' };
+
 export const layoutOptions = featureState<LayoutOptions>('layout.options', (s) => {
-  const c = mergeDefaults<LayoutOptions>({ extents: true, masks: false, ignoreTextAnimators: false, keys: 'cti' }, s);
+  const c = mergeDefaults<LayoutOptions>(LAYOUT_OPTIONS_DEFAULTS, s);
   c.keys = oneOf(c.keys, ['cti', 'all'] as const, 'cti');
   return c;
 });
@@ -36,8 +38,10 @@ export interface DistributeConfig {
   spacing: number;
 }
 
+export const DISTRIBUTE_DEFAULTS: DistributeConfig = { mode: 'auto', measure: 'gaps', spacing: 20 };
+
 export const distributeConfig = featureState<DistributeConfig>('layout.distribute', (s) => {
-  const c = mergeDefaults<DistributeConfig>({ mode: 'auto', measure: 'gaps', spacing: 20 }, s);
+  const c = mergeDefaults<DistributeConfig>(DISTRIBUTE_DEFAULTS, s);
   c.mode = oneOf(c.mode, ['auto', 'manual'] as const, 'auto');
   c.measure = oneOf(c.measure, ['gaps', 'centers'] as const, 'gaps');
   c.spacing = num(c.spacing, -10000, 10000);
@@ -110,8 +114,10 @@ export interface AnchorConfig {
   masks: boolean;
 }
 
+export const ANCHOR_DEFAULTS: AnchorConfig = { to: 'each', point: [0.5, 0.5], rotationLock: true, masks: false };
+
 export const anchorConfig = featureState<AnchorConfig>('layout.anchor', (s) => {
-  const c = mergeDefaults<AnchorConfig>({ to: 'each', point: [0.5, 0.5], rotationLock: true, masks: false }, s);
+  const c = mergeDefaults<AnchorConfig>(ANCHOR_DEFAULTS, s);
   c.to = oneOf(c.to, ['each', 'selection', 'average', 'first', 'last'] as const, 'each');
   if (!Array.isArray(c.point) || c.point.length !== 2) c.point = [0.5, 0.5];
   c.point = [num(c.point[0], 0, 1), num(c.point[1], 0, 1)];
@@ -129,6 +135,9 @@ export interface GridsConfig {
 
 export const GRID_COLORS = ['#ff9933', '#ff4d6d', '#ffd166', '#06d6a0', '#4cc9f0', '#ffffff'];
 
+/** How grids look unless a preset or the user says otherwise. */
+export const GRID_LOOK_DEFAULTS = { color: GRID_COLORS[0], opacity: 70, width: 2 };
+
 function normalizeSpec(s: unknown): GridSpec | null {
   if (!s || typeof s !== 'object') return null;
   const g = s as Partial<GridSpec>;
@@ -138,7 +147,7 @@ function normalizeSpec(s: unknown): GridSpec | null {
 }
 
 export function normalizeGrids(s: unknown): GridsConfig {
-  const c = mergeDefaults<GridsConfig>({ grids: [spec('thirds')], color: GRID_COLORS[0], opacity: 70, width: 2 }, s);
+  const c = mergeDefaults<GridsConfig>({ grids: [spec('thirds')], ...GRID_LOOK_DEFAULTS }, s);
   const list = Array.isArray(c.grids) ? c.grids.map(normalizeSpec).filter((g): g is GridSpec => !!g) : [];
   const seen = new Set<GridKind>();
   c.grids = list.filter((g) => (seen.has(g.kind) ? false : (seen.add(g.kind), true)));
@@ -157,7 +166,7 @@ export const gridsConfig = featureState<GridsConfig & { live: boolean }>('layout
   live: !(s && typeof s === 'object' && (s as { live?: unknown }).live === false),
 }));
 
-const grid = (grids: GridSpec[], patch: Partial<GridsConfig> = {}): GridsConfig => ({ grids, color: GRID_COLORS[0], opacity: 70, width: 2, ...patch });
+const grid = (grids: GridSpec[], patch: Partial<GridsConfig> = {}): GridsConfig => ({ grids, ...GRID_LOOK_DEFAULTS, ...patch });
 
 export const gridPresets = presetStore<GridsConfig>(
   'grids',

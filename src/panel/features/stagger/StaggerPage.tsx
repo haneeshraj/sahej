@@ -1,6 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import type { StaggerArgs, StaggerMethod } from '../../../shared/api/stagger.ts';
-import { Page, Section, Field, ContextLine, Note } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, More } from '../../ui/Layout.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Select } from '../../ui/Select.tsx';
 import { Toggle } from '../../ui/Toggle.tsx';
@@ -9,8 +9,9 @@ import { Button, IconButton } from '../../ui/Button.tsx';
 import { BezierEditor } from '../../ui/BezierEditor.tsx';
 import { PresetBar } from '../../ui/PresetBar.tsx';
 import { context } from '../../state/context.ts';
+import { changedCount } from '../../state/feature-state.ts';
 import { run, running } from '../../app/actions.ts';
-import { CURVES, recipeOf, staggerConfig, staggerPresets } from './config.ts';
+import { CURVES, recipeOf, STAGGER_DEFAULTS, staggerConfig, staggerPresets } from './config.ts';
 import { StaggerPreview } from './Preview.tsx';
 
 export function applyStagger(c: StaggerArgs) {
@@ -42,6 +43,10 @@ export function StaggerPage({ initial }: { initial?: StaggerMethod }) {
   const count = keys ? ctx.selectedKeys : ctx.selectedLayers;
   const ready = ctx.hasComp && count >= 2;
   const busy = running.value === 'stagger';
+  // Settings folded under More options, counted when they differ from the defaults.
+  const folded: (keyof StaggerArgs)[] = ['order', 'align', 'groupSize', 'randomize'];
+  if (keys) folded.push('keyUnit');
+  if (!graph) folded.push('direction');
   const curveId = CURVES.find((k) => sameCurve(k.curve, c.curve))?.id || 'custom';
 
   const contextText = !ctx.hasComp
@@ -99,33 +104,24 @@ export function StaggerPage({ initial }: { initial?: StaggerMethod }) {
             ]}
           />
         </Field>
-        {keys ? (
-          <Field label="Move by" hint="What moves as one block. Auto: by layer when keys are on several layers, by property on one layer, by key on one property.">
-            <Select
-              label="Move keyframes by"
-              value={c.keyUnit}
-              onChange={(v) => set({ keyUnit: v })}
-              options={[
-                { value: 'auto', label: 'Auto' },
-                { value: 'layer', label: 'Layer', hint: 'all its selected keys' },
-                { value: 'property', label: 'Property' },
-                { value: 'key', label: 'Each key' },
-              ]}
-            />
-          </Field>
-        ) : null}
-        <Field label="Order" hint="Which item goes first: the top of the timeline, the bottom, or the order you selected them in.">
-          <Segmented
-            label="Order"
-            value={c.order}
-            onChange={(v) => set({ order: v })}
-            options={[
-              { value: 'top', label: 'Top', tip: 'Top of the timeline first' },
-              { value: 'bottom', label: 'Bottom', tip: 'Bottom of the timeline first' },
-              { value: 'selection', label: 'Picked', tip: 'The order you selected them in' },
-            ]}
-          />
-        </Field>
+        {graph ? null : (
+          <>
+            <Field label="Mode" hint="In-points: each item starts an interval after the previous one starts. Out-points: each starts when the previous one ends, minus the overlap.">
+              <Segmented
+                label="Mode"
+                value={c.mode}
+                onChange={(v) => set({ mode: v })}
+                options={[
+                  { value: 'in', label: 'In-points', tip: 'Start to start' },
+                  { value: 'out', label: 'Out-points', tip: 'End to start (a chain)' },
+                ]}
+              />
+            </Field>
+            <Field label={c.mode === 'out' ? 'Overlap' : 'Interval'} hint={c.mode === 'out' ? 'How much each item overlaps the end of the previous one.' : 'Time between the starts of consecutive items (or groups).'}>
+              <TimeField frames={c.intervalFrames} onChange={(f) => set({ intervalFrames: f })} min={0} max={10000} label={c.mode === 'out' ? 'Overlap' : 'Interval'} allowFractional />
+            </Field>
+          </>
+        )}
       </Section>
 
       {graph ? (
@@ -166,22 +162,37 @@ export function StaggerPage({ initial }: { initial?: StaggerMethod }) {
             </Field>
           ) : null}
         </Section>
-      ) : (
-        <Section title="Timing">
-          <Field label="Mode" hint="In-points: each item starts an interval after the previous one starts. Out-points: each starts when the previous one ends, minus the overlap.">
-            <Segmented
-              label="Mode"
-              value={c.mode}
-              onChange={(v) => set({ mode: v })}
+      ) : null}
+
+      <More id="stagger" changed={changedCount(c, STAGGER_DEFAULTS, folded)}>
+        {keys ? (
+          <Field label="Move by" hint="What moves as one block. Auto: by layer when keys are on several layers, by property on one layer, by key on one property. Keyframes keep their spacing inside a block.">
+            <Select
+              label="Move keyframes by"
+              value={c.keyUnit}
+              onChange={(v) => set({ keyUnit: v })}
               options={[
-                { value: 'in', label: 'In-points', tip: 'Start to start' },
-                { value: 'out', label: 'Out-points', tip: 'End to start (a chain)' },
+                { value: 'auto', label: 'Auto' },
+                { value: 'layer', label: 'Layer', hint: 'all its selected keys' },
+                { value: 'property', label: 'Property' },
+                { value: 'key', label: 'Each key' },
               ]}
             />
           </Field>
-          <Field label={c.mode === 'out' ? 'Overlap' : 'Interval'} hint={c.mode === 'out' ? 'How much each item overlaps the end of the previous one.' : 'Time between the starts of consecutive items (or groups).'}>
-            <TimeField frames={c.intervalFrames} onChange={(f) => set({ intervalFrames: f })} min={0} max={10000} label={c.mode === 'out' ? 'Overlap' : 'Interval'} allowFractional />
-          </Field>
+        ) : null}
+        <Field label="Order" hint="Which item goes first: the top of the timeline, the bottom, or the order you selected them in.">
+          <Segmented
+            label="Order"
+            value={c.order}
+            onChange={(v) => set({ order: v })}
+            options={[
+              { value: 'top', label: 'Top', tip: 'Top of the timeline first' },
+              { value: 'bottom', label: 'Bottom', tip: 'Bottom of the timeline first' },
+              { value: 'selection', label: 'Picked', tip: 'The order you selected them in' },
+            ]}
+          />
+        </Field>
+        {graph ? null : (
           <Field label="Direction" hint="Forward: later items go later in time. Backward: they go earlier, ending at the first item.">
             <Segmented
               label="Direction"
@@ -193,10 +204,7 @@ export function StaggerPage({ initial }: { initial?: StaggerMethod }) {
               ]}
             />
           </Field>
-        </Section>
-      )}
-
-      <Section title="Start and groups">
+        )}
         <Field label="Start at" hint="First item: it stays where it is and the rest follow. Current time: the first item moves to the time indicator." disabled={workArea}>
           <Segmented
             label="Start at"
@@ -218,8 +226,7 @@ export function StaggerPage({ initial }: { initial?: StaggerMethod }) {
             <IconButton icon="dice" label="New random order" onClick={() => set({ seed: newSeed() })} />
           </Field>
         ) : null}
-        {keys && c.keyUnit !== 'key' ? <Note>Keyframes keep their spacing inside each block; only the blocks move.</Note> : null}
-      </Section>
+      </More>
     </Page>
   );
 }

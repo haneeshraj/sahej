@@ -1,10 +1,11 @@
-import { Page, Section, Field, ContextLine, Note } from '../../ui/Layout.tsx';
+import { Page, Section, Field, ContextLine, HelpTip } from '../../ui/Layout.tsx';
+import { changedCount } from '../../state/feature-state.ts';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Toggle } from '../../ui/Toggle.tsx';
 import { Button, IconButton } from '../../ui/Button.tsx';
 import { context } from '../../state/context.ts';
 import { running } from '../../app/actions.ts';
-import { anchorConfig, flipConfig, layoutOptions, type AnchorConfig } from './config.ts';
+import { ANCHOR_DEFAULTS, anchorConfig, flipConfig, layoutOptions, type AnchorConfig } from './config.ts';
 import { runAnchor, runFlip } from './actions.ts';
 import { MeasureOptions, PointGrid, pointLabel } from './parts.tsx';
 
@@ -36,6 +37,7 @@ export function AnchorPage() {
     >
       <ContextLine ok={ready}>
         {!ctx.hasComp ? 'Open a composition.' : ready ? `${ctx.selectedLayers} layer${ctx.selectedLayers === 1 ? '' : 's'}: the layers stay where they are on screen.` : need === 2 ? 'Select two or more layers.' : 'Select the layers whose anchor point should move.'}
+        <HelpTip text={MODE_NOTE[c.to]} />
       </ContextLine>
       <Section>
         <Field label="Anchor to">
@@ -63,7 +65,8 @@ export function AnchorPage() {
             }}
           />
         </Field>
-        <Note>{MODE_NOTE[c.to]}</Note>
+      </Section>
+      <MeasureOptions id="layout.anchor" keys={false} masks={false} changed={changedCount(c, ANCHOR_DEFAULTS, ['rotationLock', 'masks'])}>
         <Toggle
           checked={c.rotationLock}
           onChange={(v) => set({ rotationLock: v })}
@@ -71,8 +74,7 @@ export function AnchorPage() {
           hint="On: corners and edges are the layer’s own, turning with it. Off: they are the upright bounds of the rotated layer. The center is the same either way."
         />
         <Toggle checked={c.masks} onChange={(v) => set({ masks: v })} label="Include masks" hint="Find the bounds from what the layer’s masks show." />
-      </Section>
-      <MeasureOptions keys={false} masks={false} />
+      </MeasureOptions>
     </Page>
   );
 }
@@ -85,6 +87,9 @@ export function FlipPage() {
     <Page title="Flip" icon="flip-h">
       <ContextLine ok={ctx.hasComp && ctx.selectedLayers > 0}>
         {!ctx.hasComp ? 'Open a composition.' : ctx.selectedLayers ? `${ctx.selectedLayers} layer${ctx.selectedLayers === 1 ? '' : 's'} selected` : 'Select the layers to flip.'}
+        <HelpTip
+          text={`Flipping mirrors the whole animation: keyframed position, rotation and scale flip too, so a layer moving right moves left. Layers flip around the center of their${extents.masks ? ' masked' : ''} bounds.`}
+        />
       </ContextLine>
       <Section>
         <Field label="Flip">
@@ -95,10 +100,6 @@ export function FlipPage() {
           </div>
         </Field>
         <Toggle checked={c.group} onChange={(v) => (flipConfig.value = { group: v })} label="Flip as a group" hint="Two or more layers: mirror the whole selection around its center, swapping their places. Off: each layer flips in place." />
-        <Note>
-          Flipping mirrors the whole animation: keyframed position, rotation and scale flip too, so a layer moving right moves left. Layers flip around the center of their
-          {extents.masks ? ' masked' : ''} bounds.
-        </Note>
       </Section>
       <MeasureOptions keys={false} />
     </Page>

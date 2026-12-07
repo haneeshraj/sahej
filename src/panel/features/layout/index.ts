@@ -55,12 +55,12 @@ export const layoutTools: ToolDef[] = [
     page: AlignPage,
     keywords: 'align 3d depth group key object first last selection composition',
   },
-  alignTool('left', 'Align Left', 'align-left', 'min', null, 'left edge'),
+  { ...alignTool('left', 'Align Left', 'align-left', 'min', null, 'left edge'), more: true },
   alignTool('hcenter', 'Align Center', 'align-hcenter', 'center', null, 'horizontal center middle'),
-  alignTool('right', 'Align Right', 'align-right', 'max', null, 'right edge'),
-  alignTool('top', 'Align Top', 'align-top', null, 'min', 'top edge'),
+  { ...alignTool('right', 'Align Right', 'align-right', 'max', null, 'right edge'), more: true },
+  { ...alignTool('top', 'Align Top', 'align-top', null, 'min', 'top edge'), more: true },
   alignTool('vcenter', 'Align Middle', 'align-vcenter', null, 'center', 'vertical center middle'),
-  alignTool('bottom', 'Align Bottom', 'align-bottom', null, 'max', 'bottom edge'),
+  { ...alignTool('bottom', 'Align Bottom', 'align-bottom', null, 'max', 'bottom edge'), more: true },
   {
     id: 'layout.distribute.h',
     category: 'layout',
@@ -107,6 +107,7 @@ export const layoutTools: ToolDef[] = [
   },
   {
     id: 'layout.grids.remove',
+    more: true,
     category: 'layout',
     section: 'Arrange',
     title: 'Remove Grids',
@@ -138,6 +139,7 @@ export const layoutTools: ToolDef[] = [
   },
   {
     id: 'layout.anchor.average',
+    more: true,
     category: 'layout',
     section: 'Anchor',
     title: 'Average Anchor',
@@ -148,6 +150,7 @@ export const layoutTools: ToolDef[] = [
   },
   {
     id: 'layout.anchor.first',
+    more: true,
     category: 'layout',
     section: 'Anchor',
     title: 'Anchor to First',
@@ -158,6 +161,7 @@ export const layoutTools: ToolDef[] = [
   },
   {
     id: 'layout.anchor.last',
+    more: true,
     category: 'layout',
     section: 'Anchor',
     title: 'Anchor to Last',
@@ -166,8 +170,8 @@ export const layoutTools: ToolDef[] = [
     run: () => runAnchor({ to: 'last' }),
     keywords: 'anchor point last pivot match',
   },
-  anchorOption('masks', 'Include Masks', 'anchor-masks', 'On: the anchor tools find a layer’s bounds from what its masks show.', 'masks bounds'),
-  anchorOption('rotationLock', 'Rotation Lock', 'anchor-lock', 'On: anchor corners and edges are the layer’s own, turning with it. Off: the upright bounds of the rotated layer.', 'rotation lock rotated'),
+  { ...anchorOption('masks', 'Include Masks', 'anchor-masks', 'On: the anchor tools find a layer’s bounds from what its masks show.', 'masks bounds'), more: true },
+  { ...anchorOption('rotationLock', 'Rotation Lock', 'anchor-lock', 'On: anchor corners and edges are the layer’s own, turning with it. Off: the upright bounds of the rotated layer.', 'rotation lock rotated'), more: true },
   {
     id: 'layout.flip.h',
     category: 'layout',
@@ -194,6 +198,7 @@ export const layoutTools: ToolDef[] = [
   },
   {
     id: 'layout.flip.both',
+    more: true,
     category: 'layout',
     section: 'Transform',
     title: 'Flip Both',

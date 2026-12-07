@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { GRID_KINDS, gridInfo, gridPaths, svgPath, type GridKind, type GridSpec } from '../../../core/grids.ts';
-import { Page, Section, Field, Note } from '../../ui/Layout.tsx';
+import { Page, Section, Field, More } from '../../ui/Layout.tsx';
+import { changedCount } from '../../state/feature-state.ts';
 import { Slider } from '../../ui/Slider.tsx';
 import { NumberField } from '../../ui/NumberField.tsx';
 import { Toggle } from '../../ui/Toggle.tsx';
@@ -10,7 +11,7 @@ import { PresetBar } from '../../ui/PresetBar.tsx';
 import { context } from '../../state/context.ts';
 import { running } from '../../app/actions.ts';
 import { inCep } from '../../host/cep.ts';
-import { GRID_COLORS, gridPresets, gridsConfig, normalizeGrids, spec, type GridsConfig } from './config.ts';
+import { GRID_COLORS, GRID_LOOK_DEFAULTS, gridPresets, gridsConfig, normalizeGrids, spec, type GridsConfig } from './config.ts';
 import { pickColor, removeGrids, showGrids, updateGrids } from './actions.ts';
 
 /** Grid lines over a frame with the composition's shape. */
@@ -86,7 +87,7 @@ export function GridsPage() {
     >
       <PresetBar store={gridPresets} value={c} onLoad={(p) => set(normalizeGrids(p))} />
       <GridPreview grids={c.grids} w={ctx.width} h={ctx.height} color={c.color} opacity={c.opacity} />
-      <Section title="Grids" aside={<span class="muted">Ctrl-click to combine</span>}>
+      <Section title="Grids" help="Grids are a locked guide layer: they show in the viewer and never render." aside={<span class="muted">Ctrl-click to combine</span>}>
         <div class="grid-kinds" role="group" aria-label="Grids">
           {GRID_KINDS.map((k) => {
             const on = !!active(k.kind);
@@ -125,7 +126,7 @@ export function GridsPage() {
             );
           })}
       </Section>
-      <Section title="Look">
+      <More id="layout.grids" label="Look" changed={changedCount(c, GRID_LOOK_DEFAULTS as GridsConfig, ['color', 'opacity', 'width']) + (live ? 0 : 1)}>
         <Field label="Color">
           <div class="swatch-row" role="group" aria-label="Grid color">
             {GRID_COLORS.map((col) => (
@@ -159,8 +160,7 @@ export function GridsPage() {
           <Slider label="Line width" value={c.width} min={0.5} max={10} step={0.5} precision={1} unit="px" onChange={(v) => set({ width: v })} />
         </Field>
         <Toggle checked={live} onChange={(v) => set({ live: v })} label="Update as you edit" hint="Changes redraw the grids already in the composition (each redraw is one undo step)." />
-      </Section>
-      <Note>Grids are a locked guide layer: they show in the viewer and never render.</Note>
+      </More>
     </Page>
   );
 }

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { PaletteSwatch } from '../../../shared/api/color.ts';
-import { Page, Section, Field, Note, EmptyState, ContextLine } from '../../ui/Layout.tsx';
+import { Page, Section, Field, Note, EmptyState, ContextLine, More } from '../../ui/Layout.tsx';
+import { changedCount } from '../../state/feature-state.ts';
 import { Toggle } from '../../ui/Toggle.tsx';
 import { Button, IconButton } from '../../ui/Button.tsx';
 import { Menu, type MenuItem } from '../../ui/Popover.tsx';
 import { PresetBar } from '../../ui/PresetBar.tsx';
 import { prompt } from '../../ui/Dialog.tsx';
 import { context } from '../../state/context.ts';
-import { colorSettings, onPaletteLoad, paletteState, paletteStore, preparePaletteSave, projectPalettes, sameSwatches } from './config.ts';
+import { COLOR_SETTINGS_DEFAULTS, colorSettings, onPaletteLoad, paletteState, paletteStore, preparePaletteSave, projectPalettes, sameSwatches } from './config.ts';
 import {
   addSwatches, applySwatch, duplicatePalette, duplicateSwatch, exportAse, importAse, moveSwatch, nextColor, openProjectPalette, paletteFromSelection,
   pushToProject, refreshProjectPalettes, removeSwatch, runSelectLinked, scheduleSync, sortSwatches, updateSwatch, useProjectColors,
@@ -165,7 +166,7 @@ export function PalettePage() {
           </span>
         </Note>
       ) : null}
-      <Section title="Applying">
+      <More id="color.palette" label="Applying" changed={changedCount(s, COLOR_SETTINGS_DEFAULTS, ['link', 'target'])}>
         <Toggle
           checked={s.link}
           onChange={(link) => (colorSettings.value = { ...s, link })}
@@ -175,7 +176,7 @@ export function PalettePage() {
         <Field label="Apply to" stacked>
           <TargetPicker />
         </Field>
-      </Section>
+      </More>
       {others.length ? (
         <Section title="In this project" collapsible defaultOpen={false} aside={<span class="muted">{others.length}</span>}>
           {others.map((p) => (

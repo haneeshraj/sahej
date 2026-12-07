@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapName, nameMap, renameRefs } from '../../src/host/ae/expressions.ts';
+import { mapName, nameMap, renameRefs } from '../../src/core/expressions.ts';
 
 const layers = (pairs: [string, string][]) => {
   const m = nameMap();
