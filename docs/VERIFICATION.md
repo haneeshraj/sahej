@@ -11,7 +11,7 @@ What is checked, how to run it, and the latest results.
 | Build, with the ES3 parse and the scan for APIs ExtendScript lacks | `npm run build` | Pass |
 | Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 106 / 106 pass, 179 s |
 | Panel screenshots in headless Chrome with the simulated host | `npm run screenshots` and a development script | Every board and page reviewed, no page errors |
-| Release package: signed, verified, installed and removed | `npm run package -- --self-signed` | 1.1.0: signature verified; the download unzipped, installed and uninstalled against a scratch folder |
+| Release package: signed, verified, installed and removed | `npm run package -- --self-signed` | 1.2.0: signature verified; the download unzipped, installed and uninstalled against a scratch folder |
 
 The integration tests ran on the current host script, the 1.2 tools included.
 

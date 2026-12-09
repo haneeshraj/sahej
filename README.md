@@ -42,7 +42,7 @@ favorites bar (Sahaj Mini), and your own scripts as tools.
 
 ### The download (recommended)
 
-1. Download `Sahaj-1.1.0.zip` from [Releases](../../releases) and unzip the whole folder.
+1. Download `Sahaj-1.2.0.zip` from [Releases](../../releases) and unzip the whole folder.
 2. Close After Effects.
 3. Run the installer:
    - **Windows:** double-click **Install Sahaj.bat**. If Windows says it protected your PC, click
@@ -57,16 +57,16 @@ lets After Effects load extensions that do not come from Adobe Exchange (`Player
 <details>
 <summary><b>Other ways to install</b></summary>
 
-**With a ZXP installer.** Any ZXP installer can install `Sahaj-1.1.0.zxp`, for example the free
+**With a ZXP installer.** Any ZXP installer can install `Sahaj-1.2.0.zxp`, for example the free
 ZXP Installer from aescripts + aeplugins, or Adobe's Unified Plugin Installer Agent, which comes
 with the Creative Cloud app:
 
 ```bat
-"C:\Program Files\Common Files\Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe" /install Sahaj-1.1.0.zxp
+"C:\Program Files\Common Files\Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe" /install Sahaj-1.2.0.zxp
 ```
 
 ```sh
-"/Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/UnifiedPluginInstallerAgent/UnifiedPluginInstallerAgent.app/Contents/MacOS/UnifiedPluginInstallerAgent" --install Sahaj-1.1.0.zxp
+"/Library/Application Support/Adobe/Adobe Desktop Common/RemoteComponents/UPI/UnifiedPluginInstallerAgent/UnifiedPluginInstallerAgent.app/Contents/MacOS/UnifiedPluginInstallerAgent" --install Sahaj-1.2.0.zxp
 ```
 
 **By hand.** A `.zxp` is a zip file. Unzip it into a folder named `dev.sahaj.ae` in your
