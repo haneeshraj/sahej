@@ -55,7 +55,8 @@ Everything that can be computed without After Effects lives here as pure functio
 and timing, ease conversion (curve to speed and influence and back), marker motion plans and
 expressions, layout planning over boxes, matrices and bounds, guide grids as paths, color math
 (HSB, OKLCH, harmonies, perceptual distance), ASE files, rename patterns, rewriting expression
-references after a rename, and focus plans.
+references after a rename, focus plans, and the Vertex Nulls geometry, rig expression and bake
+plan.
 The host and the panel import the same code (the panel to preview, the host to apply), and the
 unit tests cover it. Anything the host imports must stay ES3-safe: plain loops, no ES5 array
 methods, no getters, no regex features ExtendScript lacks. `tsconfig.host.json` type-checks every

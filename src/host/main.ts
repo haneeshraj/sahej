@@ -19,6 +19,7 @@ import { registerProject } from './features/project.ts';
 import { registerComps } from './features/comps.ts';
 import { registerTimeline } from './features/timeline.ts';
 import { registerFocus } from './features/focus.ts';
+import { registerVertexNulls } from './features/vertex-nulls.ts';
 
 registerCore();
 registerMarkerMotion();
@@ -33,6 +34,7 @@ registerProject();
 registerComps();
 registerTimeline();
 registerFocus();
+registerVertexNulls();
 
 $.global.SahajHost = {
   version: __SAHAJ_VERSION__,

@@ -2,21 +2,18 @@
 
 What is checked, how to run it, and the latest results.
 
-## Latest results (2026-12-06)
+## Latest results (2026-12-09)
 
 | Check | Command | Result |
 |---|---|---|
 | Types: panel, host against ES3 + After Effects types, and the unit tests | `npm run check` | Pass |
-| Unit tests of the shared planning code and the panel's pure helpers | `npm test` | 38 / 38 pass |
+| Unit tests of the shared planning code and the panel's pure helpers | `npm test` | 43 / 43 pass |
 | Build, with the ES3 parse and the scan for APIs ExtendScript lacks | `npm run build` | Pass |
-| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 84 / 84 pass, 346 s (host unchanged since; see below) |
+| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 94 / 94 pass, 112 s |
 | Panel screenshots in headless Chrome with the simulated host | `npm run screenshots` and a development script | Every board and page reviewed, no page errors |
-| Release package: signed, verified, installed and removed | `npm run package -- --self-signed` | Signature verified; install and uninstall run against a scratch folder |
+| Release package: signed, verified, installed and removed | `npm run package -- --self-signed` | 1.0.0: signature verified; install and uninstall run against a scratch folder |
 
-The integration tests ran before the 1.0 interface work. That work changed the panel only, apart
-from moving the expression rewriting from `src/host/ae/expressions.ts` to `src/core`; the built
-host script has the same code lines as before the move (compared line by line), so the results
-stand.
+The integration tests ran on the current host script, Vertex Nulls included.
 
 ## Unit tests (`tests/unit`)
 
@@ -34,6 +31,10 @@ type-checks the tests too (`tsconfig.test.json`).
   ways and influence limits; marker motion plans, grown values and live expression detection.
 - **layout**: layer matrices against After Effects' transform order, bounds (including bezier
   extremes), align, distribute, and every guide grid staying inside the frame.
+- **vertex-nulls**: shape group matrices against bounds measured in After Effects (skew
+  included); the rig expression run in Node (no jump through nested groups, a moved null moves
+  its point, a deleted null leaves its point); null names read back from the expression; unique
+  names; and the frames a bake keeps.
 - **panel-state**: stored settings merged over defaults, the "N changed" count of a folded
   section, and which tools a board section folds away.
 
@@ -51,11 +52,13 @@ what After Effects ended up with; `tests/ae/expect.mjs` holds the expected resul
 | Project & Compositions | 16 | Sort, rename with expression updates, reverse, grab, trash, composition settings, crop, decompose, copy, work area, trim comp (to the work area and to layers, with time remapping), trim layers, step, focus groups |
 | Stagger | 12 | Layers by interval, from the bottom in groups, chained, from the playhead backwards, by graph, over the work area, in picked order, at random; keyframes across layers, per layer, and colliding |
 | Marker Motion | 10 | Copier at layer markers and with eases, Grow at composition markers and cut at the next marker, clearing a copy's range, live Copier, Grow, Integrate and replacing a live expression |
+| Vertex Nulls | 10 | A null per point with no jump, parented, timed and selected; nested groups with scale, rotation and skew (each null pulled far out becomes the corner of the shape's `sourceRectAtTime`); masks on a rotated 3D layer against `toWorld`; skipped shapes and errors; taken names and Sahaj's Rename; selecting one group; releasing a still, an animated (baked) and a keyframed rig, from one of its nulls, and keeping a null another layer is parented to |
 | Easing | 7 | Cubic curves on 1D, overshooting and spatial properties, influence, easing every key, linear and hold, stepping through keyframe sets |
 | Key Clean | 3 | Straight lines, a sine wave and hold keyframes |
 | Grids | 1 | Drawing and removing the guide layer |
 
-Layout, Color, Project, Stagger and Marker Motion each include an `errors` case (counted above):
+Layout, Color, Project, Stagger and Marker Motion each include an `errors` case, and Vertex Nulls a
+`skips` case (counted above):
 the error each tool reports for a missing selection, invalid settings or an item that is gone
 (Color also checks that a failed call leaves no palette composition behind).
 

@@ -47,6 +47,14 @@ function cornersAre(got, want, assert, label, eps = 0.02) {
   for (let i = 0; i < want.length; i++) assert.ok(closeVec(got[i], want[i], eps), `${label} corner ${i}: ${JSON.stringify(got[i])} != ${JSON.stringify(want[i])}`);
 }
 
+/** Path vertices, point by point. */
+function vertsAre(got, want, assert, label, eps = 0.01) {
+  assert.equal(got.length, want.length, label + ': point count ' + JSON.stringify(got));
+  for (let i = 0; i < want.length; i++) assert.ok(closeVec(got[i], want[i].slice(0, 2), eps), `${label}: point ${i + 1} at ${JSON.stringify(got[i])}, expected ${JSON.stringify(want[i])}`);
+}
+
+const DOT = ' \u00b7 ';
+
 const cx = (b) => (b.x0 + b.x1) / 2;
 const cy = (b) => (b.y0 + b.y1) / 2;
 const cornersBox = (c) => ({ x0: Math.min(...c.map((p) => p[0])), x1: Math.max(...c.map((p) => p[0])), y0: Math.min(...c.map((p) => p[1])), y1: Math.max(...c.map((p) => p[1])) });
@@ -813,5 +821,114 @@ export const EXPECT = {
     err(r.e8, assert, 'INVALID_ARGS');
     err(r.e9, assert, 'INVALID_ARGS');
     err(r.e10, assert, 'NOT_FOUND');
+  },
+  // ---- Vertex Nulls ----
+  'vn.basic'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.deepEqual([d.paths, d.nulls, d.count], [1, 4, 4]);
+    vertsAre(r.after, r.before, assert, 'no jump');
+    assert.deepEqual(
+      r.layers.map((l) => l.name),
+      [1, 2, 3, 4].map((k) => 'Blob' + DOT + 'Point ' + k).concat('Blob'),
+    );
+    r.layers.slice(0, 4).forEach((l, i) => {
+      assert.ok(l.isNull && l.parent === 'Blob' && l.selected && !l.threeD, JSON.stringify(l));
+      assert.ok(near(l.inPoint, 1) && near(l.outPoint, 8), 'in/out ' + JSON.stringify(l));
+      assert.ok(closeVec(l.pos, r.before[i], 1e-3), `null ${i + 1} at ${JSON.stringify(l.pos)}, its point at ${JSON.stringify(r.before[i])}`);
+      assert.ok(closeVec(l.anchor, [15, 15]), 'anchor ' + JSON.stringify(l.anchor));
+      assert.equal(l.w, 30);
+    });
+    assert.equal(r.layers[4].selected, false, 'the shape layer is deselected');
+    assert.ok(r.expr.indexOf('// Sahaj Vertex Nulls') === 0, r.expr);
+    vertsAre(r.moved, [r.before[0], [300, 200], r.before[2], r.before[3]], assert, 'moved');
+    assert.equal(r.solids, 1, 'one shared solid');
+  },
+  'vn.groups'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.deepEqual([d.paths, d.nulls], [1, 5]);
+    vertsAre(r.after, r.before, assert, 'no jump');
+    r.reach.forEach((q, k) => assert.ok(closeVec(q, [3000, 2500], 0.01), `point ${k + 1} drawn at ${JSON.stringify(q)}, its null at [3000, 2500]`));
+  },
+  'vn.mask3d'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.deepEqual([d.paths, d.nulls], [1, 4]);
+    vertsAre(r.after, r.before, assert, 'no jump');
+    assert.ok(r.threeD.every(Boolean), 'the nulls of a 3D layer are 3D');
+    r.worldNull.forEach((w, i) => assert.ok(closeVec(w, r.worldPoint[i], 0.01), `null ${i + 1} at ${JSON.stringify(w)} in the world, its point at ${JSON.stringify(r.worldPoint[i])}`));
+    vertsAre(r.moved, [r.before[0], r.before[1], [320, 280], r.before[3]], assert, 'moved');
+  },
+  'vn.skips'(r, assert) {
+    err(r.e1, assert, 'NO_SELECTION');
+    assert.match(err(r.e2, assert, 'UNSUPPORTED').message, /Bezier/);
+    assert.match(err(r.e3, assert, 'NOT_FOUND').message, /own expression/);
+    assert.equal(ok(r.ok1, assert).nulls, 3);
+    assert.match(err(r.e4, assert, 'NOT_FOUND').message, /already follows/);
+    err(r.e5, assert, 'NOT_FOUND');
+    err(r.e6, assert, 'NOT_FOUND');
+    const w = JSON.parse(r.w1);
+    assert.equal(w.ok, true, r.w1);
+    assert.equal(w.data.nulls, 3);
+    assert.ok(w.warnings && w.warnings.some((x) => /parametric/.test(x) && /Convert To Bezier Path/.test(x)), r.w1);
+  },
+  'vn.names'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.deepEqual([d.paths, d.nulls], [2, 6]);
+    assert.deepEqual(r.names, [
+      ...[1, 2, 3].map((k) => 'Blob' + DOT + 'Path 1 (2)' + DOT + 'Point ' + k),
+      ...[1, 2, 3].map((k) => 'Blob' + DOT + 'Path 2' + DOT + 'Point ' + k),
+    ]);
+    ok(r.rn, assert);
+    assert.ok(r.renamed, 'the expression names the renamed null');
+    assert.ok(closeVec(r.tip, [500, 400], 0.01), 'renamed null still moves its point: ' + JSON.stringify(r.tip));
+  },
+  'vn.select'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.deepEqual([d.paths, d.nulls], [1, 3]);
+    assert.deepEqual(r.names, [1, 2, 3].map((k) => 'Blob' + DOT + 'Point ' + k));
+    assert.equal(r.left, '', 'the unselected group is left alone');
+    assert.ok(r.right.indexOf('// Sahaj Vertex Nulls') === 0, r.right);
+  },
+  'vn.release.static'(r, assert) {
+    ok(r.c, assert);
+    const d = ok(r.res, assert);
+    assert.deepEqual([d.paths, d.nulls], [1, 4]);
+    assert.match(d.summary, /shape stays/);
+    vertsAre(r.got, r.want, assert, 'shape kept');
+    assert.equal(r.expr, '');
+    assert.equal(r.keys, 0);
+    assert.deepEqual(r.layers, ['Blob']);
+    assert.equal(r.solids, 0, 'the unused null solid is removed');
+    assert.equal(r.locked, true, 'the layer stays locked');
+  },
+  'vn.release.anim'(r, assert) {
+    ok(r.c, assert);
+    const d = ok(r.res, assert);
+    assert.match(d.summary, /baked/);
+    assert.equal(d.nulls, 4);
+    assert.equal(r.expr, '');
+    assert.deepEqual(r.layers, ['Blob']);
+    assert.ok(r.keys >= 3 && r.keys <= 60, 'keys ' + r.keys);
+    r.want.forEach((w, i) => vertsAre(r.got[i], w, assert, 'at ' + r.times[i] + ' s'));
+  },
+  'vn.release.parent'(r, assert) {
+    ok(r.c, assert);
+    const res = JSON.parse(r.res);
+    assert.equal(res.ok, true, r.res);
+    assert.equal(res.data.nulls, 3);
+    assert.ok(res.warnings && res.warnings.some((w) => w.indexOf('Blob' + DOT + 'Point 2') >= 0), r.res);
+    assert.deepEqual(r.layers, ['Rider', 'Blob' + DOT + 'Point 2', 'Blob']);
+    assert.equal(r.riderParent, 'Blob' + DOT + 'Point 2');
+    assert.equal(r.solids, 1, 'the kept null still uses its solid');
+  },
+  'vn.keyed'(r, assert) {
+    const c = JSON.parse(r.c);
+    assert.equal(c.ok, true, r.c);
+    assert.ok(c.warnings && c.warnings.some((w) => /keyframes/.test(w)), r.c);
+    ok(r.res, assert);
+    assert.equal(r.expr, '');
+    assert.equal(r.keys, 2);
+    assert.deepEqual(r.keyTimes, [0, 1]);
+    r.keyVerts.forEach((kv, i) => vertsAre(kv, r.nullPos, assert, 'key ' + (i + 1)));
+    vertsAre(r.tangents, [[0, 0], [20, 0], [0, 20], [-20, 0]], assert, 'key 2 handles');
   },
 };

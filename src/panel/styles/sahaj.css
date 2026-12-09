@@ -1830,6 +1830,58 @@ p {
 }
 
 /* ------------------------------------------------------------------------------------------ */
+/* Vertex Nulls diagram */
+
+.vn-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+}
+
+.vn-before {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.vn-shape {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+
+.vn-drag {
+  fill: none;
+  stroke: var(--text-faint);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vn-null rect {
+  fill: var(--bg-sunken);
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+
+.vn-null circle {
+  fill: var(--text-muted);
+}
+
+.vn-null.is-moved rect {
+  stroke: var(--accent);
+}
+
+.vn-null.is-moved circle {
+  fill: var(--accent);
+}
+
+/* ------------------------------------------------------------------------------------------ */
 /* Marker Motion diagram */
 
 .mm-diagram {

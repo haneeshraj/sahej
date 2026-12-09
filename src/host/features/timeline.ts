@@ -8,7 +8,7 @@ import type { OpResult } from '../../shared/protocol.ts';
 import { handle, warn } from '../runtime/router.ts';
 import { fail } from '../runtime/errors.ts';
 import { plural } from '../runtime/util.ts';
-import { requireComp, undoable, withUnlocked } from '../ae/comp.ts';
+import { frameTime, requireComp, undoable, withUnlocked } from '../ae/comp.ts';
 import { selectedKeyframes, selectedLayers } from '../ae/selection.ts';
 import { eachLeaf } from '../ae/walk.ts';
 import type { Prop } from '../ae/keys.ts';
@@ -27,15 +27,6 @@ function frameAt(comp: CompItem, t: number, mode: 'floor' | 'ceil' | 'round'): n
   if (mode === 'floor') return Math.floor(f + 1e-3);
   if (mode === 'ceil') return Math.ceil(f - 1e-3);
   return Math.round(f);
-}
-
-/**
- * The time of frame `f`. After Effects floors times to frames, and f * frameDuration can come out
- * a hair under the frame (45 frames at 30 fps gives 1.4999999999999998), which would land on the
- * frame before: a ten-thousandth of a frame more keeps it on `f`.
- */
-function timeOf(comp: CompItem, f: number): number {
-  return (f + 1e-4) * comp.frameDuration;
 }
 
 /** Whole frames in the composition. */
@@ -124,13 +115,13 @@ function setWorkAreaFrames(comp: CompItem, sf: number, ef: number): Span {
   comp.workAreaDuration = comp.duration;
   if (s > 0) {
     try {
-      comp.workAreaStart = timeOf(comp, s);
+      comp.workAreaStart = frameTime(comp, s);
     } catch (err) {
       comp.workAreaStart = Math.max(0, comp.duration - comp.frameDuration);
     }
   }
   const room = comp.duration - comp.workAreaStart;
-  comp.workAreaDuration = e >= total ? room : Math.min(room, timeOf(comp, e - s));
+  comp.workAreaDuration = e >= total ? room : Math.min(room, frameTime(comp, e - s));
   return { start: comp.workAreaStart, end: comp.workAreaStart + comp.workAreaDuration };
 }
 
@@ -335,7 +326,7 @@ function trimComp(a: TrimCompArgs): OpResult {
   const sf = frameAt(comp, span.start, 'floor');
   const durF = Math.max(1, frameAt(comp, span.end, 'ceil') - sf);
   const start = sf * fd;
-  const dur = timeOf(comp, durF);
+  const dur = frameTime(comp, durF);
   if (dur > MAX_DURATION) fail('INVALID_ARGS', 'The composition would be longer than 3 hours.');
   if (sf === 0 && durF === totalFrames(comp) && Math.abs(comp.duration - durF * fd) < fd / 1000) return { summary: 'The composition already fits.', count: 0 };
   const was = comp.duration;
@@ -447,7 +438,7 @@ function step(a: StepArgs): OpResult {
   const total = totalFrames(comp);
   if (a.target === 'playhead') {
     const f = Math.max(0, Math.min(total - 1, frameAt(comp, comp.time, 'round') + frames));
-    comp.time = timeOf(comp, f);
+    comp.time = frameTime(comp, f);
     return { summary: tc(comp, f * comp.frameDuration), count: 1 };
   }
   const s0 = frameAt(comp, comp.workAreaStart, 'round');

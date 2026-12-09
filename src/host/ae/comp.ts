@@ -26,6 +26,15 @@ export function snapTime(comp: CompItem, t: number): number {
   return Math.round(t / fd) * fd;
 }
 
+/**
+ * The time of frame `f`. After Effects floors times to frames, and f * frameDuration can come out
+ * a hair under the frame (45 frames at 30 fps gives 1.4999999999999998), which would land on the
+ * frame before: a ten-thousandth of a frame more keeps it on `f`.
+ */
+export function frameTime(comp: CompItem, f: number): number {
+  return (f + 1e-4) * comp.frameDuration;
+}
+
 /** Run `fn` as one After Effects undo step named "Sahaj: <name>". */
 export function undoable<T>(name: string, fn: () => T): T {
   app.beginUndoGroup('Sahaj: ' + name);

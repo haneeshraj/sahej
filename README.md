@@ -17,6 +17,8 @@ favorites bar (Sahaj Mini), and your own scripts as tools.
 - **Repeat animation at markers.** Marker Motion copies the selected keyframes to every marker,
   or grows them, so each repetition carries on from the last.
 - **Stagger anything.** Layers or keyframes, by an interval, as a chain, or along a curve.
+- **Shapes you can puppet.** Vertex Nulls puts a null on every point of a path or mask: animate
+  the nulls and the shape follows.
 - **Easing you can see.** A curve editor, exact influence, and a speed graph with sliders; one
   curve fits any keyframes; copy, paste and keep your favorite curves.
 - **Layout.** Align, distribute, arrange in a grid, composition guide grids, anchor points, flip.
@@ -82,7 +84,7 @@ layers and keyframes are selected).
 
 ### Animate
 
-<p align="center"><img src="docs/images/animate.png" alt="The Animate board, Marker Motion set to Grow, and Stagger along a curve" width="100%"></p>
+<p align="center"><img src="docs/images/animate.png" alt="The Animate board, Marker Motion set to Grow, Stagger along a curve, and Vertex Nulls" width="100%"></p>
 
 **Marker Motion** takes the keyframes you selected and plays them again at every marker, on the
 layer or in the composition (Alt switches the source for one click).
@@ -101,6 +103,16 @@ layer or in the composition (Alt switches the source for one click).
 
 Order (top, bottom or the order you picked), direction, groups that move together, a random
 order you can repeat with a seed, and recipes you can save as presets.
+
+**Vertex Nulls** puts a null on every point of the selected shape paths or masks, parented to
+the layer, so each point goes wherever its null goes, curve handles and all. Animate the nulls,
+or parent other layers to them. **Release** (Alt-click, or the button on its page) deletes the
+nulls and keeps the shape; if the nulls moved, their motion becomes path keyframes.
+
+- Select shape layers, layers with masks, or single paths in the timeline. Rectangles, ellipses
+  and stars have no points yet: right-click one and choose **Convert To Bezier Path** first.
+- The nulls are named after the layer and point ("Blob · Point 1"). Renaming them with Sahaj's
+  **Rename** keeps the paths following them.
 
 ### Easing
 

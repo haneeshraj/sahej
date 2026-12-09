@@ -6,6 +6,7 @@
 import type { Category, CategoryId, ToolDef } from './tools.ts';
 import { markerMotionTools } from '../features/marker-motion/index.ts';
 import { staggerTools } from '../features/stagger/index.ts';
+import { vertexNullsTools } from '../features/vertex-nulls/index.ts';
 import { easingTools } from '../features/easing/index.ts';
 import { layoutTools } from '../features/layout/index.ts';
 import { colorTools } from '../features/color/index.ts';
@@ -14,7 +15,7 @@ import { scriptTools } from '../features/customize/scripts.ts';
 
 export const CATEGORIES: Category[] = [
   { id: 'favorites', title: 'Favorites', icon: 'favorites', sections: [] },
-  { id: 'animate', title: 'Animate', icon: 'animate', sections: ['Repeat', 'Timing', 'Keyframes'] },
+  { id: 'animate', title: 'Animate', icon: 'animate', sections: ['Repeat', 'Timing', 'Keyframes', 'Rig'] },
   { id: 'easing', title: 'Easing', icon: 'easing', sections: ['Apply', 'Curves', 'Clipboard', 'Keyframes'] },
   { id: 'layout', title: 'Layout', icon: 'layout', sections: ['Align', 'Distribute', 'Arrange', 'Anchor', 'Transform'] },
   { id: 'color', title: 'Color', icon: 'color', sections: ['Palettes', 'Apply', 'Adjust'] },
@@ -23,7 +24,7 @@ export const CATEGORIES: Category[] = [
 ];
 
 /** Built-in tools, in display order within each category. */
-export const TOOLS: ToolDef[] = [...markerMotionTools, ...staggerTools, ...easingTools, ...layoutTools, ...colorTools, ...projectTools];
+export const TOOLS: ToolDef[] = [...markerMotionTools, ...staggerTools, ...vertexNullsTools, ...easingTools, ...layoutTools, ...colorTools, ...projectTools];
 
 const byId: { [id: string]: ToolDef } = {};
 for (const t of TOOLS) byId[t.id] = t;

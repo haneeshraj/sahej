@@ -2,6 +2,16 @@
 
 All notable changes to Sahaj. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- **Vertex Nulls** (Animate, in a new Rig section): a null on every point of the selected shape
+  paths or masks, parented to the layer. Move or animate a null and its point follows, curve
+  handles included, through any shape groups around the path (position, scale, rotation and
+  skew). **Release** deletes the nulls and keeps the shape, baking their motion into path
+  keyframes when they move.
+
 ## 1.0.0 (2026-12-06)
 
 The first release.

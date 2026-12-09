@@ -95,6 +95,11 @@ const scenes = {
     await h.page('Marker Motion');
     await h.text('.segmented button', 'Grow');
   },
+  'vertex-nulls': async (h) => {
+    await h.tab('Animate');
+    await h.page('Vertex Nulls');
+    await h.click('.more-toggle');
+  },
   'stagger-graph': async (h) => {
     await h.tab('Animate');
     await h.page('Stagger');
@@ -184,6 +189,7 @@ const collages = {
     ['animate-board', 'The Animate board'],
     ['marker-motion-grow', 'Marker Motion: Grow'],
     ['stagger-graph', 'Stagger along a curve'],
+    ['vertex-nulls', 'Vertex Nulls: points follow nulls'],
   ],
   easing: [
     ['easing-board', 'The Easing board'],

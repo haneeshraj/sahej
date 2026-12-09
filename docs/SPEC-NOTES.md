@@ -163,6 +163,33 @@ in-panel keyboard shortcuts and a recent-tools row. Each would add another surfa
 that 1.0 deliberately keeps quiet; Favorites, Sahaj Mini, per-category order and visibility, and
 search cover the same needs.
 
+### Vertex Nulls (added after 1.0, not in the spec)
+
+- **What gets nulls.** Selected Path or Mask properties first; else the paths inside selected
+  shape groups or the Masks group (the innermost selected group, since After Effects lists the
+  groups around a selection too); else every Bezier path of the selected shape layers, or the
+  masks of other layers. Rectangles, ellipses and stars are skipped with a pointer to Convert To
+  Bezier Path, and a path that already has an expression is left alone.
+- **One null per point**, parented to the path's layer without compensation, so a null's
+  Position is its point in the layer's own space and the nulls move, turn and scale with the
+  layer. The nulls of one path share one small solid ("Vertex Null", 20 px by default, anchor in
+  the middle), sit just above the layer in point order, match its in and out points, and are 3D
+  when the layer is.
+- **The expression** brings each null's anchor into the layer with `toWorld` and `fromWorld`,
+  then undoes the shape groups around the path, outermost first, so nested groups with any
+  position, scale, rotation or skew work. Each point has its own `try`: a deleted null leaves its
+  point where the path has it instead of breaking the shape. The curve handles stay the path's own.
+- **Checked before it is kept.** Straight after rigging, the path must not move (within 0.01 px)
+  and the expression must run without an error; otherwise the rig is taken back and reported.
+- **Names** follow the layer, plus the path when one layer gets several rigs ("Blob · Path 2 ·
+  Point 1"). When any name of a rig is taken, the whole rig gets a number ("Blob (2) · Point 1"),
+  so every reference is unique.
+- **Release** finds rigs from selected paths, layers, or any selected null. A still rig writes the
+  current shape (or rewrites each existing keyframe); a moving rig is baked frame by frame over the
+  layer's time, keeping the frames that change and the ends of held stretches. Nulls that other
+  layers are parented to are kept, with a warning; the rest are deleted, and their solid with them
+  once nothing uses it.
+
 ## Decisions confirmed at the 1.0 review
 
 - **Grow** keeps **Step** (the spec's table) as the default; **Integrate** (the reference's
@@ -189,6 +216,11 @@ search cover the same needs.
   show the cropped frame from then on (the tool warns).
 - **Focus groups** belong to one composition; layers copied to another composition get new ids
   and are not members there.
+- **Vertex Nulls** find their nulls by name, as After Effects' own Create Nulls From Paths does.
+  Sahaj's Rename keeps the link; a script that only sets a null's name does not, and that point
+  then stays where the path has it. A path whose point count changes between keyframes leaves the
+  extra points unpinned. On a 3D layer, moving a null toward or away from the layer's plane does
+  not move its point, which follows the null only along the plane.
 - **Platforms.** Tested in After Effects 2025 (25.5) on Windows. The macOS paths (data folder,
   `PlayerDebugMode`) are written but have not been run on a Mac.
 
@@ -220,3 +252,5 @@ Found by the integration tests in After Effects 2025 (25.5):
     keys where linear segments cross the cut.
 12. Properties hidden in the timeline (the 3D material colors of a 2D layer) report
     `canSetExpression === false`; Color uses that to skip them.
+13. Setting a layer's `name` from a script leaves the expressions that name it as they were, so
+    Rename rewrites them itself, and Vertex Nulls relies on that.

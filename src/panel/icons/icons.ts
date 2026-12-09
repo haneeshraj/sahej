@@ -64,6 +64,8 @@ export const ICONS = {
   sahaj: '<path d="M2 10.5c2.2 0 2.9-4.5 6-4.5s3.8 4.5 6 4.5"/><circle class="f" cx="8" cy="6" r="1.4"/>',
 
   // ---- animate ----
+  'vertex-nulls':
+    '<path d="M4.45 10.6 7.15 5.4M8.85 5.4l2.7 5.2M5.2 12.2h5.6"/><rect x="2" y="10.6" width="3.2" height="3.2" rx=".4"/><rect x="6.4" y="2.2" width="3.2" height="3.2" rx=".4"/><rect x="10.8" y="10.6" width="3.2" height="3.2" rx=".4"/><circle class="f" cx="3.6" cy="12.2" r=".7"/><circle class="f" cx="8" cy="3.8" r=".7"/><circle class="f" cx="12.4" cy="12.2" r=".7"/>',
   'marker-motion': `<path class="f" d="${MARK(3.5)}"/><path class="f" d="${MARK(11)}"/><path d="M3.5 5.75v7.5M11 5.75v7.5"/><path class="f" d="${D(6.25, 10.5, 1.9)}"/><path class="f" d="${D(13.6, 10.5, 1.9)}"/>`,
   copier: `<path class="f" d="${MARK(3)}"/><path class="f" d="${MARK(10.5)}"/><path d="M3 5.75v7.5M10.5 5.75v7.5" opacity=".55"/><path class="f" d="${D(5.6, 9.5, 1.8)}"/><path class="f" d="${D(13.1, 9.5, 1.8)}"/><path d="M5.6 12.25v1M13.1 12.25v1" opacity=".55"/>`,
   grow: `<path class="f" d="${D(3.25, 12, 1.75)}"/><path class="f" d="${D(8, 8.5, 1.75)}"/><path class="f" d="${D(12.75, 5, 1.75)}"/><path d="M3.25 12 8 8.5l4.75-3.5" opacity=".55"/><path d="M11 2.25h2.75V5"/>`,
