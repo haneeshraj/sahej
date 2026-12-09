@@ -190,6 +190,59 @@ search cover the same needs.
   layers are parented to are kept, with a warning; the rest are deleted, and their solid with them
   once nothing uses it.
 
+### Added in 1.2 (not in the spec)
+
+- **One rule for what an expression tool works on.** Loop, Wiggle and the live overshoot take the
+  selected properties; with none selected, they take what each selected layer offers (Loop and
+  overshoot: every property with two or more keyframes; Wiggle: Position, or X, Y and Z when
+  separated). Each expression starts with a `// Sahaj <tool>` line, so Remove takes away only
+  Sahaj's own and running a tool again replaces its own silently. Replacing anyone else's
+  expression is reported, and an expression After Effects rejects is taken back.
+- **Inertia and Bounce** start where a move arrives at a keyframe with speed and stops there: the
+  last keyframe, or one followed by a keyframe of the same value. The arriving speed is measured
+  from the two whole frames before the keyframe. A move arriving at under 2% of its average speed
+  counts as eased in, at rest, and gets nothing (the report says why). Inertia is a damped sine,
+  `amount × speed ÷ ω × sin(ωt) × e^(−decay·t)`; Bounce is a train of parabolas, each keeping
+  `elasticity` of the last one's speed and lasting that share of its time. The live expression
+  and the keyframes come from the same code. Keyframes go on each turning point (and where a
+  bounce lands), snapped to whole frames, stopping before the next keyframe and the layer's end;
+  their speeds and influences are fitted so After Effects' Bezier segments follow the curve
+  (within 2% of the swing in the unit tests). Bounces shorter than two frames are not drawn.
+- **Wiggle** blends the wiggle at `t` with the wiggle one loop earlier to loop seamlessly. Its
+  sliders are named after the property ("Position Wiggle Amount"), so wiggling Rotation later
+  leaves the Position wiggle alone; X, Y and Z of a separated Position share one pair. Removing a
+  wiggle removes its sliders once no other expression on the layer reads them.
+- **Beat Markers** use After Effects' own loudness measure (Convert Audio to Keyframes) over the
+  work area, one value per frame, rather than reading the audio file, so any format After
+  Effects plays works. A beat is a rise in loudness that stands out from the rises in the second
+  around it and from the track's largest rise; sensitivity lowers both bars. Of two beats closer
+  than the shortest gap, the stronger stays. Markers are named "Beat"; running it again replaces
+  the "Beat" markers in the work area and leaves every other marker.
+- **Split Text** measures where After Effects draws each character (Create Shapes from Text,
+  deleted straight after), so every piece lands where its characters were, with kerning,
+  tracking and wrapped paragraph text. Each piece is a copy of the layer (font,
+  style, effects, masks, keyframes and text animators come along) with its Source Text replaced
+  and any Source Text keyframes or expression removed. Spaces are left out. A layer whose drawn
+  characters do not match its text (a ligature, a joined script) is left alone with a warning,
+  and more than 500 pieces is refused in favour of words or lines.
+- **Counter** keeps the number on a Slider Control named "Counter", keyed from the first number
+  to the last from the current time (eased into the last one by default), and formats it in the
+  Source Text expression. A new centered text layer is made when no text layer is selected.
+- **Connect Layers** draws one shape path per spoke, or one through all the layers, from each
+  layer's anchor point in composition space (`toComp`), so parented and 3D layers work; curves
+  are Catmull-Rom splines. Layers are referred to by name, so duplicate names are refused, and
+  cameras and lights are skipped.
+- **Follow Path** finds the path in a selected Path or Mask Path property, else on the last
+  layer picked. The followers read the path through its layer and any shape groups around it,
+  so the path can be moved, animated and reshaped. The Follow Path slider runs from 0 to 100
+  linearly over the work area; on a closed path values past 100 wrap around, on an open path they
+  stop at the end.
+- **Parent to Null** puts the null in the middle of the selected layers' bounds (or on the first
+  layer's anchor point), above the top layer, from the earliest in point to the latest out
+  point, 3D if any of the layers is, and under their shared parent when they have one.
+- **Split Shapes** makes one copy of the layer per top-level group, each keeping only its group,
+  named after it.
+
 ## Decisions confirmed at the 1.0 review
 
 - **Grow** keeps **Step** (the spec's table) as the default; **Integrate** (the reference's
@@ -221,6 +274,24 @@ search cover the same needs.
   then stays where the path has it. A path whose point count changes between keyframes leaves the
   extra points unpinned. On a 3D layer, moving a null toward or away from the layer's plane does
   not move its point, which follows the null only along the plane.
+- **Inertia and Bounce** need a move that arrives with speed: an eased-in keyframe has none to
+  carry on. Their keyframes sit on whole frames, so at low frame rates a fast swing is drawn by
+  fewer keys than the live expression shows. A spatial property overshoots along the direction
+  it arrived in.
+- **Expression tools refer to names.** Wiggle's sliders, the Counter slider, Connect Layers and
+  Follow Path name the effects and layers they read, as After Effects' own expressions do.
+  Sahaj's Rename keeps them working; a script that only sets a name does not. Connect Layers and
+  Follow Path refuse layers (or paths beside each other) that share a name.
+- **Beat Markers** look at the work area only, and find where beats start from loudness: a soft
+  onset (strings, a pad) may not count as a beat, and a busy mix may need a lower sensitivity.
+- **Split Text** has been tested with one style per layer. A layer whose drawn characters do not
+  match its text (ligatures, joined scripts) is left as it was.
+- **Counter** numbers stay within ±1,000,000, the range of a Slider Control, whose 32-bit values
+  hold about seven significant digits: the first and last numbers always show exactly, the ones
+  in between can be off in the seventh digit.
+- **Follow Path** takes the first mask, else the first shape path, of the path layer; select a
+  Path or Mask Path property to choose another. Rectangles, ellipses and stars count once they are
+  converted to Bezier paths.
 - **Platforms.** Tested in After Effects 2025 (25.5) on Windows. The macOS paths (data folder,
   `PlayerDebugMode`) are written but have not been run on a Mac.
 
@@ -254,3 +325,20 @@ Found by the integration tests in After Effects 2025 (25.5):
     `canSetExpression === false`; Color uses that to skip them.
 13. Setting a layer's `name` from a script leaves the expressions that name it as they were, so
     Rename rewrites them itself, and Vertex Nulls relies on that.
+14. Times between frames are rounded, so a value difference over a tenth of a frame is skewed
+    (a move at 180 px/s measured 179.3). Overshoot measures the arriving speed over whole frames.
+15. A Slider Control holds 32-bit floats (12345.6 reads back as 12345.5996) between −1,000,000
+    and 1,000,000. Counter keeps numbers in that range and its expression snaps values within
+    that rounding of the first and last numbers to them.
+16. Convert Audio to Keyframes works on every enabled audio layer and adds a null, "Audio
+    Amplitude", at the top of the composition, keyed every frame over the work area, plus a
+    "Solids" folder in the project. Beat Markers enables only the chosen audio, reads the "Both
+    Channels" keys, then deletes the null, its solid and the folder if empty, and restores every
+    audio switch.
+17. Create Shapes from Text turns the text layer off and puts "<name> Outlines" right above it,
+    one group per drawn character in the text layer's space. Split Text measures the groups,
+    deletes the outlines and turns the layer back on.
+18. Adding or removing a property makes references to its sibling properties invalid, so Connect
+    Layers and Split Shapes look a group up again after each change.
+19. `comp.selectedLayers` lists layers in the order they were picked, which Connect Layers and
+    Follow Path use for the line's order and the path layer.

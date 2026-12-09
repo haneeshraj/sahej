@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildHost } from '../../tools/build.mjs';
 import { EXPECT } from './expect.mjs';
+import { writeBeatsWav } from './make-wav.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -30,12 +31,18 @@ fs.mkdirSync(out, { recursive: true });
 const hostFile = path.join(out, 'sahaj.jsx');
 fs.writeFileSync(hostFile, await buildHost());
 
+// Files the cases need: test audio, and where it is.
+const wav = path.join(out, 'beats.wav');
+writeBeatsWav(wav);
+const pathsFile = path.join(out, 'paths.jsx');
+fs.writeFileSync(pathsFile, 'var SAHAJ_TEST_AUDIO = ' + JSON.stringify(fwd(wav)) + ';\n');
+
 const caseFiles = fs.readdirSync(path.join(root, 'tests/ae/cases')).filter((f) => f.endsWith('.jsx')).sort();
 const names = Object.keys(EXPECT).filter((n) => !only.length || only.some((o) => n === o || n.startsWith(o + '.')));
 const jobs = [
   {
     id: 'load',
-    load: [hostFile, path.join(root, 'tests/ae/fixtures.jsx'), ...caseFiles.map((f) => path.join(root, 'tests/ae/cases', f))].map(fwd),
+    load: [hostFile, pathsFile, path.join(root, 'tests/ae/fixtures.jsx'), ...caseFiles.map((f) => path.join(root, 'tests/ae/cases', f))].map(fwd),
     call: 'sahajTestInit',
   },
   ...names.map((n) => ({ id: n, call: 'sahajTest', args: [n], timeoutMs: 120000 })),

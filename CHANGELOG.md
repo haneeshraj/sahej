@@ -2,6 +2,48 @@
 
 All notable changes to Sahaj. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- **Inertia** and **Bounce** (Easing, in a new Overshoot section). Where a move arrives at a
+  keyframe with speed and stops there, Inertia carries it on past the keyframe and swings it
+  back, dying down like a spring; Bounce bounces it back off the keyframe like a ball, each bounce
+  lower. The overshoot is written as keyframes you can edit (at each turning point, on whole
+  frames, shaped to follow the curve) or added as a live expression. A preview draws the curve
+  and where the keyframes will go.
+- **Loop** (Animate, in a new Motion section): cycle, ping-pong, offset or continue, after the
+  last keyframe, before the first or both, as a live `loopOut` / `loopIn` expression.
+- **Wiggle** (Motion): frequency and amount, X or Y only, a seed, a seamless loop, and Frequency
+  and Amount sliders on the layer for each wiggled property, to change or animate it there.
+- **Beat Markers** (Animate › Timing): After Effects measures how loud the selected music is over
+  the work area, and Sahaj puts a marker where each beat starts, on the layer or the
+  composition, with a sensitivity and a shortest gap. With Marker Motion, animation lands on
+  every beat.
+- **Split Text** (Animate, in a new Text section): a text layer per letter, word or line, each
+  exactly where it was, with the anchor point in the middle of each piece or where the original
+  had it.
+- **Counter** (Text): text layers count from one number to another, from the current time, with
+  decimals, a thousands separator, a decimal mark, text before and after, and an ease into the
+  last number. The number is a keyed slider on the layer, so the count can be retimed there.
+- **Connect Layers** (Animate › Rig): a shape layer draws a live line or curve through the
+  selected layers in the order they were picked, or spokes from the first one, optionally closed
+  and with Trim Paths to draw it on. It follows the layers as they move.
+- **Follow Path** (Rig): the selected layers travel along a mask or shape path of the layer
+  picked last, driven by a Follow Path slider keyed over the work area, optionally turning with
+  the path. **Release** bakes the motion into keyframes and removes the rig.
+- **Parent to Null** (Rig): one null, in the middle of the selected layers or on the first one's
+  anchor point, that they all follow; every layer stays where it is.
+- **Split Shapes** (Project › Organize): each top-level group of a shape layer becomes its own
+  shape layer, exactly where it was.
+- Presets on the Inertia, Bounce, Wiggle and Counter pages: a few built in (Springy, Rubber ball,
+  Handheld, Dollars and more), and your own to save.
+
+### Changed
+
+- Releasing Vertex Nulls also removes the Solids folder After Effects made for them, when it is
+  left empty.
+
 ## 1.1.0 (2026-12-09)
 
 ### Added

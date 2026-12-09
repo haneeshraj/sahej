@@ -13,8 +13,13 @@ import type { LayoutApi } from './layout.ts';
 import type { ColorApi } from './color.ts';
 import type { ProjectApi } from './project.ts';
 import type { VertexNullsApi } from './vertex-nulls.ts';
+import type { MotionApi } from './motion.ts';
+import type { BeatsApi } from './beats.ts';
+import type { SplitApi } from './split.ts';
+import type { CounterApi } from './counter.ts';
+import type { RigApi } from './rig.ts';
 
-export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi & StaggerApi & EasingApi & LayoutApi & ColorApi & ProjectApi & VertexNullsApi;
+export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi & StaggerApi & EasingApi & LayoutApi & ColorApi & ProjectApi & VertexNullsApi & MotionApi & BeatsApi & SplitApi & CounterApi & RigApi;
 
 export type Method = keyof HostApi;
 export type ArgsOf<M extends Method> = HostApi[M]['args'];

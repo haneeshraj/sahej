@@ -22,6 +22,7 @@ import { frameTime, requireComp, undoable, withUnlocked } from '../ae/comp.ts';
 import type { Prop } from '../ae/keys.ts';
 import { layerOf, selectedLayers } from '../ae/selection.ts';
 import { eachLeaf } from '../ae/walk.ts';
+import { removeUnusedSolid } from '../ae/items.ts';
 
 const SHAPE_PATH = 'ADBE Vector Shape';
 const SHAPE_PATH_GROUP = 'ADBE Vector Shape - Group';
@@ -212,7 +213,7 @@ function solidsOf(nulls: Layer[]): AVItem[] {
 
 /** Remove the vertex-null solids (each listed once) that no composition uses any more. */
 function removeUnusedSolids(items: AVItem[]): void {
-  for (let i = 0; i < items.length; i++) if (items[i].name === NULL_SOLID && items[i].usedIn.length === 0) items[i].remove();
+  for (let i = 0; i < items.length; i++) if (items[i].name === NULL_SOLID) removeUnusedSolid(items[i]);
 }
 
 /**

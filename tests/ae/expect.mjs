@@ -1,7 +1,32 @@
 // Expected results of the After Effects cases (tests/ae/cases/*.jsx), keyed by case name.
 // Each checker gets the case's returned object and node:assert/strict.
 
+import { overshootAt, overshootKeys } from '../../src/core/overshoot.ts';
+import { KICKS, QUIET } from './make-wav.mjs';
+
 const FD = 1 / 30;
+
+/** After Effects' 1D temporal Bezier between two keys, as a function of time. */
+function bezierBetween(a, b) {
+  const dt = b.t - a.t;
+  const p = [
+    [a.t, a.v],
+    [a.t + (a.influence / 100) * dt, a.v + a.speed * (a.influence / 100) * dt],
+    [b.t - (b.influence / 100) * dt, b.v - b.speed * (b.influence / 100) * dt],
+    [b.t, b.v],
+  ];
+  const at = (u, k) => (1 - u) ** 3 * p[0][k] + 3 * u * (1 - u) ** 2 * p[1][k] + 3 * u * u * (1 - u) * p[2][k] + u ** 3 * p[3][k];
+  return (t) => {
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 60; i++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid, 0) < t) lo = mid;
+      else hi = mid;
+    }
+    return at((lo + hi) / 2, 1);
+  };
+}
 const near = (a, b, eps = 1e-3) => Math.abs(a - b) <= eps;
 
 /** Parse a host response string and require success. */
@@ -930,5 +955,277 @@ export const EXPECT = {
     assert.deepEqual(r.keyTimes, [0, 1]);
     r.keyVerts.forEach((kv, i) => vertsAre(kv, r.nullPos, assert, 'key ' + (i + 1)));
     vertsAre(r.tangents, [[0, 0], [20, 0], [0, 20], [-20, 0]], assert, 'key 2 handles');
+  },
+  // ---- Loop, Wiggle, Overshoot ----
+  'mo.loop'(r, assert) {
+    err(r.e1, assert, 'NO_SELECTION');
+    assert.equal(ok(r.res, assert).properties, 2);
+    r.cycle.pos.forEach((p) => assert.ok(closeVec(p, [200, 100], 0.01), 'cycle position ' + JSON.stringify(r.cycle.pos)));
+    r.cycle.rot.forEach((v) => assert.ok(near(v, 22.5, 0.01), 'cycle rotation ' + JSON.stringify(r.cycle.rot)));
+    assert.equal(ok(r.res2, assert).properties, 1);
+    assert.ok(near(r.pong[0], 67.5, 0.01) && near(r.pong[1], 67.5, 0.01), 'ping-pong ' + JSON.stringify(r.pong));
+    assert.ok(r.posStill.indexOf('// Sahaj Loop · cycle') === 0, r.posStill);
+    assert.equal(ok(r.rm, assert).properties, 2);
+    assert.deepEqual(r.after, ['', '']);
+    err(r.e2, assert, 'NOT_FOUND');
+  },
+  'mo.wiggle'(r, assert) {
+    assert.equal(ok(r.res, assert).properties, 1);
+    let moved = 0;
+    for (const p of r.all) {
+      assert.ok(Math.abs(p[0] - 500) <= 50.01 && Math.abs(p[1] - 400) <= 50.01, 'within the amount: ' + JSON.stringify(p));
+      if (Math.abs(p[0] - 500) > 1) moved++;
+    }
+    assert.ok(moved > 5, 'it wiggles');
+    ok(r.yOnly, assert);
+    assert.ok(r.ys.every((p) => near(p[0], 500, 1e-6)), 'x stays');
+    assert.ok(r.ys.some((p) => Math.abs(p[1] - 400) > 1), 'y wiggles');
+    ok(r.looped, assert);
+    r.loopA.forEach((p, i) => assert.ok(closeVec(p, r.loopB[i], 0.01), `repeats every 2 s: ${JSON.stringify(r.loopA)} vs ${JSON.stringify(r.loopB)}`));
+    assert.ok(closeVec(r.loopA[3], r.loopA[0], 0.1), 'the end meets the start: ' + JSON.stringify(r.loopA));
+    ok(r.withSliders, assert);
+    assert.equal(ok(r.rotSliders, assert).properties, 1, 'only the selected Rotation wiggles');
+    assert.deepEqual(r.sliderNames, ['Position Wiggle Frequency', 'Position Wiggle Amount', 'Rotation Wiggle Frequency', 'Rotation Wiggle Amount']);
+    assert.equal(r.posAmount, 50, 'wiggling Rotation leaves the Position amount');
+    r.still.forEach((p) => assert.ok(closeVec(p, [500, 400], 1e-3), 'amount 0 stands still: ' + JSON.stringify(r.still)));
+    ok(r.rm, assert);
+    assert.equal(r.left, 0, 'its sliders go with it');
+    assert.equal(r.expr, '');
+    assert.equal(ok(r.sep, assert).properties, 2);
+    assert.deepEqual(r.sepExpr, [true, true]);
+  },
+  'mo.overshoot.live'(r, assert) {
+    assert.equal(ok(r.inertia, assert).properties, 1);
+    assert.equal(ok(r.bounce, assert).properties, 1);
+    assert.deepEqual(r.err, ['', '']);
+    const io = { kind: 'inertia', amount: 1, frequency: 3, decay: 6 };
+    const bo = { kind: 'bounce', amount: 0.5, frequency: 2, decay: 6 };
+    r.ts.forEach((t, i) => {
+      const base = t < 1 ? 200 + 600 * t : 800;
+      const wi = t < 1 ? base : base + overshootAt(io, 600, t - 1);
+      const wb = t < 1 ? base : base + overshootAt(bo, 600, t - 1);
+      assert.ok(near(r.ia[i][0], wi, 0.05) && near(r.ia[i][1], 500, 1e-3), `inertia at ${t}: ${r.ia[i]} vs ${wi}`);
+      assert.ok(near(r.ba[i][0], wb, 0.05) && near(r.ba[i][1], 500, 1e-3), `bounce at ${t}: ${r.ba[i]} vs ${wb}`);
+    });
+    assert.equal(ok(r.rm, assert).properties, 1);
+    assert.deepEqual(r.left, [true, false], 'only Bounce removed');
+  },
+  'mo.overshoot.keys'(r, assert) {
+    const io = { kind: 'inertia', amount: 1, frequency: 3, decay: 6 };
+    const bo = { kind: 'bounce', amount: 0.5, frequency: 2, decay: 6 };
+    // The keys After Effects holds are the ones the overshoot plan asks for.
+    const plan = (o, speed) => overshootKeys(o, speed, 9, FD);
+    const check = (keys, o, speed, base, dirSign, label) => {
+      const want = plan(o, speed);
+      assert.equal(keys.length, 1 + want.length, `${label}: key count ${keys.length}, planned ${want.length + 1}`);
+      want.forEach((k, j) => {
+        const got = keys[1 + j];
+        const v = Array.isArray(got.v) ? got.v[0] : got.v;
+        assert.ok(near(got.t, 1 + k.t, 1e-3), `${label} key ${j + 2} at ${got.t}, planned ${1 + k.t}`);
+        assert.ok(near(v, base + dirSign * k.offset, 1e-3), `${label} key ${j + 2} value ${v}, planned ${base + dirSign * k.offset}`);
+      });
+    };
+    const d1 = ok(r.inertia, assert);
+    assert.ok(d1.keys > 3, 'inertia keys ' + d1.keys);
+    check(r.rotKeys, io, 180, 180, 1, 'inertia');
+    const d2 = ok(r.bounce, assert);
+    assert.ok(d2.keys > 3, 'bounce keys ' + d2.keys);
+    check(r.posKeys, bo, 600, 800, 1, 'bounce');
+    // After Effects draws between the keys the way the plan's Bezier model says (signed speeds).
+    const curveIs = (keys, samples, dim, label) => {
+      let worst = 0;
+      r.ts.forEach((t, i) => {
+        if (t < 1) return;
+        const k = keys.findIndex((x, n) => n + 1 < keys.length && t >= x.t && t <= keys[n + 1].t);
+        if (k < 0) return;
+        const a = keys[k];
+        const b = keys[k + 1];
+        const va = Array.isArray(a.v) ? a.v[dim] : a.v;
+        const vb = Array.isArray(b.v) ? b.v[dim] : b.v;
+        const sign = vb >= va ? 1 : -1;
+        const spatial = Array.isArray(a.v);
+        const sa = spatial ? sign * Math.abs(a.outEase[0][0]) : a.outEase[0][0];
+        const sb = spatial ? sign * Math.abs(b.inEase[0][0]) : b.inEase[0][0];
+        const want = bezierBetween({ t: a.t, v: va, speed: sa, influence: a.outEase[0][1] }, { t: b.t, v: vb, speed: sb, influence: b.inEase[0][1] })(t);
+        const got = Array.isArray(samples[i]) ? samples[i][dim] : samples[i];
+        worst = Math.max(worst, Math.abs(got - want));
+      });
+      assert.ok(worst < 0.05, `${label}: After Effects strays ${worst} from the Bezier model`);
+    };
+    curveIs(r.rotKeys, r.rot, 0, 'inertia');
+    curveIs(r.posKeys, r.pos, 0, 'bounce');
+    assert.ok(r.pos.every((p) => near(p[1], 500, 0.01)), 'the bounce stays on its line');
+    // And the keys draw the overshoot: close to the live curve (keys sit on whole frames).
+    let worstI = 0;
+    let worstB = 0;
+    r.ts.forEach((t, i) => {
+      if (t < 1) return;
+      worstI = Math.max(worstI, Math.abs(r.rot[i] - (180 + overshootAt(io, 180, t - 1))));
+      worstB = Math.max(worstB, Math.abs(r.pos[i][0] - (800 + overshootAt(bo, 600, t - 1))));
+    });
+    assert.ok(worstI < 0.12 * Math.abs(plan(io, 180)[1].offset), 'inertia keys stray ' + worstI);
+    assert.ok(worstB < 0.12 * Math.abs(plan(bo, 600)[1].offset), 'bounce keys stray ' + worstB);
+    assert.match(err(r.again, assert, 'NOT_FOUND').message, /carries on/);
+    assert.match(err(r.eased, assert, 'NOT_FOUND').message, /arrives at rest/);
+  },
+  // ---- Beat Markers ----
+  'bt.find'(r, assert) {
+    err(r.e1, assert, 'NO_SELECTION');
+    const kickFrames = KICKS.map((t) => Math.round(t / FD));
+    const framesOf = (list) => list.filter((m) => m[1] === 'Beat').map((m) => Math.round(m[0] / FD));
+    const low = framesOf(r.lowMarkers);
+    assert.equal(ok(r.low, assert).beats, low.length);
+    assert.equal(low.length, KICKS.length, 'one marker per kick: ' + JSON.stringify(r.lowMarkers));
+    low.forEach((f, i) => assert.ok(Math.abs(f - kickFrames[i]) <= 1, `beat ${i + 1} at frame ${f}, kick at ${kickFrames[i]}`));
+    assert.ok(r.lowMarkers.some((m) => m[1] === 'Keep me'), 'other markers stay');
+    const high = framesOf(r.highMarkers);
+    assert.ok(high.some((f) => Math.abs(f - Math.round(QUIET / FD)) <= 1), 'the quiet hit at high sensitivity: ' + JSON.stringify(high));
+    assert.ok(high.length >= KICKS.length + 1, 'replaced, not added: ' + JSON.stringify(r.highMarkers));
+    assert.equal(new Set(high).size, high.length, 'no doubles');
+    assert.equal(framesOf(r.compMarkers).length, KICKS.length);
+    assert.deepEqual(r.after.layers, ['Music', 'Other'], 'the measuring null is gone');
+    assert.deepEqual(r.after.items, r.items, 'no solids left behind');
+    assert.deepEqual(r.after.audio, [true, true], 'audio switches as they were');
+    assert.deepEqual(r.after.selected, [false, true]);
+    assert.equal(ok(r.clear, assert).count, high.length);
+    assert.deepEqual(r.cleared.map((m) => m[1]), ['Keep me']);
+    assert.equal(ok(r.clearComp, assert).count, KICKS.length);
+  },
+  // ---- Counter ----
+  'ct.counter'(r, assert) {
+    assert.match(ok(r.made, assert).summary, /Added a counter/);
+    assert.deepEqual([r.text[0], r.text[1], r.text[3]], ['$0.0', '$0.0', '$12,345.6']);
+    assert.ok(r.text[2] === '$12,345.6', 'counted by 2 s: ' + r.text[2]);
+    assert.equal(r.keys.length, 2);
+    assert.ok(near(r.keys[0].t, 1) && near(r.keys[1].t, 2), JSON.stringify(r.keys));
+    assert.ok(r.keys[0].v === 0 && near(r.keys[1].v, 12345.6, 0.001), 'slider keys ' + JSON.stringify(r.keys));
+    assert.deepEqual(r.keys[1].inEase[0], [0, 75], 'slows into the end');
+    ok(r.upd, assert);
+    assert.equal(r.sliders, 1, 'one slider, reused');
+    assert.deepEqual(r.text2, ['100 pts', r.text2[1], '-2.500 pts']);
+    assert.ok(r.keys2.length === 2 && near(r.keys2[0].t, 2) && near(r.keys2[1].t, 2.5), JSON.stringify(r.keys2));
+    const rep = JSON.parse(r.replaced);
+    assert.equal(rep.ok, true, r.replaced);
+    assert.ok(rep.warnings.some((w) => /Replaced the expression/.test(w)) && rep.warnings.some((w) => /1,000,000/.test(w)), r.replaced);
+    assert.equal(r.big, '1000000');
+  },
+  // ---- Split Text, Split Shapes ----
+  'sp.text'(r, assert) {
+    const d = ok(r.letters, assert);
+    assert.deepEqual([d.layers, d.created], [1, 10]);
+    const letters = r.pieces.filter((p) => p.text && p.text.length === 1);
+    assert.deepEqual(letters.map((p) => p.text).join(''), 'HelloWorld');
+    letters.forEach((p, i) => {
+      assert.ok(closeVec(p.ink, r.letterWant[i], 0.5), `${p.text} drawn at ${JSON.stringify(p.ink)}, was at ${JSON.stringify(r.letterWant[i])}`);
+      assert.ok(closeVec(p.anchor, p.inkLocal, 0.01), `${p.text} anchor ${JSON.stringify(p.anchor)} at its middle ${JSON.stringify(p.inkLocal)}`);
+      assert.ok(p.enabled && p.name === p.text);
+    });
+    const title = r.pieces.find((p) => p.name === 'Title');
+    assert.ok(title && !title.enabled, 'the original is hidden');
+    assert.deepEqual(ok(r.words, assert).created, 2);
+    const words = r.pieces.filter((p) => p.text === 'Hello' || p.text === 'World');
+    assert.equal(words.length, 2);
+    words.forEach((p, i) => assert.ok(closeVec(p.ink, r.wordWant[i], 0.5), `${p.text} drawn at ${JSON.stringify(p.ink)}, was at ${JSON.stringify(r.wordWant[i])}`));
+    assert.ok(!r.pieces.some((p) => p.name === 'Title2'), 'the original is deleted');
+    assert.ok(words.every((p) => p.selected), 'the new layers are selected');
+  },
+  'sp.lines'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.equal(d.layers, 2);
+    const lines = r.pieces.filter((p) => p.text && p.name !== 'Two' && p.name !== 'Box');
+    const two = lines.filter((p) => p.text === 'First line' || p.text === 'Second');
+    assert.equal(two.length, 2, JSON.stringify(lines.map((p) => p.text)));
+    const boxLines = lines.filter((p) => two.indexOf(p) < 0);
+    assert.ok(boxLines.length >= 2, 'the box wrapped into lines: ' + JSON.stringify(boxLines.map((p) => p.text)));
+    assert.equal(boxLines.map((p) => p.text).join(' '), 'alpha beta gamma delta epsilon');
+    // Each line's ink is where its characters were.
+    const centerOf = (rects, from, to, origin) => {
+      const b = [Infinity, Infinity, -Infinity, -Infinity];
+      for (let i = from; i < to; i++) {
+        b[0] = Math.min(b[0], rects[i][0]);
+        b[1] = Math.min(b[1], rects[i][1]);
+        b[2] = Math.max(b[2], rects[i][2]);
+        b[3] = Math.max(b[3], rects[i][3]);
+      }
+      return [(b[0] + b[2]) / 2 + origin[0], (b[1] + b[3]) / 2 + origin[1]];
+    };
+    const walk = (pieces, rects, origin) => {
+      let g = 0;
+      for (const p of pieces) {
+        const n = p.text.replace(/\s/g, '').length;
+        const want = centerOf(rects, g, g + n, origin);
+        assert.ok(closeVec(p.ink, want, 0.5), `"${p.text}" drawn at ${JSON.stringify(p.ink)}, was at ${JSON.stringify(want)}`);
+        g += n;
+      }
+      assert.equal(g, rects.length);
+    };
+    walk(two.sort((a, b) => (a.text === 'First line' ? -1 : 1)), r.twoRects, r.origins.Two);
+    walk(boxLines, r.boxRects, r.origins.Box);
+    err(r.e1, assert, 'NO_SELECTION');
+  },
+  'sp.explode'(r, assert) {
+    const d = ok(r.res, assert);
+    assert.deepEqual([d.layers, d.created], [1, 3]);
+    r.got.forEach((g, i) => {
+      assert.equal(g.groups, 1, g.name + ' keeps one group');
+      g.box.forEach((v, k) => assert.ok(near(v, r.want[i][k], 0.05), `${g.name} at ${JSON.stringify(g.box)}, was at ${JSON.stringify(r.want[i])}`));
+      assert.ok(closeVec(g.anchor, g.center, 0.01), `${g.name} anchor at its middle`);
+    });
+    assert.ok(r.got[0].index < r.got[1].index && r.got[1].index < r.got[2].index, 'in group order from the top');
+    assert.equal(r.original, false, 'the original is hidden');
+    err(r.e1, assert, 'NOT_FOUND');
+  },
+  // ---- Connect, Follow Path, Null ----
+  'rg.connect'(r, assert) {
+    ok(r.chain, assert);
+    vertsAre(r.line, [[900, 200], [300, 300], [700, 800]], assert, 'through B, A, C in the order picked');
+    const at = r.order.indexOf('Connection');
+    assert.ok(at > r.order.indexOf('A') && at > r.order.indexOf('B') && at > r.order.indexOf('C'), 'below the layers: ' + JSON.stringify(r.order));
+    assert.deepEqual(r.contents, ['ADBE Vector Shape - Group', 'ADBE Vector Filter - Trim', 'ADBE Vector Graphic - Stroke']);
+    assert.ok(near(r.style[0], 6) && closeVec(r.style[1], [0, 1, 0]), JSON.stringify(r.style));
+    vertsAre(r.moved, [[900, 200], [350, 420], [700, 800]], assert, 'follows A');
+    ok(r.curve, assert);
+    assert.equal(r.curveShape.closed, true);
+    // A's handles run parallel to C -> B (its neighbours in the closed loop), a sixth of the length.
+    const want = [(900 - 700) / 6, (200 - 800) / 6];
+    assert.ok(closeVec(r.curveShape.outT[0], want, 0.01), JSON.stringify(r.curveShape));
+    ok(r.hub, assert);
+    assert.equal(r.spokes, 2);
+    vertsAre(r.hubLines[0], [[350, 420], [900, 200]], assert, 'spoke to B');
+    vertsAre(r.hubLines[1], [[350, 420], [700, 800]], assert, 'spoke to C');
+    assert.match(err(r.e1, assert, 'INVALID_ARGS').message, /Two layers are called "A"/);
+  },
+  'rg.follow'(r, assert) {
+    assert.equal(ok(r.res, assert).layers, 2);
+    assert.ok(closeVec(r.at.car[0], r.ends[0], 0.01), `Car starts at ${JSON.stringify(r.at.car[0])}, the path at ${JSON.stringify(r.ends[0])}`);
+    assert.ok(closeVec(r.at.car[1], r.ends[1], 0.01), `Car ends at ${JSON.stringify(r.at.car[1])}, the path at ${JSON.stringify(r.ends[1])}`);
+    assert.ok(closeVec(r.at.bus[0], r.ends[0], 0.01) && closeVec(r.at.bus[1], r.ends[1], 0.01), 'Bus (parented, separated) too: ' + JSON.stringify(r.at.bus));
+    assert.ok(closeVec(r.at.mid[0], r.at.mid[1], 0.01), 'both at the same place mid-way');
+    assert.equal(r.keys.length, 2);
+    assert.ok(near(r.keys[0].t, 1) && r.keys[0].v === 0 && r.keys[1].v === 100 && near(r.keys[1].t, 5 - FD), JSON.stringify(r.keys));
+    assert.ok(r.exprs.car.indexOf('// Sahaj Follow Path') === 0 && r.exprs.busX && r.exprs.busY, JSON.stringify(r.exprs));
+    assert.ok(r.exprs.rot.indexOf('// Sahaj Follow Path · orient') === 0, r.exprs.rot);
+    assert.ok(near(r.rotStart, r.dir[0] + 10 + 15 + 5, 0.01), `turned to ${r.rotStart}, the path heads ${r.dir[0]} + 25 + own 5`);
+    ok(r.rel, assert);
+    r.samples.forEach((p, i) => assert.ok(closeVec(r.afterRel.samples[i], p, 0.01), `released motion at ${i}: ${JSON.stringify(r.afterRel.samples[i])} vs ${JSON.stringify(p)}`));
+    assert.deepEqual([r.afterRel.expr, r.afterRel.rotExpr, r.afterRel.effects], ['', '', 0]);
+    assert.ok(r.afterRel.keys > 2, 'keys ' + r.afterRel.keys);
+    err(r.e1, assert, 'NO_SELECTION');
+    err(r.e2, assert, 'NO_SELECTION');
+  },
+  'rg.null'(r, assert) {
+    ok(r.res, assert);
+    assert.ok(closeVec(r.made.pos, [600, 450], 0.01), 'at the middle of the selection: ' + JSON.stringify(r.made.pos));
+    assert.deepEqual(r.made.parents, ['Control', 'Control']);
+    r.before.forEach((b, i) => assert.ok(closeVec(r.made.after[i], b, 0.01), 'nothing moves'));
+    assert.equal(r.made.index, 1, 'above the selection');
+    assert.deepEqual(r.made.inOut, [Math.min(r.spans[0][0], r.spans[1][0]), Math.max(r.spans[0][1], r.spans[1][1])]);
+    assert.ok(r.made.selected && r.made.isNull);
+    ok(r.res2, assert);
+    assert.equal(r.shared.parent, 'Rig', 'under their shared parent');
+    assert.deepEqual(r.shared.kids, ['Control 2', 'Control 2']);
+    r.before2.forEach((b, i) => assert.ok(closeVec(r.shared.after[i], b, 0.01), 'nothing moves'));
+    assert.ok(closeVec(r.shared.at, r.before2[0], 0.01), 'at the first picked layer');
+    err(r.e1, assert, 'NO_SELECTION');
   },
 };

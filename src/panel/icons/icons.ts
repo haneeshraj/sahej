@@ -73,6 +73,14 @@ export const ICONS = {
   'stagger-graph': '<path d="M2.25 13.75V2.25M2.25 13.75h11.5"/><path d="M3.25 12.75C8.5 12.5 9 4 13.25 3.25"/><circle class="f" cx="5.5" cy="12.3" r="1"/><circle class="f" cx="8.4" cy="9.4" r="1"/><circle class="f" cx="10.6" cy="5.4" r="1"/>',
   'key-clean': `<path class="f" d="${D(4.25, 8, 2.4)}"/><path d="${D(11.75, 8, 2.4)}" stroke-dasharray="1.6 1.4"/><path d="M8 3v1.5M8 11.5V13"/>`,
   reverse: '<path d="M2.75 5.25H12M9.75 2.75l2.5 2.5-2.5 2.5M13.25 10.75H4M6.25 8.25l-2.5 2.5 2.5 2.5"/>',
+  loop: '<path d="M8 8C6.6 6.1 5.4 5.25 4.25 5.25a2.75 2.75 0 0 0 0 5.5C5.4 10.75 6.6 9.9 8 8s2.6-2.75 3.75-2.75a2.75 2.75 0 0 1 0 5.5C10.6 10.75 9.4 9.9 8 8z"/>',
+  wiggle: '<path d="M1.75 8.75 3.4 5.5l1.9 5.75 2.1-7.5 2.1 8.5 1.95-6.25 1.6 3.25 1.2-1.5"/>',
+  beats: `<path class="f" d="${MARK(4.5, 1.5)}"/><path class="f" d="${MARK(11.5, 1.5)}"/><path d="M2.25 10.5v1.5M4.5 8v6.5M6.75 9.75v3M9 10.75v1M11.5 8v6.5M13.75 9.5v3.5"/>`,
+  'split-text': '<path d="M1.75 12.75 4.1 4h.3l2.35 8.75M2.6 9.9h3.3"/><path d="M8.5 2.25v11.5" stroke-dasharray="1.5 1.6" opacity=".55"/><path d="M10.25 4h2.1a2.1 2.1 0 0 1 0 4.2h-2.1zM10.25 8.2h2.6a2.27 2.27 0 0 1 0 4.55h-2.6z"/>',
+  counter: '<path d="M3.25 5.25 5.25 3.75v8.5M3.5 12.25h3.5"/><path d="M8.75 5.6a2.15 2.15 0 0 1 4.2.55c0 1.65-1.6 2.6-4.2 6.1h4.45"/>',
+  connect: '<path d="M3.25 12.25C4.75 6.75 11.25 9.25 12.75 3.75"/><circle class="f" cx="3.25" cy="12.25" r="1.65"/><circle class="f" cx="8" cy="8.25" r="1.65"/><circle class="f" cx="12.75" cy="3.75" r="1.65"/>',
+  'follow-path': '<path d="M1.75 13c2.25 0 3-3.5 4.75-6.25M10.75 4.75C12.5 5 13.5 7.5 14.25 9" stroke-dasharray="2 1.75"/><rect x="6.15" y="2.4" width="4.6" height="4.6" rx=".9" transform="rotate(-20 8.45 4.7)"/>',
+  'null-parent': '<rect x="5.75" y="1.75" width="4.5" height="4.5" rx=".6"/><circle class="f" cx="8" cy="4" r=".8"/><path d="M8 6.25v2.5M3.5 11.25v-1.5c0-.55.45-1 1-1h7c.55 0 1 .45 1 1v1.5M8 8.75v2.5" opacity=".7"/><rect x="2" y="11.25" width="3" height="3" rx=".6"/><rect x="6.5" y="11.25" width="3" height="3" rx=".6"/><rect x="11" y="11.25" width="3" height="3" rx=".6"/>',
 
   // ---- easing ----
   ease: '<path d="M2.5 13.5C7.25 13.5 8.75 2.5 13.5 2.5"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/><circle class="f" cx="13.5" cy="2.5" r="1.25"/>',
@@ -86,6 +94,8 @@ export const ICONS = {
   'next-ease': '<path d="M2 12.75C5.75 12.75 6.25 4 10 4"/><path d="M11 9.25h3.5M12.5 7.25l2 2-2 2"/>',
   library: '<path d="M2.75 2.75v10.5M5.75 2.75v10.5"/><path d="M8.6 3.45l2.45-.65 2.65 9.85-2.45.65z"/>',
   'ease-linear': '<path d="M2.5 13.5l11-11"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/><circle class="f" cx="13.5" cy="2.5" r="1.25"/>',
+  inertia: '<path d="M2.5 13.5C5.25 13.5 5.5 2.25 8 2.25c1.6 0 1.85 4 3.25 4 1 0 1.25-1.5 2.5-1.5"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/>',
+  bounce: '<path d="M2.5 2.5C3.75 2.5 4.75 9 5.25 13.25c.75-5.25 3.5-5.25 4.25 0 .45-2.6 2.15-2.6 2.6 0 .25-1.2 1.15-1.2 1.4 0"/><circle class="f" cx="2.5" cy="2.5" r="1.25"/>',
   'ease-hold': '<path d="M2.5 13.5h8.5v-11h2.5"/><circle class="f" cx="2.5" cy="13.5" r="1.25"/>',
   focus: '<path d="M2.25 5.25V3.5c0-.7.55-1.25 1.25-1.25h1.75M10.75 2.25h1.75c.7 0 1.25.55 1.25 1.25v1.75M13.75 10.75v1.75c0 .7-.55 1.25-1.25 1.25h-1.75M5.25 13.75H3.5c-.7 0-1.25-.55-1.25-1.25v-1.75"/><circle cx="8" cy="8" r="2.25"/>',
 
@@ -140,6 +150,7 @@ export const ICONS = {
   precompose: '<rect x="2" y="4.5" width="12" height="9" rx="1.25"/><path d="M4.25 2.25h7.5" opacity=".7"/><rect x="5" y="7.25" width="6" height="3.5" rx=".75"/>',
   duplicate: '<rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 10.75H3.25c-.55 0-1-.45-1-1v-6.5c0-.55.45-1 1-1h6.5c.55 0 1 .45 1 1v.25"/><path d="M9.5 7.5v4M7.5 9.5h4"/>',
   clean: '<path d="M9.75 2.25l-4.5 6.5M3 9.5c1.6-.9 3.1-1.2 4.5-.5 1.1.55 1.4 1.75.85 3.25-.4 1.05-1.05 1.75-1.85 2H2.25c.15-1.75.25-3.5.75-4.75z"/>',
+  explode: '<path d="M2 7 4.6 2.5 7.2 7z"/><circle cx="11.6" cy="4.75" r="2.35"/><rect x="5.6" y="9.4" width="4.6" height="4.6" rx=".8"/><path d="M8 6.25v1.5M11.25 9.75l1.25 1.25M4.25 9.75 3 11" opacity=".55"/>',
   'select-same': '<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1" opacity=".4"/><path d="M9.5 11.5l1.5 1.5 3-3.25"/>',
 
   // ---- colour ----

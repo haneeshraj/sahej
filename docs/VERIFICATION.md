@@ -7,13 +7,13 @@ What is checked, how to run it, and the latest results.
 | Check | Command | Result |
 |---|---|---|
 | Types: panel, host against ES3 + After Effects types, and the unit tests | `npm run check` | Pass |
-| Unit tests of the shared planning code and the panel's pure helpers | `npm test` | 43 / 43 pass |
+| Unit tests of the shared planning code and the panel's pure helpers | `npm test` | 61 / 61 pass |
 | Build, with the ES3 parse and the scan for APIs ExtendScript lacks | `npm run build` | Pass |
-| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 94 / 94 pass, 112 s |
+| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 106 / 106 pass, 179 s |
 | Panel screenshots in headless Chrome with the simulated host | `npm run screenshots` and a development script | Every board and page reviewed, no page errors |
 | Release package: signed, verified, installed and removed | `npm run package -- --self-signed` | 1.1.0: signature verified; the download unzipped, installed and uninstalled against a scratch folder |
 
-The integration tests ran on the current host script, Vertex Nulls included.
+The integration tests ran on the current host script, the 1.2 tools included.
 
 ## Unit tests (`tests/unit`)
 
@@ -35,6 +35,20 @@ type-checks the tests too (`tsconfig.test.json`).
   included); the rig expression run in Node (no jump through nested groups, a moved null moves
   its point, a deleted null leaves its point); null names read back from the expression; unique
   names; and the frames a bake keeps.
+- **motion**: loop expressions for each side; wiggle expressions run in Node (numbers or slider
+  names, a seamless loop, one axis only); Counter formatting against its expression for every
+  option, including the 32-bit slider rounding at the first and last numbers; the overshoot
+  curves (Inertia carrying on at the arriving speed and dying down, Bounce coming back lower and
+  shorter each time), keyframes that draw the same curve as After Effects' Bezier segments, land
+  on frames, stop before the next key and settle at rest, and the live expression only where the
+  motion stops; beats found where kicks start, quiet ones only when sensitive, and the shortest
+  gap keeping the stronger of two.
+- **rig**: the Connect Layers expression (a point at each layer, curves parallel to the
+  neighbours, closed loops, missing layers dropped); the Follow Path expression through nested
+  shape groups into the follower's space, open paths stopping at the end and closed ones
+  wrapping, along a mask, and turning with the path on top of the layer's own rotation; splitting
+  text into letters, words and lines with their ink boxes, lines a text box wrapped, emoji kept
+  whole, and a glyph count that does not match leaving the layer alone.
 - **panel-state**: stored settings merged over defaults, the "N changed" count of a folded
   section, and which tools a board section folds away.
 
@@ -53,6 +67,9 @@ what After Effects ended up with; `tests/ae/expect.mjs` holds the expected resul
 | Stagger | 12 | Layers by interval, from the bottom in groups, chained, from the playhead backwards, by graph, over the work area, in picked order, at random; keyframes across layers, per layer, and colliding |
 | Marker Motion | 10 | Copier at layer markers and with eases, Grow at composition markers and cut at the next marker, clearing a copy's range, live Copier, Grow, Integrate and replacing a live expression |
 | Vertex Nulls | 10 | A null per point with no jump, parented, timed and selected; nested groups with scale, rotation and skew (each null pulled far out becomes the corner of the shape's `sourceRectAtTime`); masks on a rotated 3D layer against `toWorld`; skipped shapes and errors; taken names and Sahaj's Rename; selecting one group; releasing a still, an animated (baked) and a keyframed rig, from one of its nulls, and keeping a null another layer is parented to |
+| Motion | 4 | Loop (cycle, ping-pong, remove); Wiggle within its amount, Y only, a seamless loop, per-property sliders that drive it and go with it, separated dimensions; Inertia and Bounce live against the analytic curve, and as keyframes: where they go, how After Effects draws them, an eased-in move and a move that carries on |
+| Text and audio | 5 | Beat Markers on a generated track (every kick found, a quiet one at high sensitivity only, other markers kept, the measuring null and its solid and folder removed); Counter formatting, keys and exact ends; Split Text into letters (each within 0.5 px of the glyph After Effects draws), lines of wrapped paragraph text, and Split Shapes |
+| Rig | 3 | Connect Layers through the layers in the order picked, below them, with Trim Paths and a stroke, following a moved layer; a closed curve; hub spokes; duplicate names refused; Follow Path ends on the path's ends, on a parented follower with separated dimensions, turning with the path, and Release keeping the motion; Parent to Null keeping every layer in place, in the middle, above the layers and spanning their time, under a shared parent, and at the first picked layer |
 | Easing | 7 | Cubic curves on 1D, overshooting and spatial properties, influence, easing every key, linear and hold, stepping through keyframe sets |
 | Key Clean | 3 | Straight lines, a sine wave and hold keyframes |
 | Grids | 1 | Drawing and removing the guide layer |
@@ -75,7 +92,9 @@ pages were captured in headless Chrome (320 px wide, the narrow end of a docked 
 reviewed; that review found and fixed segmented controls stretching to fill the page, the color
 palette and easing library sharing styles (which cut off swatch names), and two tool names too long
 for their tiles. The 1.0 review of the decluttered pages found the curve editor's value readout
-covering a handle when a curve reached the top of the graph; the readout now sits under the graph.
+covering a handle when a curve reached the top of the graph; the readout now sits under the graph. The 1.2
+review of the new pages shortened two tile names that were cut off (now Parent to Null and Split
+Shapes), gave Loop's four types the full width, and drew Inertia's swings larger in its preview.
 
 `npm run screenshots` regenerates the README images from the same simulated host
 (`tools/screenshots.mjs`), and fails on any page error.

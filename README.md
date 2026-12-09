@@ -16,15 +16,23 @@ favorites bar (Sahaj Mini), and your own scripts as tools.
 
 - **Repeat animation at markers.** Marker Motion copies the selected keyframes to every marker,
   or grows them, so each repetition carries on from the last.
+- **Animate to music.** Beat Markers puts a marker on every beat of a track, ready for Marker
+  Motion.
 - **Stagger anything.** Layers or keyframes, by an interval, as a chain, or along a curve.
-- **Shapes you can puppet.** Vertex Nulls puts a null on every point of a path or mask: animate
-  the nulls and the shape follows.
+- **Motion in one click.** Loop, Wiggle with sliders, and Inertia or Bounce wherever a move
+  stops, as keyframes you can edit or a live expression.
+- **Rigs.** Vertex Nulls puts a null on every point of a path or mask; Connect Layers draws a live
+  line between layers; Follow Path sends layers along a path; Parent to Null gives a selection
+  one null to move it by.
+- **Text.** Split Text into letters, words or lines that stay where they were, and Counter for
+  numbers that count up or down.
 - **Easing you can see.** A curve editor, exact influence, and a speed graph with sliders; one
   curve fits any keyframes; copy, paste and keep your favorite curves.
 - **Layout.** Align, distribute, arrange in a grid, composition guide grids, anchor points, flip.
 - **Color.** Palettes linked to the colors they set: change a swatch and the project follows.
 - **Project.** Sort, rename with patterns (expressions follow the new names), trim, decompose,
-  copy compositions, and focus groups that isolate layers and put everything back.
+  copy compositions, split shape layers by group, and focus groups that isolate layers and put
+  everything back.
 - **Calm by default.** Pages open with their main choices; the rest is one click away.
 - **Safe.** Every action is one undo step, says what it changed, and asks before deleting.
 
@@ -114,9 +122,37 @@ nulls and keeps the shape; if the nulls moved, their motion becomes path keyfram
 - The nulls are named after the layer and point ("Blob · Point 1"). Renaming them with Sahaj's
   **Rename** keeps the paths following them.
 
+**Loop** puts a live loop on the selected properties, or on every animated property of the
+selected layers: **Cycle**, **Ping-pong**, **Offset** (each repeat carries on from the last) or
+**Continue**, after the last keyframe, before the first, or both. **Wiggle** shakes the selected
+properties, or the Position of the selected layers, on top of their animation: frequency,
+amount, X or Y only, a seed and a seamless loop. It adds Frequency and Amount sliders to the
+layer, so the wiggle can be changed or animated there (fade it in, for example). Alt-click
+either tool to remove what it added.
+
+<p align="center"><img src="docs/images/motion.png" alt="Beat Markers, Wiggle with its options, Counter, and Connect Layers" width="100%"></p>
+
+**Beat Markers** puts a marker named Beat where each beat of the selected music starts, over the
+work area, on the layer or in the composition. **Sensitivity** finds quieter beats, and
+**Shortest gap** keeps the stronger of two beats that come too close. Run Marker Motion next to
+play an animation on every beat.
+
+**Split Text** turns each letter, word or line of the selected text layers into its own text
+layer, exactly where it was, with the same font, style, effects and keyframes; the original is
+hidden. **Counter** makes text layers count from one number to another from the current time,
+with decimals, a thousands separator, text before and after, and an ease into the last number.
+The count is a keyed slider on the layer, so it can be retimed there.
+
+**Connect Layers** draws a line (or a curve, or spokes from the first layer) through the
+selected layers in the order you picked them, and it stays attached as they move; it can close
+the loop, and Trim Paths can draw it on. **Follow Path** sends the selected layers along the mask
+or shape path of the layer you pick last, driven by a Follow Path slider over the work area, and
+can turn them with the path; **Release** bakes the motion into keyframes. **Parent to Null** adds
+one null in the middle of the selected layers and parents them to it, without moving anything.
+
 ### Easing
 
-<p align="center"><img src="docs/images/easing.png" alt="The Easing board, the cubic curve editor, and the Speed tab with sliders" width="100%"></p>
+<p align="center"><img src="docs/images/easing.png" alt="The Easing board, the cubic curve editor, the Speed tab with sliders, and Inertia with its preview" width="100%"></p>
 
 - **Ease, Ease In, Ease Out, Linear, Hold** with one click; a tile's tooltip lists its variants
   (Alt, Shift).
@@ -125,6 +161,9 @@ nulls and keeps the shape; if the nulls moved, their motion becomes path keyfram
 - **Influence:** exact influence per side, the same on both sides with one switch.
 - **Speed:** a speed graph with sliders for speed and influence on each side. The speed sliders
   scale to the selected segment; type any value in the box beside a slider.
+- **Inertia** and **Bounce:** where a move stops at a keyframe, carry it on and swing it back like
+  a spring, or bounce it back off the keyframe like a ball. They are written as keyframes you can
+  edit, or as a live expression; the page previews the curve and where the keyframes go.
 - **Copy / Paste Ease** (the curve, influence, speed or both), the **Ease Library** of built-in
   and saved curves, **Previous / Next Keys** to walk a timeline, and **Key Clean** to remove
   keyframes the animation does not need.
@@ -161,7 +200,7 @@ nulls and keeps the shape; if the nulls moved, their motion becomes path keyfram
 
 - **Sort Project** into folders by kind, **Rename** layers or project items with patterns
   (`[name]-[index]`) or find and replace, with a preview; expressions that refer to the old names
-  are updated.
+  are updated. **Split Shapes** gives each group of a shape layer its own layer, in place.
 - **Composition** settings, **Crop to Layers**, **Decompose** a precomp back into its parent,
   **Copy Comp** with its precomps; work area, trims and frame-snap stepping.
 - **Focus Groups** isolate sets of layers in the viewer, the timeline or both, and **Unfocus**

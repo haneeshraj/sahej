@@ -100,12 +100,33 @@ const scenes = {
     await h.page('Vertex Nulls');
     await h.click('.more-toggle');
   },
+  beats: async (h) => {
+    await h.tab('Animate');
+    await h.page('Beat Markers');
+  },
+  wiggle: async (h) => {
+    await h.tab('Animate');
+    await h.page('Wiggle');
+    await h.click('.more-toggle');
+  },
+  counter: async (h) => {
+    await h.tab('Animate');
+    await h.page('Counter');
+  },
+  connect: async (h) => {
+    await h.tab('Animate');
+    await h.page('Connect Layers');
+  },
   'stagger-graph': async (h) => {
     await h.tab('Animate');
     await h.page('Stagger');
     await h.text('.segmented button', 'Graph');
   },
   'easing-board': (h) => h.tab('Easing'),
+  inertia: async (h) => {
+    await h.tab('Easing');
+    await h.page('Inertia');
+  },
   'easing-curve': async (h) => {
     await h.tab('Easing');
     await h.page('Ease');
@@ -191,10 +212,17 @@ const collages = {
     ['stagger-graph', 'Stagger along a curve'],
     ['vertex-nulls', 'Vertex Nulls: points follow nulls'],
   ],
+  motion: [
+    ['beats', 'Beat Markers'],
+    ['wiggle', 'Wiggle, with sliders on the layer'],
+    ['counter', 'Counter'],
+    ['connect', 'Connect Layers'],
+  ],
   easing: [
     ['easing-board', 'The Easing board'],
     ['easing-curve', 'Curve'],
     ['easing-speed', 'Speed, with sliders'],
+    ['inertia', 'Inertia, with its keyframes'],
   ],
   layout: [
     ['layout-board', 'The Layout board'],

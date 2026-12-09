@@ -20,6 +20,11 @@ import { registerComps } from './features/comps.ts';
 import { registerTimeline } from './features/timeline.ts';
 import { registerFocus } from './features/focus.ts';
 import { registerVertexNulls } from './features/vertex-nulls.ts';
+import { registerMotion } from './features/motion.ts';
+import { registerBeats } from './features/beats.ts';
+import { registerSplit } from './features/split.ts';
+import { registerCounter } from './features/counter.ts';
+import { registerRig } from './features/rig.ts';
 
 registerCore();
 registerMarkerMotion();
@@ -35,6 +40,11 @@ registerComps();
 registerTimeline();
 registerFocus();
 registerVertexNulls();
+registerMotion();
+registerBeats();
+registerSplit();
+registerCounter();
+registerRig();
 
 $.global.SahajHost = {
   version: __SAHAJ_VERSION__,

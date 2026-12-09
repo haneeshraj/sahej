@@ -290,7 +290,7 @@ function anchorAt(layer: Layer, t: number): Vec3 {
 }
 
 /** Give a layer a new anchor (layer space) without moving it on screen. */
-function setAnchor(layer: Layer, target: Vec3, t: number): boolean {
+export function setAnchor(layer: Layer, target: Vec3, t: number): boolean {
   const a = anchorAt(layer, t);
   const d: Vec3 = [tidy(target[0]) - a[0], tidy(target[1]) - a[1], is3D(layer) ? tidy(target[2] || 0) - a[2] : 0];
   if (isZero(d)) return false;
