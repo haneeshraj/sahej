@@ -2,6 +2,30 @@
 
 All notable changes to Sahaj. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- **Textify** (Animate › Text): the selected text layers animate in and out one letter, word or
+  line at a time. Choose what each piece comes in with, from fifteen properties (Opacity, Scale,
+  Position, X and Y Rotation, Blur, Tracking, Fill Color, Character Offset and more), and how it
+  leaves: not at all, the way it came in, or with properties of its own. Pieces go left to right,
+  right to left, from the middle out or at random, a stagger apart, and settle with a speed and an
+  optional bounce. Each layer gets two text animators ("Textify In" and "Textify Out") timed from
+  its in and out points, and Stagger, Speed and Bounce sliders under Effects, so the look can be
+  changed or animated there. Running it again replaces the look; Alt-click (or Remove) takes it
+  off. Eight built-in looks (Pop, Rise, Blur in, Flip, Scramble, Typewriter, Drop, Spin), your own
+  to save, and Random for a new one.
+- Textify's extras, for any layer with a picture, not just text:
+  - **RGB split**: red, green and blue copies that drift apart, set by the Split and Jitter
+    sliders on a control null. At a Split of 0 they add up to the layer exactly.
+  - **Reflection**: a mirrored copy under the layer that fades away.
+  - **Shadow**: a soft, squashed shadow on the floor under it.
+  - **Clip to box**: the layer goes into a composition its own size, so anything moving outside
+    it is hidden (for text that slides in from out of view).
+
+  The copies follow the original's text and opacity.
+
 ## 1.2.0 (2026-12-09)
 
 ### Added

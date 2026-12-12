@@ -18,8 +18,9 @@ import type { BeatsApi } from './beats.ts';
 import type { SplitApi } from './split.ts';
 import type { CounterApi } from './counter.ts';
 import type { RigApi } from './rig.ts';
+import type { TextifyApi } from './textify.ts';
 
-export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi & StaggerApi & EasingApi & LayoutApi & ColorApi & ProjectApi & VertexNullsApi & MotionApi & BeatsApi & SplitApi & CounterApi & RigApi;
+export type HostApi = CoreApi & MarkerMotionApi & ScriptsApi & StaggerApi & EasingApi & LayoutApi & ColorApi & ProjectApi & VertexNullsApi & MotionApi & BeatsApi & SplitApi & CounterApi & RigApi & TextifyApi;
 
 export type Method = keyof HostApi;
 export type ArgsOf<M extends Method> = HostApi[M]['args'];

@@ -24,8 +24,9 @@ favorites bar (Sahaj Mini), and your own scripts as tools.
 - **Rigs.** Vertex Nulls puts a null on every point of a path or mask; Connect Layers draws a live
   line between layers; Follow Path sends layers along a path; Parent to Null gives a selection
   one null to move it by.
-- **Text.** Split Text into letters, words or lines that stay where they were, and Counter for
-  numbers that count up or down.
+- **Text.** Textify animates text in and out a letter, word or line at a time, with RGB split,
+  reflection, shadow and clipping extras; Split Text breaks text into letters, words or lines
+  that stay where they were; Counter makes numbers count up or down.
 - **Easing you can see.** A curve editor, exact influence, and a speed graph with sliders; one
   curve fits any keyframes; copy, paste and keep your favorite curves.
 - **Layout.** Align, distribute, arrange in a grid, composition guide grids, anchor points, flip.
@@ -136,6 +137,20 @@ either tool to remove what it added.
 work area, on the layer or in the composition. **Sensitivity** finds quieter beats, and
 **Shortest gap** keeps the stronger of two beats that come too close. Run Marker Motion next to
 play an animation on every beat.
+
+<p align="center"><img src="docs/images/text.png" alt="Textify's page with what each letter comes in with, its timing and extras, and Split Text" width="100%"></p>
+
+**Textify** animates the selected text layers in and out one letter, word or line at a time.
+Pick what each piece comes in with (Opacity, Scale, Position, X and Y Rotation, Blur, Fill
+Color, Character Offset and more) and how it leaves: not at all, the way it came in, or its own
+way. The pieces go left to right, right to left, from the middle out or at random, a
+**Stagger** apart, and settle with a **Speed** and an optional **Bounce**, as the preview draws.
+Two text animators hold the look, timed from the layer's in and out points, so trimming the layer
+retimes it, and the Stagger, Speed and Bounce sliders under Effects change or animate it without
+Sahaj. Eight looks are built in, **Random** makes a new one, and Alt-click removes it. The extras
+work on any layer: **RGB split** (red, green and blue copies that drift apart, from a control
+null), **Reflection**, **Shadow**, and **Clip to box**, which puts the layer in a composition its
+own size so text can slide in from out of view.
 
 **Split Text** turns each letter, word or line of the selected text layers into its own text
 layer, exactly where it was, with the same font, style, effects and keyframes; the original is

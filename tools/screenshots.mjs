@@ -113,6 +113,25 @@ const scenes = {
     await h.tab('Animate');
     await h.page('Counter');
   },
+  textify: async (h) => {
+    await h.tab('Animate');
+    await h.page('Textify');
+  },
+  // The lower half of the page: timing, the pivot and the extras.
+  'textify-lower': async (h, page) => {
+    await h.tab('Animate');
+    await h.page('Textify');
+    await h.click('.more-toggle');
+    await page.evaluate(() => {
+      const c = document.querySelector('.content');
+      c.scrollTop = c.scrollHeight;
+    });
+    await h.settle();
+  },
+  'split-text': async (h) => {
+    await h.tab('Animate');
+    await h.page('Split Text');
+  },
   connect: async (h) => {
     await h.tab('Animate');
     await h.page('Connect Layers');
@@ -217,6 +236,11 @@ const collages = {
     ['wiggle', 'Wiggle, with sliders on the layer'],
     ['counter', 'Counter'],
     ['connect', 'Connect Layers'],
+  ],
+  text: [
+    ['textify', 'Textify: what comes in'],
+    ['textify-lower', 'Timing and extras'],
+    ['split-text', 'Split Text'],
   ],
   easing: [
     ['easing-board', 'The Easing board'],

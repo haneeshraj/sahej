@@ -24,6 +24,7 @@ import { registerMotion } from './features/motion.ts';
 import { registerBeats } from './features/beats.ts';
 import { registerSplit } from './features/split.ts';
 import { registerCounter } from './features/counter.ts';
+import { registerTextify } from './features/textify.ts';
 import { registerRig } from './features/rig.ts';
 
 registerCore();
@@ -44,6 +45,7 @@ registerMotion();
 registerBeats();
 registerSplit();
 registerCounter();
+registerTextify();
 registerRig();
 
 $.global.SahajHost = {

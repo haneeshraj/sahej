@@ -2,6 +2,7 @@
 // Each checker gets the case's returned object and node:assert/strict.
 
 import { overshootAt, overshootKeys } from '../../src/core/overshoot.ts';
+import { settleAmount } from '../../src/core/textify.ts';
 import { KICKS, QUIET } from './make-wav.mjs';
 
 const FD = 1 / 30;
@@ -100,6 +101,20 @@ function rgbIs(got, exp, msg, assert, eps = 2e-3) {
 }
 
 const hasColor = (list, c) => list.some((x) => [0, 1, 2].every((i) => near(x[i], c[i], 2e-3)));
+
+/**
+ * Where "HHHHH" is drawn when each piece starts `dist` px lower (Textify In with Position [0, dist]):
+ * the highest and the lowest piece set the box. With an out point, Textify Out sends them back.
+ */
+function textifyRect(rest, t, { n = 5, stagger, speed, bounce, dist = 200, outPoint = null }) {
+  const offs = [];
+  for (let i = 0; i < n; i++) {
+    let a = settleAmount(t - i * stagger, speed, bounce);
+    if (outPoint !== null) a += settleAmount(outPoint - FD - (n - 1 - i) * stagger - t, speed, bounce);
+    offs.push((dist * a) / 100);
+  }
+  return [rest[0], rest[1] + Math.min(...offs), rest[2], rest[3] + Math.max(...offs)];
+}
 
 export const EXPECT = {
   'mm.copier.layer'(r, assert) {
@@ -1227,5 +1242,173 @@ export const EXPECT = {
     r.before2.forEach((b, i) => assert.ok(closeVec(r.shared.after[i], b, 0.01), 'nothing moves'));
     assert.ok(closeVec(r.shared.at, r.before2[0], 0.01), 'at the first picked layer');
     err(r.e1, assert, 'NO_SELECTION');
+  },
+  // ---- Textify ----
+  'tx.apply'(r, assert) {
+    assert.equal(ok(r.res, assert).summary, 'Textified 1 text layer: in with Position, out the same way.');
+    assert.deepEqual(r.anims.map((a) => a.name), ['Textify In', 'Textify Out']);
+    r.anims.forEach((a, i) => {
+      const side = i === 0 ? 'In' : 'Out';
+      assert.deepEqual(a.values['ADBE Text Position 3D'], [0, 200, 0]);
+      assert.deepEqual(a.values['ADBE Text Scale 3D'], [100, 100, 100], 'nothing else added');
+      assert.equal(a.sels.length, 1);
+      const s = a.sels[0];
+      assert.deepEqual([s.name, s.match, s.basedOn, s.error], [side, 'ADBE Text Expressible Selector', 2, ''], JSON.stringify(s));
+      assert.ok(s.expr.startsWith('// Sahaj Textify ' + side) && s.expr.includes('one character at a time, left to right'), s.expr);
+    });
+    assert.deepEqual(r.effects, [
+      ['Textify Stagger', 'ADBE Slider Control', 3],
+      ['Textify Speed', 'ADBE Slider Control', 8],
+      ['Textify Bounce', 'ADBE Slider Control', 0],
+    ]);
+    assert.equal(r.grouping, 1, 'each character turns around itself');
+    assert.equal(r.perChar, false);
+    r.times.forEach((t, i) => {
+      const want = textifyRect(r.rest, t, { stagger: 0.1, speed: 8, bounce: 0, outPoint: 10 });
+      assert.ok(closeVec(r.rects[i], want, 0.05), `at ${t} s drawn at ${JSON.stringify(r.rects[i])}, want ${JSON.stringify(want)}`);
+    });
+  },
+  'tx.bounce'(r, assert) {
+    ok(r.res, assert);
+    assert.deepEqual(r.anims.map((a) => a.name), ['Textify In'], 'no Out animator');
+    r.times.forEach((t, i) => {
+      const want = textifyRect(r.rest, t, { stagger: 0.2, speed: 8, bounce: 2 });
+      assert.ok(closeVec(r.rects[i], want, 0.05), `at ${t} s drawn at ${JSON.stringify(r.rects[i])}, want ${JSON.stringify(want)}`);
+    });
+    assert.ok(r.rects[0][1] < r.rest[1] - 20, 'the first piece swings past where it rests: ' + JSON.stringify([r.rects[0], r.rest]));
+  },
+  'tx.reapply'(r, assert) {
+    assert.equal(ok(r.first, assert).summary, 'Textified 1 text layer: in with Scale and Opacity, out the same way.');
+    assert.deepEqual(r.firstAnims.map((a) => a.name), ['Mine', 'Textify In', 'Textify Out']);
+    assert.equal(r.firstAnims[0].sels.length, 0, "the user's own animator is untouched");
+    const fin = r.firstAnims[1];
+    assert.deepEqual([fin.values['ADBE Text Scale 3D'], fin.values['ADBE Text Opacity']], [[0, 0, 100], 0]);
+    assert.ok(fin.sels[0].expr.includes('seedRandom(i, true);'), fin.sels[0].expr);
+    assert.equal(fin.sels[0].error, '');
+    assert.equal(ok(r.second, assert).summary, 'Re-textified 1 text layer: in with Opacity.');
+    assert.deepEqual(r.anims.map((a) => a.name), ['Mine', 'Textify In']);
+    const s = r.anims[1].sels[0];
+    assert.deepEqual([s.basedOn, s.error], [3, '']);
+    assert.ok(s.expr.includes('one word at a time, from the middle out') && s.expr.includes('Math.floor(Math.abs(i - (n + 1) / 2))'), s.expr);
+    assert.deepEqual(r.anims[1].values['ADBE Text Scale 3D'], [100, 100, 100], 'the old Scale went with the old animator');
+    assert.deepEqual(r.effects, [
+      ['Keep', 'ADBE Slider Control', 0],
+      ['Textify Stagger', 'ADBE Slider Control', 5],
+      ['Textify Speed', 'ADBE Slider Control', 12],
+      ['Textify Bounce', 'ADBE Slider Control', 0],
+    ]);
+    assert.equal(r.grouping, 2, 'each word turns around itself');
+  },
+  'tx.remove'(r, assert) {
+    ok(r.applied, assert);
+    assert.equal(ok(r.removed, assert).summary, 'Removed Textify from 1 text layer.');
+    assert.deepEqual(r.after.anims.map((a) => a.name), ['Mine']);
+    assert.deepEqual(r.after.effects.map((e) => e[0]), ['Keep', 'Textify Speed'], 'a slider another expression reads stays');
+    err(r.again, assert, 'NOT_FOUND');
+  },
+  'tx.props'(r, assert) {
+    const res = JSON.parse(r.res);
+    assert.equal(res.ok, true, r.res);
+    assert.ok(res.warnings.some((w) => /per-character 3D/.test(w)), r.res);
+    assert.equal(r.perChar, true);
+    assert.equal(r.grouping, 4, 'the whole layer turns around one point');
+    const [a, b] = r.anims;
+    assert.deepEqual([a.name, b.name], ['Textify In', 'Textify Out']);
+    assert.deepEqual(a.values, {
+      'ADBE Text Opacity': 10,
+      'ADBE Text Scale 3D': [20, 30, 100],
+      'ADBE Text Position 3D': [5, 60, 0],
+      'ADBE Text Rotation': 45,
+      'ADBE Text Rotation X': 30,
+      'ADBE Text Rotation Y': -30,
+      'ADBE Text Blur': [12, 8],
+      'ADBE Text Tracking Amount': 25,
+      'ADBE Text Skew': 15,
+      'ADBE Text Skew Axis': 40,
+      'ADBE Text Anchor Point 3D': [3, -40, 0],
+      'ADBE Text Line Spacing': [0, 20],
+      'ADBE Text Character Offset': 7,
+      'ADBE Text Character Replace': 95,
+      'ADBE Text Fill Color': [1, 0.5, 0.25, 1],
+    });
+    assert.deepEqual([b.values['ADBE Text Blur'], b.values['ADBE Text Opacity'], b.values['ADBE Text Position 3D']], [[50, 50], 100, [0, 0, 0]], 'Out has only its own Blur');
+    for (const x of [a, b]) {
+      assert.deepEqual([x.sels[0].basedOn, x.sels[0].error], [4, ''], JSON.stringify(x.sels[0]));
+      assert.ok(x.sels[0].expr.includes('one line at a time, bottom to top') && x.sels[0].expr.includes('var rank = n - i, last = n - 1;'), x.sels[0].expr);
+    }
+  },
+  'tx.select'(r, assert) {
+    err(r.none, assert, 'NO_SELECTION');
+    err(r.solidOnly, assert, 'INVALID_SELECTION');
+    const m = JSON.parse(r.mixed);
+    assert.ok(m.ok && m.warnings.some((w) => /1 selected layer is not text/.test(w)), r.mixed);
+    err(r.empty, assert, 'INVALID_ARGS');
+    err(r.extraNull, assert, 'INVALID_SELECTION');
+    err(r.badKind, assert, 'INVALID_ARGS');
+  },
+  'tx.rgb'(r, assert) {
+    assert.match(ok(r.res, assert).summary, /^Split 1 layer into red, green and blue copies/);
+    assert.deepEqual(r.names, ['Logo RGB Split', 'Logo Blue', 'Logo Green', 'Logo Red', 'Logo']);
+    assert.equal(r.original, false, 'the original is hidden');
+    assert.equal(r.nullLayer, true);
+    assert.deepEqual(
+      r.info.map((c) => [c.name, c.enabled, c.blend]),
+      [['Logo Blue', true, 'add'], ['Logo Green', true, 'add'], ['Logo Red', true, 'normal']],
+    );
+    // Set Channels: the other two colours Full Off (10), alpha untouched.
+    assert.deepEqual(
+      r.info.map((c) => [c.channels[0], c.channels[1].map((v) => v === 10)]),
+      [['RGB Split Blue', [true, true, false, false]], ['RGB Split Green', [true, false, true, false]], ['RGB Split Red', [false, true, true, false]]],
+    );
+    assert.deepEqual(r.controls, [['Split', 'ADBE Slider Control', 8], ['Jitter', 'ADBE Slider Control', 0]]);
+    const xy = (list) => list.map((p) => (Array.isArray(p) ? p.slice(0, 2) : p));
+    assert.deepEqual(xy(r.at8), [[608, 400], [600, 400], [592, 400]]);
+    assert.deepEqual(xy(r.at20), [[620, 400], [600, 400], [580, 400]]);
+    r.jitter.flat().forEach((p) => assert.ok(Array.isArray(p), 'jitter: ' + p));
+    assert.notDeepEqual(xy(r.jitter[0]), xy(r.at20), 'Jitter moves them');
+    assert.deepEqual(r.texts, ['Yes', 'Yes', 'Yes'], 'the copies show the original text');
+  },
+  'tx.mirror'(r, assert) {
+    assert.equal(ok(r.refl, assert).summary, 'Added a reflection under 1 layer.');
+    assert.equal(ok(r.shad, assert).summary, 'Added a shadow under 1 layer.');
+    const at = r.names.indexOf('Title');
+    assert.deepEqual(r.names.slice(at, at + 3), ['Title', 'Title Shadow', 'Title Reflection']);
+    assert.deepEqual(r.parents, ['Title', 'Title']);
+    // Each copy's bottom edge meets the text's; its top reaches down a text height (reflection) or 0.4 of one (shadow).
+    for (let k = 0; k < 2; k++) {
+      assert.ok(closeVec(r.reflEdges[k], r.title[k], 0.05), `reflection bottom ${JSON.stringify(r.reflEdges[k])} != ${JSON.stringify(r.title[k])}`);
+      assert.ok(closeVec(r.shadEdges[k], r.title[k], 0.05), `shadow bottom ${JSON.stringify(r.shadEdges[k])} != ${JSON.stringify(r.title[k])}`);
+      assert.ok(closeVec(r.reflEdges[k + 2], r.below[k], 0.05), `reflection top ${JSON.stringify(r.reflEdges[k + 2])} != ${JSON.stringify(r.below[k])}`);
+      assert.ok(closeVec(r.shadEdges[k + 2], r.below[k + 2], 0.05), `shadow top ${JSON.stringify(r.shadEdges[k + 2])} != ${JSON.stringify(r.below[k + 2])}`);
+    }
+    assert.deepEqual(r.scales.map((s) => s.slice(0, 2)), [[100, -100], [100, -40]]);
+    assert.deepEqual(r.opacity, [30, 35]);
+    const f = Math.round(r.h * 0.45);
+    assert.deepEqual(r.mask, ['Reflection fade', [f, f]]);
+    assert.deepEqual(r.shadowFx.map((e) => [e[0], e[1]]), [['Shadow color', 'ADBE Fill'], ['Shadow softness', 'ADBE Gaussian Blur 2']]);
+    assert.deepEqual(r.shadowFill, [0, 0, 0, 1]);
+    assert.equal(r.shadowBlur, Math.max(4, Math.round(r.h * 0.12)));
+    assert.deepEqual(r.texts, ['Glass', 'Glass'], 'the copies show the original text');
+    assert.deepEqual(r.faded, [15, 17.5], 'and fade with it');
+    ok(r.card, assert);
+    assert.equal(r.cardShadow, 'Card');
+  },
+  'tx.clip'(r, assert) {
+    ok(r.textified, assert);
+    assert.equal(ok(r.res, assert).summary, 'Put 1 layer in a box of its own size: whatever moves outside it is hidden.');
+    assert.equal(r.box, 'Slide Box');
+    r.before.forEach((p, i) => assert.ok(closeVec(r.after[i], p, 0.02), `corner ${i} at ${JSON.stringify(r.after[i])}, was ${JSON.stringify(p)}`));
+    const xs = r.before.map((p) => p[0]);
+    const ys = r.before.map((p) => p[1]);
+    const x0 = Math.floor(Math.min(...xs));
+    const y0 = Math.floor(Math.min(...ys));
+    const w = Math.ceil(Math.max(...xs)) - x0;
+    const h = Math.ceil(Math.max(...ys)) - y0;
+    assert.deepEqual(r.size, [w, h]);
+    assert.deepEqual(r.anchor.slice(0, 2), [w / 2, h / 2]);
+    assert.deepEqual(r.position.slice(0, 2), [x0 + w / 2, y0 + h / 2]);
+    assert.equal(r.innerAnims, 2, 'Textify went into the box with the text');
+    const e = err(r.skipped, assert, 'INVALID_SELECTION');
+    assert.ok(/Kid has a parent/.test(e.message) && /Deep is 3D/.test(e.message), e.message);
   },
 };

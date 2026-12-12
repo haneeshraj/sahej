@@ -11,6 +11,7 @@ import { motionTools, overshootTools } from '../features/motion/index.ts';
 import { beatsTools } from '../features/beats/index.ts';
 import { explodeTools, splitTools } from '../features/split/index.ts';
 import { counterTools } from '../features/counter/index.ts';
+import { textifyTools } from '../features/textify/index.ts';
 import { rigTools } from '../features/rig/index.ts';
 import { easingTools } from '../features/easing/index.ts';
 import { layoutTools } from '../features/layout/index.ts';
@@ -34,6 +35,7 @@ export const TOOLS: ToolDef[] = [
   ...motionTools,
   ...staggerTools,
   ...beatsTools,
+  ...textifyTools,
   ...splitTools,
   ...counterTools,
   ...vertexNullsTools,

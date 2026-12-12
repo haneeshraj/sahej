@@ -2,18 +2,18 @@
 
 What is checked, how to run it, and the latest results.
 
-## Latest results (2026-12-09)
+## Latest results (2026-12-12)
 
 | Check | Command | Result |
 |---|---|---|
 | Types: panel, host against ES3 + After Effects types, and the unit tests | `npm run check` | Pass |
-| Unit tests of the shared planning code and the panel's pure helpers | `npm test` | 61 / 61 pass |
+| Unit tests of the shared planning code and the panel's pure helpers | `npm test` | 68 / 68 pass |
 | Build, with the ES3 parse and the scan for APIs ExtendScript lacks | `npm run build` | Pass |
-| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 106 / 106 pass, 179 s |
+| Integration tests in After Effects 2025 (25.5), Windows | `npm run test:ae` | 115 / 115 pass, 169 s |
 | Panel screenshots in headless Chrome with the simulated host | `npm run screenshots` and a development script | Every board and page reviewed, no page errors |
 | Release package: signed, verified, installed and removed | `npm run package -- --self-signed` | 1.2.0: signature verified; the download unzipped, installed and uninstalled against a scratch folder |
 
-The integration tests ran on the current host script, the 1.2 tools included.
+The integration tests ran on the current host script, Textify included.
 
 ## Unit tests (`tests/unit`)
 
@@ -49,6 +49,11 @@ type-checks the tests too (`tsconfig.test.json`).
   wrapping, along a mask, and turning with the path on top of the layer's own rotation; splitting
   text into letters, words and lines with their ink boxes, lines a text box wrapped, emoji kept
   whole, and a glyph count that does not match leaving the layer alone.
+- **textify**: the timing expressions run in Node: each piece waits for its turn after the in
+  point and settles (with and without a bounce), Out ends with the last piece back on the
+  layer's last frame, the four orders (the middle out, a seeded random that stays the same every
+  frame), other slider names and the comment line; recipes cleaned and defaulted, the animator
+  value and pivot for every property, and random looks that come out already clean.
 - **panel-state**: stored settings merged over defaults, the "N changed" count of a folded
   section, and which tools a board section folds away.
 
@@ -70,6 +75,7 @@ what After Effects ended up with; `tests/ae/expect.mjs` holds the expected resul
 | Motion | 4 | Loop (cycle, ping-pong, remove); Wiggle within its amount, Y only, a seamless loop, per-property sliders that drive it and go with it, separated dimensions; Inertia and Bounce live against the analytic curve, and as keyframes: where they go, how After Effects draws them, an eased-in move and a move that carries on |
 | Text and audio | 5 | Beat Markers on a generated track (every kick found, a quiet one at high sensitivity only, other markers kept, the measuring null and its solid and folder removed); Counter formatting, keys and exact ends; Split Text into letters (each within 0.5 px of the glyph After Effects draws), lines of wrapped paragraph text, and Split Shapes |
 | Rig | 3 | Connect Layers through the layers in the order picked, below them, with Trim Paths and a stroke, following a moved layer; a closed curve; hub spokes; duplicate names refused; Follow Path ends on the path's ends, on a parented follower with separated dimensions, turning with the path, and Release keeping the motion; Parent to Null keeping every layer in place, in the middle, above the layers and spanning their time, under a shared parent, and at the first picked layer |
+| Textify | 9 | Timing measured from the drawn text: each piece waits its turn and settles, a bounce swings past rest, the sliders under Effects drive it, and Out sends every piece back by the last frame; running again replaces only its own animators; Remove keeps a slider another expression reads; all fifteen properties and their values, per-character 3D; selection errors; RGB split copies (channels, blend modes, offsets from the null's sliders, jitter, linked text); Reflection and Shadow meeting the text's bottom edge on a rotated, scaled layer and following its text and opacity; Clip to box keeping every corner in place |
 | Easing | 7 | Cubic curves on 1D, overshooting and spatial properties, influence, easing every key, linear and hold, stepping through keyframe sets |
 | Key Clean | 3 | Straight lines, a sine wave and hold keyframes |
 | Grids | 1 | Drawing and removing the guide layer |

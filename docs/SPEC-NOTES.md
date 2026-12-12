@@ -243,6 +243,42 @@ search cover the same needs.
 - **Split Shapes** makes one copy of the layer per top-level group, each keeping only its group,
   named after it.
 
+### Textify (added after 1.2, not in the spec)
+
+- **Two animators, values written in.** Each layer gets "Textify In" and "Textify Out", each with
+  the chosen properties set to where a piece starts (In) or ends (Out), and one Expression
+  Selector whose Amount is the timing. The values live on the animator properties themselves,
+  where After Effects shows them, rather than on an effect control per property. Out can mirror
+  In (the same properties, the move played backwards), have properties of its own, or be left
+  off.
+- **The timing.** A piece waits at 100% until its turn, `rank × stagger` after the layer's in
+  point, then settles as `100·e^(−speed·t)·cos(2π·bounce·t)`, overshooting past rest when Bounce
+  is above 0 (After Effects takes the negative amounts). Out plays the same backwards so the last
+  piece is back at 100% on the layer's last frame. Rank comes from the order: left to right, right
+  to left, the middle out (`floor(|i − (n + 1) / 2|)`), or random (`seedRandom(i, true)`, the same
+  order every frame). The stagger is in frames. Stagger, Speed and Bounce are sliders under
+  Effects that the expressions read, so they can be changed or keyed there; a clashing effect name
+  gets a new one ("Textify Speed 2") and the expressions follow it.
+- **Pieces and pivot.** Characters leave spaces out (Based On: Characters Excluding Spaces). The
+  pivot (Anchor Point Grouping) follows the pieces unless set: each character, word or line turns
+  and scales around itself. X or Y Rotation turns on per-character 3D, with a warning.
+- **Running it again** removes the animators whose selectors carry a `// Sahaj Textify` line and
+  builds new ones; other animators and effects are left alone. Removing it also removes the
+  sliders once no expression on the layer reads them.
+- **Random** picks one or two moves, usually with Opacity, sometimes a fill color, and a timing
+  that suits the pieces (a shorter stagger for letters than for lines).
+- **RGB split** makes three copies with Set Channels keeping one channel each. The lowest (red)
+  keeps the layer's blend mode and the other two add onto it, so at a Split of 0 they add up to
+  the layer exactly over any background (checked in a render, within 1/255). Their positions read
+  the Split and Jitter sliders on a control null. The original is hidden, and the copies show its
+  text through a Source Text expression.
+- **Reflection and Shadow** are copies parented to the layer and flipped about its bottom edge
+  (the shadow squashed to 40%), with an opacity expression that follows the layer's. The
+  reflection fades through a feathered mask; the shadow is filled black and blurred.
+- **Clip to box** measures the layer as set (text animators off), precomposes it into a
+  composition the size of that box and moves the box layer so nothing shifts on screen. Parented
+  and 3D layers are skipped.
+
 ## Decisions confirmed at the 1.0 review
 
 - **Grow** keeps **Step** (the spec's table) as the default; **Integrate** (the reference's
@@ -292,6 +328,10 @@ search cover the same needs.
 - **Follow Path** takes the first mask, else the first shape path, of the path layer; select a
   Path or Mask Path property to choose another. Rectangles, ellipses and stars count once they are
   converted to Bezier paths.
+- **Textify** times the pieces from the layer's in and out points, so a layer trimmed shorter
+  than the stagger and settle of all its pieces cuts the last ones short. Its extras are copies
+  made once: running Textify again on the original does not change the copies (select them too).
+  Clip to box measures the layer at the current time.
 - **Platforms.** Tested in After Effects 2025 (25.5) on Windows. The macOS paths (data folder,
   `PlayerDebugMode`) are written but have not been run on a Mac.
 
@@ -339,6 +379,11 @@ Found by the integration tests in After Effects 2025 (25.5):
     one group per drawn character in the text layer's space. Split Text measures the groups,
     deletes the outlines and turns the layer back on.
 18. Adding or removing a property makes references to its sibling properties invalid, so Connect
-    Layers and Split Shapes look a group up again after each change.
+    Layers, Split Shapes and Textify look a group up again after each change.
 19. `comp.selectedLayers` lists layers in the order they were picked, which Connect Layers and
     Follow Path use for the line's order and the path layer.
+20. Text and shape layers are not `instanceof AVLayer` in ExtendScript, though they have its
+    properties. Textify's extras test for all three.
+21. A text animator added by a script has no selector, and adding X or Y Rotation to one turns
+    the layer's per-character 3D on by itself. Textify adds its Expression Selector, and notes
+    whether 3D was on before it starts, to say when it turned it on.

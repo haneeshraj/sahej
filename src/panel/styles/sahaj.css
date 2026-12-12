@@ -1953,6 +1953,71 @@ p {
 }
 
 /* ------------------------------------------------------------------------------------------ */
+/* Textify */
+
+.tx-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+}
+
+.tx-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.tx-props {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tx-prop {
+  display: grid;
+  grid-template-columns: minmax(64px, 30%) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--row);
+}
+
+.tx-prop-label {
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-prop-label[data-tip] {
+  text-decoration: underline dotted rgba(128, 128, 128, 0.45);
+  text-underline-offset: 3px;
+}
+
+.tx-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+
+.tx-char {
+  width: 48px;
+  text-align: center;
+  font-family: var(--mono);
+}
+
+.tx-empty {
+  padding: 6px 0;
+  color: var(--text-faint);
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------------------------------------ */
 /* Counter sample */
 
 .ct-sample {
