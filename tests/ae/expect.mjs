@@ -1245,7 +1245,7 @@ export const EXPECT = {
   },
   // ---- Textify ----
   'tx.apply'(r, assert) {
-    assert.equal(ok(r.res, assert).summary, 'Textified 1 text layer: in with Position, out the same way.');
+    assert.equal(ok(r.res, assert).summary, 'Textified 1 text layer: in with Y Position, out the same way.');
     assert.deepEqual(r.anims.map((a) => a.name), ['Textify In', 'Textify Out']);
     r.anims.forEach((a, i) => {
       const side = i === 0 ? 'In' : 'Out';
@@ -1314,14 +1314,18 @@ export const EXPECT = {
     assert.equal(r.grouping, 4, 'the whole layer turns around one point');
     const [a, b] = r.anims;
     assert.deepEqual([a.name, b.name], ['Textify In', 'Textify Out']);
-    assert.deepEqual(a.values, {
+    // Scale is set to [20, 20, 100]. When X Rotation then switches per-character 3D on, After
+    // Effects turns a uniform scale uniform in Z too; a flat letter looks the same either way.
+    const scale = a.values['ADBE Text Scale 3D'];
+    assert.ok(scale[0] === 20 && scale[1] === 20 && (scale[2] === 20 || scale[2] === 100), JSON.stringify(scale));
+    assert.deepEqual({ ...a.values, 'ADBE Text Scale 3D': null }, {
       'ADBE Text Opacity': 10,
-      'ADBE Text Scale 3D': [20, 30, 100],
+      'ADBE Text Scale 3D': null,
       'ADBE Text Position 3D': [5, 60, 0],
       'ADBE Text Rotation': 45,
       'ADBE Text Rotation X': 30,
       'ADBE Text Rotation Y': -30,
-      'ADBE Text Blur': [12, 8],
+      'ADBE Text Blur': [12, 12],
       'ADBE Text Tracking Amount': 25,
       'ADBE Text Skew': 15,
       'ADBE Text Skew Axis': 40,

@@ -127,7 +127,7 @@
     }
 
     function recipe(patch) {
-        var r = { inProps: [{ id: "position", value: [0, 200] }], outMode: "mirror", outProps: [], basedOn: "characters", order: "forward", stagger: 3, speed: 8, bounce: 0, pivot: "auto" };
+        var r = { inProps: [{ id: "positionY", value: [200] }], outProps: [{ id: "positionY", value: [200] }], basedOn: "characters", order: "forward", stagger: 3, speed: 8, bounce: 0, pivot: "auto" };
         for (var k in patch) { if (patch.hasOwnProperty(k)) { r[k] = patch[k]; } }
         return r;
     }
@@ -151,7 +151,7 @@
         var l = textLayer(comp, "Title", "HHHHH", 100);
         var rest = rect(l, 5);
         pick(comp, [l]);
-        var res = T.call("textify.apply", recipe({ outMode: "none" }));
+        var res = T.call("textify.apply", recipe({ outProps: [] }));
         l = comp.layer("Title");
         // The sliders under Effects drive it: a bounce and a stagger set there.
         l.property("ADBE Effect Parade").property("Textify Bounce").property(1).setValue(2);
@@ -168,11 +168,12 @@
         anims(l).addProperty("ADBE Text Animator").name = "Mine";
         comp.layer("Title").property("ADBE Effect Parade").addProperty("ADBE Slider Control").name = "Keep";
         pick(comp, [comp.layer("Title")]);
-        var first = T.call("textify.apply", recipe({ inProps: [{ id: "scale", value: [0, 0] }, { id: "opacity", value: [0] }], order: "random", stagger: 2, bounce: 2 }));
+        var look = [{ id: "scale", value: [0] }, { id: "opacity", value: [0] }];
+        var first = T.call("textify.apply", recipe({ inProps: look, outProps: look, order: "random", stagger: 2, bounce: 2 }));
         rect(comp.layer("Title"), 0.2);
         var firstAnims = animInfo(comp.layer("Title"));
         pick(comp, [comp.layer("Title")]);
-        var second = T.call("textify.apply", recipe({ inProps: [{ id: "opacity", value: [0] }], outMode: "none", basedOn: "words", order: "middle", stagger: 5, speed: 12 }));
+        var second = T.call("textify.apply", recipe({ inProps: [{ id: "opacity", value: [0] }], outProps: [], basedOn: "words", order: "middle", stagger: 5, speed: 12 }));
         l = comp.layer("Title");
         rect(l, 0.2);
         return { first: first, firstAnims: firstAnims, second: second, anims: animInfo(l), effects: effectList(l), grouping: grouping(l) };
@@ -201,12 +202,13 @@
         var l = textLayer(comp, "Title", "Hello\rWorld", 80);
         pick(comp, [l]);
         var ins = [
-            { id: "opacity", value: [10] }, { id: "scale", value: [20, 30] }, { id: "position", value: [5, 60] }, { id: "rotation", value: [45] },
-            { id: "rotationX", value: [30] }, { id: "rotationY", value: [-30] }, { id: "blur", value: [12, 8] }, { id: "tracking", value: [25] },
-            { id: "skew", value: [15] }, { id: "skewAxis", value: [40] }, { id: "anchor", value: [3, -40] }, { id: "lineSpacing", value: [0, 20] },
-            { id: "charOffset", value: [7] }, { id: "charValue", value: [95] }, { id: "fill", value: [1, 0.5, 0.25] }
+            { id: "opacity", value: [10] }, { id: "scale", value: [20] }, { id: "positionX", value: [5] }, { id: "positionY", value: [60] },
+            { id: "rotation", value: [45] }, { id: "rotationX", value: [30] }, { id: "rotationY", value: [-30] }, { id: "blur", value: [12] },
+            { id: "tracking", value: [25] }, { id: "skew", value: [15] }, { id: "skewAxis", value: [40] }, { id: "anchorX", value: [3] },
+            { id: "anchorY", value: [-40] }, { id: "lineSpacing", value: [20] }, { id: "charOffset", value: [7] }, { id: "charValue", value: [95] },
+            { id: "fill", value: [1, 0.5, 0.25] }
         ];
-        var res = T.call("textify.apply", recipe({ inProps: ins, outMode: "own", outProps: [{ id: "blur", value: [50, 50] }], basedOn: "lines", order: "backward", stagger: 1, bounce: 1, pivot: "all" }));
+        var res = T.call("textify.apply", recipe({ inProps: ins, outProps: [{ id: "blur", value: [50] }], basedOn: "lines", order: "backward", stagger: 1, bounce: 1, pivot: "all" }));
         l = comp.layer("Title");
         rect(l, 0.1);
         rect(l, 9.9);
@@ -224,7 +226,7 @@
         pick(comp, [comp.layer("Box"), comp.layer("Title")]);
         var mixed = T.call("textify.apply", recipe({}));
         pick(comp, [comp.layer("Title")]);
-        var empty = T.call("textify.apply", recipe({ inProps: [], outMode: "none" }));
+        var empty = T.call("textify.apply", recipe({ inProps: [], outProps: [] }));
         var n = comp.layers.addNull();
         n.name = "Null";
         pick(comp, [comp.layer("Null")]);

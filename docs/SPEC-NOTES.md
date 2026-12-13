@@ -246,11 +246,19 @@ search cover the same needs.
 ### Textify (added after 1.2, not in the spec)
 
 - **Two animators, values written in.** Each layer gets "Textify In" and "Textify Out", each with
-  the chosen properties set to where a piece starts (In) or ends (Out), and one Expression
-  Selector whose Amount is the timing. The values live on the animator properties themselves,
-  where After Effects shows them, rather than on an effect control per property. Out can mirror
-  In (the same properties, the move played backwards), have properties of its own, or be left
-  off.
+  the chosen effects set to where a piece starts (In) or ends (Out), and one Expression Selector
+  whose Amount is the timing. The values live on the animator properties themselves, where After
+  Effects shows them, rather than on an effect control per property. With no Out effects the
+  text stays on and there is no Out animator.
+- **The page** is kept short: a Textify button, looks, the effects as buttons for In and for
+  Out, Mirror (the other side gets the same effects, so the text leaves the
+  way it came in), Random and Untextify. A preview plays the look on sample text from the same
+  math as the expressions (`src/core/textify-preview.ts`), as if the title were 100 px; it plays
+  while the pointer is over the panel and rests on the settled text otherwise.
+- **One value per effect.** X and Y Position are separate effects that share the animator's
+  Position property (and X and Y Anchor its Anchor Point); Scale and Blur take one value for both
+  directions; Line Spacing sets its Y. Looks saved with 1.3.0, which kept X and Y together and
+  said how the text leaves with an Out mode, are converted when they load.
 - **The timing.** A piece waits at 100% until its turn, `rank × stagger` after the layer's in
   point, then settles as `100·e^(−speed·t)·cos(2π·bounce·t)`, overshooting past rest when Bounce
   is above 0 (After Effects takes the negative amounts). Out plays the same backwards so the last
@@ -265,8 +273,9 @@ search cover the same needs.
 - **Running it again** removes the animators whose selectors carry a `// Sahaj Textify` line and
   builds new ones; other animators and effects are left alone. Removing it also removes the
   sliders once no expression on the layer reads them.
-- **Random** picks one or two moves, usually with Opacity, sometimes a fill color, and a timing
-  that suits the pieces (a shorter stagger for letters than for lines).
+- **Random** picks one or two moves, usually with Opacity, sometimes a color, and a timing that
+  suits the pieces (a shorter stagger for letters than for lines). Out usually mirrors In. It
+  changes the look on the page; Textify puts it on the layers.
 - **RGB split** makes three copies with Set Channels keeping one channel each. The lowest (red)
   keeps the layer's blend mode and the other two add onto it, so at a Split of 0 they add up to
   the layer exactly over any background (checked in a render, within 1/255). Their positions read

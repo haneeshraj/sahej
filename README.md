@@ -138,16 +138,18 @@ work area, on the layer or in the composition. **Sensitivity** finds quieter bea
 **Shortest gap** keeps the stronger of two beats that come too close. Run Marker Motion next to
 play an animation on every beat.
 
-<p align="center"><img src="docs/images/text.png" alt="Textify's page with what each letter comes in with, its timing and extras, and Split Text" width="100%"></p>
+<p align="center"><img src="docs/images/text.png" alt="Textify's page with its preview, looks and effects, its timing and extras, and Split Text" width="100%"></p>
 
 **Textify** animates the selected text layers in and out one letter, word or line at a time.
-Pick what each piece comes in with (Opacity, Scale, Position, X and Y Rotation, Blur, Fill
-Color, Character Offset and more) and how it leaves: not at all, the way it came in, or its own
-way. The pieces go left to right, right to left, from the middle out or at random, a
-**Stagger** apart, and settle with a **Speed** and an optional **Bounce**, as the preview draws.
-Two text animators hold the look, timed from the layer's in and out points, so trimming the layer
-retimes it, and the Stagger, Speed and Bounce sliders under Effects change or animate it without
-Sahaj. Eight looks are built in, **Random** makes a new one, and Alt-click removes it. The extras
+Pick a look (Pop, Rise, Slide, Blur in, Flip, Scramble and more) or **Random**, or click the
+effects each piece comes **In** and goes **Out** with: Opacity, Scale, X and Y Position,
+Rotation, X and Y Rotation in 3D, Blur, Tracking, Skew, Color, Scramble and more. **Mirror** gives
+Out the same effects as In, so the text leaves the way it came in. The preview at the top plays
+the look on sample text as you change it. The pieces go left to right, right to left, from the
+middle out or at random, a **Stagger** apart, and settle with a **Speed** and an optional
+**Bounce**. Two text animators hold the look, timed from the layer's in and out points, so
+trimming the layer retimes it, and the Stagger, Speed and Bounce sliders under Effects change or
+animate it without Sahaj. **Untextify** (or Alt-click) takes it off. The extras
 work on any layer: **RGB split** (red, green and blue copies that drift apart, from a control
 null), **Reflection**, **Shadow**, and **Clip to box**, which puts the layer in a composition its
 own size so text can slide in from out of view.

@@ -12,13 +12,13 @@ import {
   TEXTIFY_CONTROLS,
   TEXTIFY_IN,
   TEXTIFY_OUT,
-  animatorValue,
+  animatorValues,
   buildTextifyExpression,
-  exitProps,
   isTextifyExpression,
   normalizeTextify,
   pivotValue,
   propList,
+  sameProps,
   textifySpec,
 } from '../../core/textify.ts';
 import type { TextifyControls, TextifyProp, TextifyRecipe } from '../../core/textify.ts';
@@ -127,12 +127,12 @@ function addAnimator(layer: TextLayer, name: string, side: 'in' | 'out', props: 
   const at = made.propertyIndex;
   // Looked up again each time: adding a property can invalidate references to its neighbours.
   const anim = () => animators(layer).property(at) as PropertyGroup;
-  for (let i = 0; i < props.length; i++) {
-    const spec = textifySpec(props[i].id);
-    if (!spec) continue;
-    (anim().property('ADBE Text Animator Properties') as PropertyGroup).addProperty(spec.matchName);
-    const p = (anim().property('ADBE Text Animator Properties') as PropertyGroup).property(spec.matchName) as unknown as Prop;
-    p.setValue(animatorValue(spec, props[i].value) as never);
+  // X and Y Position (and Anchor) share one property.
+  const values = animatorValues(props);
+  for (let i = 0; i < values.length; i++) {
+    (anim().property('ADBE Text Animator Properties') as PropertyGroup).addProperty(values[i].matchName);
+    const p = (anim().property('ADBE Text Animator Properties') as PropertyGroup).property(values[i].matchName) as unknown as Prop;
+    p.setValue(values[i].value as never);
   }
   const sel = (anim().property('ADBE Text Selectors') as PropertyGroup).addProperty('ADBE Text Expressible Selector') as PropertyGroup;
   sel.name = side === 'in' ? 'In' : 'Out';
@@ -164,10 +164,10 @@ function pickText(comp: CompItem, verb: string): TextLayer[] {
 
 function describe(r: TextifyRecipe): string {
   const ins = r.inProps;
-  const outs = exitProps(r);
+  const outs = r.outProps;
   const parts: string[] = [];
   if (ins.length) parts.push('in with ' + propList(ins));
-  if (outs.length) parts.push(r.outMode === 'mirror' ? 'out the same way' : 'out with ' + propList(outs));
+  if (outs.length) parts.push(ins.length && sameProps(ins, outs) ? 'out the same way' : 'out with ' + propList(outs));
   return parts.join(', ');
 }
 
@@ -175,8 +175,8 @@ function textifyApply(raw: TextifyArgs): TextifyResult {
   const comp = requireComp();
   const r = normalizeTextify(raw);
   const ins = r.inProps;
-  const outs = exitProps(r);
-  if (!ins.length && !outs.length) fail('INVALID_ARGS', 'Add something for the text to animate with, such as Opacity or Scale.');
+  const outs = r.outProps;
+  if (!ins.length && !outs.length) fail('INVALID_ARGS', 'Choose an effect for the text to animate with, such as Opacity or Scale.');
   const layers = pickText(comp, 'animate');
   const want3D = needs3D(ins) || needs3D(outs);
   return undoable('Textify', () => {

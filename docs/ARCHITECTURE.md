@@ -59,7 +59,7 @@ references after a rename, focus plans, the Vertex Nulls geometry, rig expressio
 plan, and the 1.2 tools' expressions and math: loop and wiggle, the overshoot curve and the
 keyframes that draw it, beat finding, number formatting for Counter, the Connect Layers and
 Follow Path expressions, splitting text into pieces, and Textify's settle curve, the timing
-expressions of its text animators and its looks.
+expressions of its text animators, its looks and its preview.
 The host and the panel import the same code (the panel to preview, the host to apply), and the
 unit tests cover it. Anything the host imports must stay ES3-safe: plain loops, no ES5 array
 methods, no getters, no regex features ExtendScript lacks. `tsconfig.host.json` type-checks every

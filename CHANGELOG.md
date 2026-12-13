@@ -2,6 +2,26 @@
 
 All notable changes to Sahaj. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Changed
+
+- **Textify's page is simpler**, and shows the look before you use it:
+  - A **preview** at the top plays the look on sample text: each piece coming in, a moment held,
+    then going out, with the same timing as in After Effects. It plays while the pointer is over
+    the panel; click it to play it again.
+  - **Looks** are one click each, with **Random** beside them. Random now changes the look on the
+    page (and in the preview) instead of putting it straight on the layers.
+  - **Effects** are buttons: click Opacity, Scale, X Position, Y Position, Rotation, X and Y
+    Rotation (3D), Blur, Tracking, Skew, Color or Scramble (More… adds Skew Axis, X and Y Anchor,
+    Line Spacing and Character). **In** and **Out** each have their own, and **Mirror** gives the
+    other side the same effects, so the text leaves the way it came in. Each chosen effect has one
+    value with a slider.
+  - **Untextify** (formerly Remove) takes it off the selected layers.
+- X and Y Position (and X and Y Anchor) are separate effects; Scale and Blur are one value for
+  both directions, and Line Spacing spreads the lines apart. Looks saved with 1.3.0 still load,
+  converted.
+
 ## 1.3.0 (2026-12-12)
 
 ### Added

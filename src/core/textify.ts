@@ -27,60 +27,77 @@ export interface TextifyControls {
 
 const CONTROLS: TextifyControls = { stagger: STAGGER_CONTROL, speed: SPEED_CONTROL, bounce: BOUNCE_CONTROL };
 
+/** The effects a side can animate with, one value each (Color has red, green and blue). */
 export type TextifyPropId =
+  | 'opacity'
   | 'scale'
-  | 'position'
+  | 'positionX'
+  | 'positionY'
   | 'rotation'
   | 'rotationX'
   | 'rotationY'
-  | 'opacity'
-  | 'anchor'
-  | 'skew'
-  | 'skewAxis'
   | 'blur'
   | 'tracking'
-  | 'lineSpacing'
+  | 'skew'
+  | 'fill'
   | 'charOffset'
-  | 'charValue'
-  | 'fill';
+  | 'skewAxis'
+  | 'anchorX'
+  | 'anchorY'
+  | 'lineSpacing'
+  | 'charValue';
 
-/** number: one value; pair: X and Y; color: red, green, blue from 0 to 1; char: a character code. */
-export type TextifyKind = 'number' | 'pair' | 'color' | 'char';
+/** number: one value; color: red, green, blue from 0 to 1; char: a character code. */
+export type TextifyKind = 'number' | 'color' | 'char';
 
 export interface TextifyPropSpec {
   id: TextifyPropId;
+  /** The effect's name on the page. */
   label: string;
+  /** What it does, in a few words. */
+  tip: string;
   /** The text animator property. */
   matchName: string;
+  /** Position and Anchor Point hold X and Y in one property: the part this effect sets. */
+  part?: number;
   kind: TextifyKind;
-  /** The value a piece starts from when the property is first added. */
+  /** The value an effect starts with when it is first switched on. */
   def: number[];
   unit: string;
   min: number;
   max: number;
+  /** The slider's span on the page; the field beside it takes anything from min to max. */
+  range: number[];
   /** Whole numbers only. */
   whole?: boolean;
   /** Needs the layer's per-character 3D. */
   needs3D?: boolean;
+  /** Listed under More effects. */
+  more?: boolean;
 }
 
-/** Every property Textify can animate, in menu order. */
+const POSITION = 'ADBE Text Position 3D';
+const ANCHOR = 'ADBE Text Anchor Point 3D';
+
+/** Every effect Textify can animate with, in the page's order. */
 export const TEXTIFY_PROPS: TextifyPropSpec[] = [
-  { id: 'opacity', label: 'Opacity', matchName: 'ADBE Text Opacity', kind: 'number', def: [0], unit: '%', min: 0, max: 100 },
-  { id: 'scale', label: 'Scale', matchName: 'ADBE Text Scale 3D', kind: 'pair', def: [0, 0], unit: '%', min: -10000, max: 10000 },
-  { id: 'position', label: 'Position', matchName: 'ADBE Text Position 3D', kind: 'pair', def: [0, 60], unit: 'px', min: -100000, max: 100000 },
-  { id: 'rotation', label: 'Rotation', matchName: 'ADBE Text Rotation', kind: 'number', def: [90], unit: '°', min: -36000, max: 36000 },
-  { id: 'rotationX', label: 'X Rotation', matchName: 'ADBE Text Rotation X', kind: 'number', def: [90], unit: '°', min: -36000, max: 36000, needs3D: true },
-  { id: 'rotationY', label: 'Y Rotation', matchName: 'ADBE Text Rotation Y', kind: 'number', def: [90], unit: '°', min: -36000, max: 36000, needs3D: true },
-  { id: 'blur', label: 'Blur', matchName: 'ADBE Text Blur', kind: 'pair', def: [30, 30], unit: 'px', min: 0, max: 1000 },
-  { id: 'tracking', label: 'Tracking', matchName: 'ADBE Text Tracking Amount', kind: 'number', def: [50], unit: '', min: -1000, max: 1000 },
-  { id: 'skew', label: 'Skew', matchName: 'ADBE Text Skew', kind: 'number', def: [30], unit: '', min: -70, max: 70 },
-  { id: 'skewAxis', label: 'Skew Axis', matchName: 'ADBE Text Skew Axis', kind: 'number', def: [45], unit: '°', min: -36000, max: 36000 },
-  { id: 'anchor', label: 'Anchor Point', matchName: 'ADBE Text Anchor Point 3D', kind: 'pair', def: [0, -40], unit: 'px', min: -100000, max: 100000 },
-  { id: 'lineSpacing', label: 'Line Spacing', matchName: 'ADBE Text Line Spacing', kind: 'pair', def: [0, 40], unit: 'px', min: -10000, max: 10000 },
-  { id: 'charOffset', label: 'Character Offset', matchName: 'ADBE Text Character Offset', kind: 'number', def: [15], unit: '', min: -10000, max: 10000, whole: true },
-  { id: 'charValue', label: 'Character Value', matchName: 'ADBE Text Character Replace', kind: 'char', def: [95], unit: '', min: 1, max: 65535, whole: true },
-  { id: 'fill', label: 'Fill Color', matchName: 'ADBE Text Fill Color', kind: 'color', def: [1, 0.3, 0.25], unit: '', min: 0, max: 1 },
+  { id: 'opacity', label: 'Opacity', tip: 'Fades each piece', matchName: 'ADBE Text Opacity', kind: 'number', def: [0], unit: '%', min: 0, max: 100, range: [0, 100] },
+  { id: 'scale', label: 'Scale', tip: 'Grows or shrinks each piece', matchName: 'ADBE Text Scale 3D', kind: 'number', def: [0], unit: '%', min: -10000, max: 10000, range: [0, 300] },
+  { id: 'positionX', label: 'X Position', tip: 'Slides each piece sideways: plus is to the right', matchName: POSITION, part: 0, kind: 'number', def: [100], unit: 'px', min: -100000, max: 100000, range: [-400, 400] },
+  { id: 'positionY', label: 'Y Position', tip: 'Slides each piece up or down: plus is down', matchName: POSITION, part: 1, kind: 'number', def: [60], unit: 'px', min: -100000, max: 100000, range: [-400, 400] },
+  { id: 'rotation', label: 'Rotation', tip: 'Spins each piece', matchName: 'ADBE Text Rotation', kind: 'number', def: [90], unit: '°', min: -36000, max: 36000, range: [-360, 360] },
+  { id: 'rotationX', label: 'X Rotation', tip: 'Flips each piece over, in 3D', matchName: 'ADBE Text Rotation X', kind: 'number', def: [90], unit: '°', min: -36000, max: 36000, range: [-180, 180], needs3D: true },
+  { id: 'rotationY', label: 'Y Rotation', tip: 'Turns each piece around, in 3D', matchName: 'ADBE Text Rotation Y', kind: 'number', def: [90], unit: '°', min: -36000, max: 36000, range: [-180, 180], needs3D: true },
+  { id: 'blur', label: 'Blur', tip: 'Blurs each piece', matchName: 'ADBE Text Blur', kind: 'number', def: [30], unit: 'px', min: 0, max: 1000, range: [0, 100] },
+  { id: 'tracking', label: 'Tracking', tip: 'Spreads the letters apart', matchName: 'ADBE Text Tracking Amount', kind: 'number', def: [50], unit: '', min: -1000, max: 1000, range: [-100, 300] },
+  { id: 'skew', label: 'Skew', tip: 'Slants each piece', matchName: 'ADBE Text Skew', kind: 'number', def: [30], unit: '', min: -70, max: 70, range: [-70, 70] },
+  { id: 'fill', label: 'Color', tip: 'Tints each piece a color', matchName: 'ADBE Text Fill Color', kind: 'color', def: [1, 0.3, 0.25], unit: '', min: 0, max: 1, range: [0, 1] },
+  { id: 'charOffset', label: 'Scramble', tip: 'Runs each letter through the alphabet (Character Offset)', matchName: 'ADBE Text Character Offset', kind: 'number', def: [15], unit: '', min: -10000, max: 10000, range: [-50, 50], whole: true },
+  { id: 'skewAxis', label: 'Skew Axis', tip: 'The direction Skew slants in', matchName: 'ADBE Text Skew Axis', kind: 'number', def: [45], unit: '°', min: -36000, max: 36000, range: [-180, 180], more: true },
+  { id: 'anchorX', label: 'X Anchor', tip: 'Moves the point each piece turns and scales around sideways', matchName: ANCHOR, part: 0, kind: 'number', def: [40], unit: 'px', min: -100000, max: 100000, range: [-200, 200], more: true },
+  { id: 'anchorY', label: 'Y Anchor', tip: 'Moves the point each piece turns and scales around up or down', matchName: ANCHOR, part: 1, kind: 'number', def: [-40], unit: 'px', min: -100000, max: 100000, range: [-200, 200], more: true },
+  { id: 'lineSpacing', label: 'Line Spacing', tip: 'Spreads the lines apart', matchName: 'ADBE Text Line Spacing', kind: 'number', def: [40], unit: 'px', min: -10000, max: 10000, range: [-100, 200], more: true },
+  { id: 'charValue', label: 'Character', tip: 'Shows one character in place of each (Character Value)', matchName: 'ADBE Text Character Replace', kind: 'char', def: [95], unit: '', min: 1, max: 65535, range: [1, 65535], whole: true, more: true },
 ];
 
 export function textifySpec(id: string): TextifyPropSpec | null {
@@ -90,7 +107,7 @@ export function textifySpec(id: string): TextifyPropSpec | null {
 
 export interface TextifyProp {
   id: TextifyPropId;
-  /** One number, X and Y, or red, green and blue (0 to 1), as the property's kind says. */
+  /** One number, or red, green and blue (0 to 1) for Color. */
   value: number[];
 }
 
@@ -99,14 +116,11 @@ export type TextifyBasedOn = 'characters' | 'words' | 'lines';
 export type TextifyOrder = 'forward' | 'backward' | 'middle' | 'random';
 /** What each piece scales and turns around (After Effects' Anchor Point Grouping); auto follows the pieces. */
 export type TextifyPivot = 'auto' | 'character' | 'word' | 'line' | 'all';
-/** Out: no exit, the In values played backwards, or values of its own. */
-export type TextifyOutMode = 'none' | 'mirror' | 'own';
 
 export interface TextifyRecipe {
-  /** Where each piece comes in from. */
+  /** The effects each piece comes in with, at the values it starts from. */
   inProps: TextifyProp[];
-  outMode: TextifyOutMode;
-  /** Where each piece goes out to, when Out has values of its own. */
+  /** The effects each piece goes out with, at the values it leaves with; none: the text stays on. */
   outProps: TextifyProp[];
   basedOn: TextifyBasedOn;
   order: TextifyOrder;
@@ -135,22 +149,47 @@ export function pivotValue(pivot: TextifyPivot, basedOn: TextifyBasedOn): number
   return PIVOT_VALUE[pivot] || 1;
 }
 
-/** The value to set on the animator property. */
+/** The value an effect sets on its animator property, when it has the property to itself. */
 export function animatorValue(spec: TextifyPropSpec, v: number[]): number | number[] {
   switch (spec.id) {
     case 'scale':
-      return [v[0], v[1], 100];
-    case 'position':
-    case 'anchor':
-      return [v[0], v[1], 0];
+      return [v[0], v[0], 100];
     case 'blur':
+      return [v[0], v[0]];
     case 'lineSpacing':
-      return [v[0], v[1]];
+      return [0, v[0]];
     case 'fill':
       return [v[0], v[1], v[2], 1];
     default:
+      if (spec.part !== undefined) {
+        const p = [0, 0, 0];
+        p[spec.part] = v[0];
+        return p;
+      }
       return v[0];
   }
+}
+
+export interface AnimatorValue {
+  matchName: string;
+  value: number | number[];
+}
+
+/** The animator properties a side's effects need, in order: X and Y Position (and Anchor) share one. */
+export function animatorValues(props: TextifyProp[]): AnimatorValue[] {
+  const out: AnimatorValue[] = [];
+  const at: { [matchName: string]: number } = {};
+  for (let i = 0; i < props.length; i++) {
+    const spec = textifySpec(props[i].id);
+    if (!spec) continue;
+    if (spec.part !== undefined && at[spec.matchName] !== undefined) {
+      (out[at[spec.matchName]].value as number[])[spec.part] = props[i].value[0];
+      continue;
+    }
+    at[spec.matchName] = out.length;
+    out.push({ matchName: spec.matchName, value: animatorValue(spec, props[i].value) });
+  }
+  return out;
 }
 
 // ---- timing ------------------------------------------------------------------------------------
@@ -158,7 +197,7 @@ export function animatorValue(spec: TextifyPropSpec, v: number[]): number | numb
 /**
  * How far a piece still is from rest (100 = all the way at the In or Out values, 0 = at rest),
  * `t` seconds after it starts to settle. Before that it waits at 100. The expressions compute the
- * same thing; the page draws it.
+ * same thing; the page's preview plays it.
  */
 export function settleAmount(t: number, speed: number, bounce: number): number {
   if (t < 0) return 100;
@@ -248,11 +287,13 @@ export function textifySideOf(expr: string): 'in' | 'out' | null {
 
 export const TEXTIFY_DEFAULTS: TextifyRecipe = {
   inProps: [
-    { id: 'scale', value: [0, 0] },
+    { id: 'scale', value: [0] },
     { id: 'opacity', value: [0] },
   ],
-  outMode: 'mirror',
-  outProps: [{ id: 'opacity', value: [0] }],
+  outProps: [
+    { id: 'scale', value: [0] },
+    { id: 'opacity', value: [0] },
+  ],
   basedOn: 'characters',
   order: 'forward',
   stagger: 2,
@@ -266,7 +307,7 @@ function within(v: unknown, lo: number, hi: number, d: number): number {
 }
 
 export function cleanValue(spec: TextifyPropSpec, v: unknown): number[] {
-  const n = spec.kind === 'pair' ? 2 : spec.kind === 'color' ? 3 : 1;
+  const n = spec.kind === 'color' ? 3 : 1;
   const out: number[] = [];
   for (let k = 0; k < n; k++) {
     const raw = v instanceof Array ? v[k] : k === 0 ? v : undefined;
@@ -277,7 +318,23 @@ export function cleanValue(spec: TextifyPropSpec, v: unknown): number[] {
   return out;
 }
 
-/** Known properties only, each once, with values in range. */
+/**
+ * Textify 1.3.0 kept Position and Anchor Point as one effect with X and Y, and Line Spacing as X and
+ * Y: they become the X and Y effects (a part at 0 did nothing, so it is left out) and Line Spacing's Y.
+ */
+function upgrade(id: string, v: unknown): { id: string; value: unknown }[] {
+  const list = v instanceof Array ? v : [v];
+  if (id === 'position' || id === 'anchor') {
+    const out: { id: string; value: unknown }[] = [];
+    if (typeof list[0] === 'number' && list[0] !== 0) out.push({ id: id + 'X', value: [list[0]] });
+    if (typeof list[1] === 'number' && list[1] !== 0) out.push({ id: id + 'Y', value: [list[1]] });
+    return out;
+  }
+  if (id === 'lineSpacing' && list.length > 1) return [{ id: id, value: [list[1]] }];
+  return [{ id: id, value: v }];
+}
+
+/** Known effects only, each once, with values in range. */
 export function cleanProps(raw: unknown): TextifyProp[] {
   const out: TextifyProp[] = [];
   if (!(raw instanceof Array)) return out;
@@ -285,12 +342,31 @@ export function cleanProps(raw: unknown): TextifyProp[] {
   for (let i = 0; i < raw.length; i++) {
     const p = raw[i] as { id?: unknown; value?: unknown };
     if (!p || typeof p !== 'object') continue;
-    const spec = textifySpec(String(p.id));
-    if (!spec || seen[spec.id]) continue;
-    seen[spec.id] = true;
-    out.push({ id: spec.id, value: cleanValue(spec, p.value) });
+    const items = upgrade(String(p.id), p.value);
+    for (let k = 0; k < items.length; k++) {
+      const spec = textifySpec(items[k].id);
+      if (!spec || seen[spec.id]) continue;
+      seen[spec.id] = true;
+      out.push({ id: spec.id, value: cleanValue(spec, items[k].value) });
+    }
   }
   return out;
+}
+
+export function copyProps(props: TextifyProp[]): TextifyProp[] {
+  const out: TextifyProp[] = [];
+  for (let i = 0; i < props.length; i++) out.push({ id: props[i].id, value: props[i].value.slice(0) });
+  return out;
+}
+
+/** The same effects at the same values, in the same order. */
+export function sameProps(a: TextifyProp[], b: TextifyProp[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].id !== b[i].id || a[i].value.length !== b[i].value.length) return false;
+    for (let k = 0; k < a[i].value.length; k++) if (a[i].value[k] !== b[i].value[k]) return false;
+  }
+  return true;
 }
 
 function oneOf<T extends string>(v: unknown, list: T[], d: T): T {
@@ -301,10 +377,15 @@ function oneOf<T extends string>(v: unknown, list: T[], d: T): T {
 export function normalizeTextify(raw: unknown): TextifyRecipe {
   const r = (raw && typeof raw === 'object' ? raw : {}) as { [k: string]: unknown };
   const d = TEXTIFY_DEFAULTS;
+  const ins = r.inProps === undefined ? copyProps(d.inProps) : cleanProps(r.inProps);
+  // 1.3.0 said how the pieces leave with outMode: not at all, the In values, or values of their own.
+  let outs: TextifyProp[];
+  if (r.outMode === 'none') outs = [];
+  else if (r.outMode === 'mirror') outs = copyProps(ins);
+  else outs = r.outProps === undefined ? copyProps(d.outProps) : cleanProps(r.outProps);
   return {
-    inProps: r.inProps === undefined ? cleanProps(d.inProps) : cleanProps(r.inProps),
-    outMode: oneOf<TextifyOutMode>(r.outMode, ['none', 'mirror', 'own'], d.outMode),
-    outProps: r.outProps === undefined ? cleanProps(d.outProps) : cleanProps(r.outProps),
+    inProps: ins,
+    outProps: outs,
     basedOn: oneOf<TextifyBasedOn>(r.basedOn, ['characters', 'words', 'lines'], d.basedOn),
     order: oneOf<TextifyOrder>(r.order, ['forward', 'backward', 'middle', 'random'], d.order),
     stagger: within(r.stagger, TEXTIFY_LIMITS.stagger[0], TEXTIFY_LIMITS.stagger[1], d.stagger),
@@ -312,11 +393,6 @@ export function normalizeTextify(raw: unknown): TextifyRecipe {
     bounce: within(r.bounce, TEXTIFY_LIMITS.bounce[0], TEXTIFY_LIMITS.bounce[1], d.bounce),
     pivot: oneOf<TextifyPivot>(r.pivot, ['auto', 'character', 'word', 'line', 'all'], d.pivot),
   };
-}
-
-/** The properties the Out animator gets. */
-export function exitProps(r: TextifyRecipe): TextifyProp[] {
-  return r.outMode === 'none' ? [] : r.outMode === 'mirror' ? r.inProps : r.outProps;
 }
 
 /** "Scale, Opacity and Blur". */
@@ -345,7 +421,7 @@ function randomProps(rand: () => number): TextifyProp[] {
   const pick = <T>(list: T[]): T => list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
   const step = (lo: number, hi: number, s: number) => Math.round((lo + rand() * (hi - lo)) / s) * s;
   const sign = () => (rand() < 0.5 ? -1 : 1);
-  const moves: TextifyPropId[] = ['scale', 'scale', 'position', 'position', 'rotation', 'rotationX', 'rotationY', 'blur', 'tracking', 'skew', 'charOffset', 'lineSpacing'];
+  const moves: TextifyPropId[] = ['scale', 'scale', 'positionY', 'positionY', 'positionX', 'rotation', 'rotationX', 'rotationY', 'blur', 'tracking', 'skew', 'charOffset'];
   const chosen: TextifyPropId[] = [];
   const count = rand() < 0.6 ? 1 : 2;
   while (chosen.length < count) {
@@ -357,21 +433,17 @@ function randomProps(rand: () => number): TextifyProp[] {
   const out: TextifyProp[] = [];
   for (let i = 0; i < chosen.length; i++) {
     const id = chosen[i];
-    let v: number[];
-    if (id === 'scale') {
-      const s = rand() < 0.7 ? step(0, 60, 5) : step(150, 300, 10);
-      v = [s, s];
-    } else if (id === 'position') v = [rand() < 0.35 ? sign() * step(30, 150, 10) : 0, sign() * step(30, 150, 10)];
-    else if (id === 'rotation') v = [sign() * step(30, 180, 15)];
-    else if (id === 'rotationX' || id === 'rotationY') v = [sign() * step(60, 120, 15)];
-    else if (id === 'blur') {
-      const b = step(10, 60, 5);
-      v = [b, b];
-    } else if (id === 'tracking') v = [step(20, 120, 10)];
-    else if (id === 'skew') v = [sign() * step(15, 60, 5)];
-    else if (id === 'charOffset') v = [step(5, 30, 1)];
-    else v = [0, step(20, 100, 10)];
-    out.push({ id: id, value: v });
+    let v: number;
+    if (id === 'scale') v = rand() < 0.7 ? step(0, 60, 5) : step(150, 300, 10);
+    else if (id === 'positionX') v = sign() * step(40, 200, 10);
+    else if (id === 'positionY') v = sign() * step(30, 150, 10);
+    else if (id === 'rotation') v = sign() * step(30, 180, 15);
+    else if (id === 'rotationX' || id === 'rotationY') v = sign() * step(60, 120, 15);
+    else if (id === 'blur') v = step(10, 60, 5);
+    else if (id === 'tracking') v = step(20, 120, 10);
+    else if (id === 'skew') v = sign() * step(15, 60, 5);
+    else v = step(5, 30, 1);
+    out.push({ id: id, value: [v] });
   }
   if (rand() < 0.8) out.push({ id: 'opacity', value: [0] });
   if (rand() < 0.15) out.push({ id: 'fill', value: hueColor(rand()) });
@@ -385,12 +457,13 @@ export function randomTextify(rand: () => number): TextifyRecipe {
   const o = rand();
   const order: TextifyOrder = o < 0.5 ? 'forward' : o < 0.65 ? 'backward' : o < 0.85 ? 'middle' : 'random';
   const span = basedOn === 'characters' ? [0.5, 3] : basedOn === 'words' ? [2, 6] : [4, 10];
+  const ins = randomProps(rand);
+  // Mostly out the way it came in (mirrored), sometimes staying on, sometimes a look of its own.
   const m = rand();
-  const outMode: TextifyOutMode = m < 0.7 ? 'mirror' : m < 0.85 ? 'none' : 'own';
+  const outs = m < 0.7 ? copyProps(ins) : m < 0.85 ? [] : randomProps(rand);
   return normalizeTextify({
-    inProps: randomProps(rand),
-    outMode: outMode,
-    outProps: randomProps(rand),
+    inProps: ins,
+    outProps: outs,
     basedOn: basedOn,
     order: order,
     stagger: Math.round((span[0] + rand() * (span[1] - span[0])) * 2) / 2,

@@ -4,9 +4,10 @@ import {
   TEXTIFY_DEFAULTS,
   TEXTIFY_PROPS,
   animatorValue,
+  animatorValues,
   buildTextifyExpression,
   cleanProps,
-  exitProps,
+  copyProps,
   isTextifyExpression,
   lastRank,
   normalizeTextify,
@@ -14,12 +15,15 @@ import {
   propList,
   randomTextify,
   rankOf,
+  sameProps,
   settleAmount,
   textifySettleTime,
   textifySideOf,
   textifySpec,
   type TextifyOrder,
+  type TextifyRecipe,
 } from '../../src/core/textify.ts';
+import { pieceAmounts, pieceLook, previewRanks, previewTiming, shiftChar, splitPreview } from '../../src/core/textify-preview.ts';
 import { effectNames } from '../../src/core/motion-expr.ts';
 
 /** Run an expression body with stand-ins for After Effects' globals; returns its last value. */
@@ -141,7 +145,7 @@ test('textify recipes: cleaned, defaulted and described', () => {
     bounce: NaN,
   });
   assert.deepEqual(r.inProps, [
-    { id: 'scale', value: [50, 0] },
+    { id: 'scale', value: [50] },
     { id: 'opacity', value: [100] },
     { id: 'charValue', value: [66] },
   ]);
@@ -151,27 +155,74 @@ test('textify recipes: cleaned, defaulted and described', () => {
   assert.deepEqual([r.stagger, r.speed, r.bounce], [0, 200, TEXTIFY_DEFAULTS.bounce]);
   assert.deepEqual(normalizeTextify(undefined), TEXTIFY_DEFAULTS);
   assert.deepEqual(normalizeTextify(TEXTIFY_DEFAULTS), TEXTIFY_DEFAULTS);
-  assert.deepEqual(exitProps({ ...TEXTIFY_DEFAULTS, outMode: 'mirror' }), TEXTIFY_DEFAULTS.inProps);
-  assert.deepEqual(exitProps({ ...TEXTIFY_DEFAULTS, outMode: 'none' }), []);
-  assert.deepEqual(exitProps({ ...TEXTIFY_DEFAULTS, outMode: 'own' }), TEXTIFY_DEFAULTS.outProps);
+  assert.deepEqual(normalizeTextify({ outProps: [] }).outProps, [], 'no Out: the text stays on');
   assert.equal(propList(cleanProps([{ id: 'scale' }, { id: 'opacity' }, { id: 'blur' }])), 'Scale, Opacity and Blur');
-  assert.equal(propList(cleanProps([{ id: 'fill' }])), 'Fill Color');
+  assert.equal(propList(cleanProps([{ id: 'fill' }, { id: 'positionX' }])), 'Color and X Position');
+  const copy = copyProps(TEXTIFY_DEFAULTS.inProps);
+  copy[0].value[0] = 5;
+  assert.equal(TEXTIFY_DEFAULTS.inProps[0].value[0], 0, 'a copy, not the same lists');
+  assert.ok(sameProps(TEXTIFY_DEFAULTS.inProps, TEXTIFY_DEFAULTS.outProps));
+  assert.ok(!sameProps(TEXTIFY_DEFAULTS.inProps, copy));
+  assert.ok(!sameProps(TEXTIFY_DEFAULTS.inProps, TEXTIFY_DEFAULTS.inProps.slice(1)));
   assert.deepEqual(cleanProps([{ id: 'fill' }])[0].value, textifySpec('fill')!.def);
 });
 
+test('textify: looks saved by 1.3.0 still load', () => {
+  const old = {
+    inProps: [
+      { id: 'position', value: [0, 60] },
+      { id: 'anchor', value: [3, -40] },
+      { id: 'scale', value: [20, 30] },
+      { id: 'blur', value: [12, 8] },
+      { id: 'lineSpacing', value: [0, 20] },
+    ],
+    outMode: 'mirror',
+    outProps: [{ id: 'opacity', value: [0] }],
+  };
+  const want = [
+    { id: 'positionY', value: [60] },
+    { id: 'anchorX', value: [3] },
+    { id: 'anchorY', value: [-40] },
+    { id: 'scale', value: [20] },
+    { id: 'blur', value: [12] },
+    { id: 'lineSpacing', value: [20] },
+  ];
+  const r = normalizeTextify(old);
+  assert.deepEqual(r.inProps, want, 'X and Y become effects of their own; a part at 0 did nothing');
+  assert.deepEqual(r.outProps, want, 'mirror: Out gets the In effects');
+  assert.deepEqual(normalizeTextify({ ...old, outMode: 'none' }).outProps, []);
+  assert.deepEqual(normalizeTextify({ ...old, outMode: 'own', outProps: [{ id: 'position', value: [10, 0] }] }).outProps, [{ id: 'positionX', value: [10] }]);
+  assert.deepEqual(normalizeTextify({ inProps: [{ id: 'position', value: [0, 0] }] }).inProps, [], 'Position at 0, 0 moved nothing');
+});
+
 test('textify: values for the animator, and the pivot', () => {
-  assert.deepEqual(animatorValue(textifySpec('scale')!, [20, 30]), [20, 30, 100]);
-  assert.deepEqual(animatorValue(textifySpec('position')!, [5, -6]), [5, -6, 0]);
-  assert.deepEqual(animatorValue(textifySpec('blur')!, [4, 4]), [4, 4]);
+  assert.deepEqual(animatorValue(textifySpec('scale')!, [20]), [20, 20, 100]);
+  assert.deepEqual(animatorValue(textifySpec('positionX')!, [5]), [5, 0, 0]);
+  assert.deepEqual(animatorValue(textifySpec('positionY')!, [-6]), [0, -6, 0]);
+  assert.deepEqual(animatorValue(textifySpec('blur')!, [4]), [4, 4]);
+  assert.deepEqual(animatorValue(textifySpec('lineSpacing')!, [20]), [0, 20]);
   assert.deepEqual(animatorValue(textifySpec('fill')!, [1, 0.5, 0]), [1, 0.5, 0, 1]);
   assert.equal(animatorValue(textifySpec('opacity')!, [0]), 0);
+  // X and Y share one property, where the first of them comes.
+  assert.deepEqual(
+    animatorValues(cleanProps([{ id: 'positionY', value: [60] }, { id: 'opacity', value: [0] }, { id: 'positionX', value: [5] }, { id: 'anchorY', value: [-40] }])),
+    [
+      { matchName: 'ADBE Text Position 3D', value: [5, 60, 0] },
+      { matchName: 'ADBE Text Opacity', value: 0 },
+      { matchName: 'ADBE Text Anchor Point 3D', value: [0, -40, 0] },
+    ],
+  );
   assert.equal(pivotValue('auto', 'characters'), 1);
   assert.equal(pivotValue('auto', 'words'), 2);
   assert.equal(pivotValue('auto', 'lines'), 3);
   assert.equal(pivotValue('all', 'characters'), 4);
   const ids = TEXTIFY_PROPS.map((p) => p.id);
   assert.equal(new Set(ids).size, ids.length, 'each property once');
-  assert.equal(ids.length, 15);
+  assert.equal(ids.length, 17);
+  for (const p of TEXTIFY_PROPS) {
+    assert.deepEqual(cleanProps([{ id: p.id }])[0].value, p.def, p.id + ' starts at its default');
+    assert.ok(p.range[0] < p.range[1] && p.range[0] >= p.min && p.range[1] <= p.max, p.id + ' slider span');
+  }
 });
 
 test('textify random looks are valid recipes', () => {
@@ -185,6 +236,83 @@ test('textify random looks are valid recipes', () => {
     assert.deepEqual(normalizeTextify(r), r, 'already clean');
     assert.ok(r.inProps.length >= 1 && r.inProps.length <= 4);
     assert.ok(r.stagger > 0 && r.speed >= 5 && r.speed <= 14);
-    if (r.outMode === 'own') assert.ok(r.outProps.length >= 1);
+    assert.ok(r.outProps.length === 0 || sameProps(r.outProps, r.inProps) || r.outProps.length >= 1);
   }
+});
+
+// ---- the page's preview ----
+
+const look = (patch: Partial<TextifyRecipe>): TextifyRecipe => normalizeTextify({ ...TEXTIFY_DEFAULTS, ...patch });
+
+test('textify preview: pieces as After Effects counts them', () => {
+  const letters = splitPreview('Make it\neffortless', 'characters');
+  assert.equal(letters.pieces, 16, 'spaces are not pieces');
+  assert.equal(letters.chars.length, 17);
+  assert.deepEqual(letters.chars.filter((c) => c.ch === ' ').map((c) => c.piece), [-1]);
+  assert.deepEqual(letters.chars.slice(0, 6).map((c) => c.piece), [0, 1, 2, 3, -1, 4]);
+  const words = splitPreview('Make it\neffortless', 'words');
+  assert.equal(words.pieces, 3);
+  assert.deepEqual([words.chars[0].piece, words.chars[5].piece, words.chars[7].piece], [0, 1, 2]);
+  assert.deepEqual([words.chars[7].line, words.chars[7].word], [1, 2]);
+  const lines = splitPreview('Make it\neffortless', 'lines');
+  assert.equal(lines.pieces, 2);
+  assert.deepEqual([lines.chars[0].piece, lines.chars[16].piece], [0, 1]);
+});
+
+test('textify preview: the same timing as the expressions', () => {
+  const r = look({ inProps: [{ id: 'positionY', value: [60] }], outProps: [{ id: 'opacity', value: [0] }], stagger: 3, speed: 8, bounce: 2 });
+  const timing = previewTiming(r, 5, 30);
+  assert.equal(timing.stagger, 0.1);
+  assert.equal(timing.last, 4);
+  assert.ok(near(timing.inEnd, 0.4 + textifySettleTime(8)));
+  assert.ok(near(timing.length - timing.outStart, timing.inEnd), 'Out takes as long as In');
+  assert.ok(timing.loop > timing.length);
+  const ranks = previewRanks('forward', 5);
+  assert.deepEqual(ranks, [0, 1, 2, 3, 4]);
+  for (const t of [0, 0.15, 0.32, 0.6]) {
+    // The In expression's amount for piece 3 (rank 2) at time t, with the layer starting at 0.
+    const [aIn, aOut] = pieceAmounts(ranks[2], t, r, timing);
+    assert.ok(near(aIn * 100, settleAmount(t - 0.2, 8, 2)), 'in at ' + t);
+    assert.equal(aOut, 0, 'not leaving yet');
+  }
+  // At the end every piece is back at its Out values; piece 1 left 4 staggers earlier.
+  assert.equal(pieceAmounts(ranks[4], timing.length, r, timing)[1], 1);
+  assert.equal(pieceAmounts(ranks[0], timing.length - 0.4, r, timing)[1], 1);
+  // Random ranks stay between 0 and n - 1 and do not change between runs.
+  const rnd = previewRanks('random', 6);
+  assert.ok(rnd.every((k) => k >= 0 && k <= 5));
+  assert.deepEqual(previewRanks('random', 6), rnd);
+  // Nothing to animate: no In or Out time at all.
+  const still = previewTiming(look({ inProps: [], outProps: [] }), 5, 30);
+  assert.deepEqual([still.inEnd, still.length - still.outStart], [0, 0]);
+});
+
+test('textify preview: what the effects do to a piece', () => {
+  const r = look({
+    inProps: [
+      { id: 'opacity', value: [0] },
+      { id: 'scale', value: [0] },
+      { id: 'positionX', value: [100] },
+      { id: 'positionY', value: [60] },
+      { id: 'blur', value: [30] },
+      { id: 'charOffset', value: [10] },
+      { id: 'charValue', value: [95] },
+      { id: 'fill', value: [1, 0, 0] },
+    ],
+    outProps: [{ id: 'rotation', value: [90] }],
+  });
+  const half = pieceLook(r, 0.5, 0);
+  assert.deepEqual([half.opacity, half.scale, half.x, half.y, half.blur, half.shift, half.replace], [0.5, 0.5, 50, 30, 15, 5, 95]);
+  assert.deepEqual([half.tint, half.tintAmount, half.rotation], [[1, 0, 0], 0.5, 0]);
+  const rest = pieceLook(r, 0, 0);
+  assert.deepEqual([rest.opacity, rest.scale, rest.x, rest.blur, rest.shift, rest.replace, rest.tintAmount], [1, 1, 0, 0, 0, 0, 0]);
+  // A bounce past rest: the size overshoots, opacity and blur stay in range.
+  const past = pieceLook(r, -0.2, 0);
+  assert.ok(near(past.scale, 1.2) && past.opacity === 1 && past.blur === 0, JSON.stringify(past));
+  assert.equal(pieceLook(r, 0, 1).rotation, 90, 'Out at its values');
+  assert.equal(shiftChar('a', 3), 'd');
+  assert.equal(shiftChar('z', 2), 'b');
+  assert.equal(shiftChar('B', -3), 'Y');
+  assert.equal(shiftChar('7', 5), '2');
+  assert.equal(shiftChar('!', 4), '!');
 });

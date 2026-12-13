@@ -12,8 +12,8 @@ export const textifyTools: ToolDef[] = [
     icon: 'textify',
     run: (m) => (m.alt ? removeTextify() : applyTextify(textifyConfig.value)),
     page: TextifyPage,
-    hints: ['Alt: remove Textify'],
+    hints: ['Alt: Untextify'],
     keywords:
-      'textify text animator animate in out reveal stagger typewriter type on per character letter word line bounce pop fade blur scramble kinetic typography title rgb split reflection shadow clip box',
+      'textify untextify text animator animate in out reveal stagger typewriter type on per character letter word line bounce pop fade blur scramble slide flip spin x y position 3d rotation opacity mirror random preview kinetic typography title rgb split reflection shadow clip box',
   },
 ];

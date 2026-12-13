@@ -113,15 +113,18 @@ const scenes = {
     await h.tab('Animate');
     await h.page('Counter');
   },
-  textify: async (h) => {
+  // The preview holds half a second in, the second line still growing.
+  textify: async (h, page) => {
+    await page.evaluate(() => (window.__sahajTextifyAt = 0.5));
     await h.tab('Animate');
     await h.page('Textify');
   },
-  // The lower half of the page: timing, the pivot and the extras.
+  // The lower half of the page: a look's values, the timing and the extras.
   'textify-lower': async (h, page) => {
+    await page.evaluate(() => (window.__sahajTextifyAt = 0.5));
     await h.tab('Animate');
     await h.page('Textify');
-    await h.click('.more-toggle');
+    await h.text('.chip', 'Blur in');
     await page.evaluate(() => {
       const c = document.querySelector('.content');
       c.scrollTop = c.scrollHeight;
@@ -238,8 +241,8 @@ const collages = {
     ['connect', 'Connect Layers'],
   ],
   text: [
-    ['textify', 'Textify: what comes in'],
-    ['textify-lower', 'Timing and extras'],
+    ['textify', 'Textify: preview, looks and effects'],
+    ['textify-lower', 'Effect values, timing and extras'],
     ['split-text', 'Split Text'],
   ],
   easing: [

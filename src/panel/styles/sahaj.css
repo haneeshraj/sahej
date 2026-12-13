@@ -1955,54 +1955,99 @@ p {
 /* ------------------------------------------------------------------------------------------ */
 /* Textify */
 
-.tx-preview {
-  display: block;
-  width: 100%;
-  height: auto;
+/* The preview: sample text playing the look. */
+.tx-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 112px;
   border-radius: var(--r);
   background: var(--bg-sunken);
   border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
 }
 
-.tx-curve {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+.tx-sample {
+  position: relative;
+  font: 700 26px / 1.15 var(--font);
+  color: var(--text);
+  text-align: center;
+  user-select: none;
+  pointer-events: none;
 }
 
-.tx-props {
+.tx-line {
+  white-space: pre;
+}
+
+.tx-ch {
+  display: inline-block;
+}
+
+.tx-phase {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.tx-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--border);
+}
+
+.tx-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent-line);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.tx-replay {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+}
+
+.chip.tx-random {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-style: dashed;
+}
+
+.tx-sides {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.tx-effects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
   gap: 4px;
 }
 
-.tx-prop {
-  display: grid;
-  grid-template-columns: minmax(64px, 30%) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--row);
-}
-
-.tx-prop-label {
-  color: var(--text-muted);
+.chip.tx-chip {
+  min-width: 0;
+  padding: 0 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.tx-prop-label[data-tip] {
-  text-decoration: underline dotted rgba(128, 128, 128, 0.45);
-  text-underline-offset: 3px;
-}
-
-.tx-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 4px;
-  min-width: 0;
+.tx-amounts {
+  display: flex;
+  flex-direction: column;
 }
 
 .tx-char {
@@ -2012,7 +2057,11 @@ p {
 }
 
 .tx-empty {
-  padding: 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 0;
   color: var(--text-faint);
   font-size: var(--fs-sm);
 }
